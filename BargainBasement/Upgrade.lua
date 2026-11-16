@@ -1,0 +1,175 @@
+-- Is this item an upgrade for the character? Asks Pawn or LootOptimizer Forever (LOF), whichever is
+-- loaded (both are optional), after our own checks: can this character wear it, at this level?
+--
+-- ns.CheckItem(link) -> verdict table:
+--   status   "upgrade" | "no" | "unusable" | "pending" (item or upgrade data not loaded yet: ask again)
+--            | "unchecked" (no upgrade addon to ask)
+--   pct      upgrade size in percent (nil when unknown or the slot is empty)
+--   empty    true when it fills an empty slot
+--   scale    Pawn scale name that gave the best result (nil for LOF)
+--   by       "Pawn" | "LOF" | nil
+--   why      short reason for "unusable" / "no" / "pending"
+--   needLevel  set when it's only wearable at a later level (levelsAhead)
+local ADDON_NAME, ns = ...
+
+-- Slots nobody upgrades: bags, shirts, tabards, ammo, quivers.
+local SKIP_SLOTS = {
+    [""] = true, INVTYPE_BAG = true, INVTYPE_BODY = true, INVTYPE_TABARD = true,
+    INVTYPE_AMMO = true, INVTYPE_QUIVER = true, INVTYPE_NON_EQUIP_IGNORE = true,
+}
+
+-- Cheap pre-check from the item ID alone (browse results): is it gear in a slot we care about?
+function ns.IsGear(itemID)
+    local _, _, _, equipLoc = ns.GetItemInfoInstant(itemID)
+    return equipLoc ~= nil and not SKIP_SLOTS[equipLoc], equipLoc
+end
+
+-- Level check: nil if wearable within levelsAhead, else the level it needs.
+function ns.LevelBlock(minLevel, level, ahead)
+    minLevel, level = minLevel or 0, level or UnitLevel("player")
+    ahead = ahead or tonumber(ns.DB("levelsAhead")) or 0
+    if minLevel <= level + math.max(0, ahead) then return nil end
+    return minLevel
+end
+
+---------------------------------------------------------------------------
+-- Usability: red lines in the item's tooltip (class, armor or weapon skill, race, profession). The
+-- level line is handled by LevelBlock, so it's not counted here.
+---------------------------------------------------------------------------
+
+local function IsRed(c)
+    return c and (c.r or 0) > 0.9 and (c.g or 1) < 0.2 and (c.b or 1) < 0.2
+end
+
+local levelPattern
+local function IsLevelLine(text)
+    if not levelPattern and type(ITEM_MIN_LEVEL) == "string" then
+        levelPattern = "^" .. ITEM_MIN_LEVEL:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0"):gsub("%%d", "%%d+") .. "$"
+    end
+    return levelPattern and text and text:match(levelPattern) ~= nil
+end
+
+-- true = wearable apart from level, false + the red line's text = not, nil = can't tell (no tooltip API).
+function ns.TooltipUsable(link)
+    if not (C_TooltipInfo and C_TooltipInfo.GetHyperlink) then return nil end
+    local ok, data = pcall(C_TooltipInfo.GetHyperlink, link)
+    if not ok or not data or not data.lines then return nil end
+    local Surface = TooltipUtil and TooltipUtil.SurfaceArgs
+    for _, line in ipairs(data.lines) do
+        if Surface and line.leftText == nil and line.args then Surface(line) end
+        local text = line.leftText
+        if IsRed(line.leftColor) and text and text ~= "" and not IsLevelLine(text) then return false, text end
+        if IsRed(line.rightColor) and line.rightText and line.rightText ~= "" then return false, line.rightText end
+    end
+    return true
+end
+
+---------------------------------------------------------------------------
+-- Providers
+---------------------------------------------------------------------------
+
+local function PawnReady()
+    return type(_G.PawnGetItemData) == "function" and type(_G.PawnIsItemAnUpgrade) == "function"
+end
+
+local function LOFUpgrade()
+    local L = _G.LOF
+    return L and L.Resolver and L.Resolver.Upgrade
+end
+
+local function LOFReady()
+    local U = LOFUpgrade()
+    return U and type(U.GetTooltipInfo) == "function" and type(U.IsEnabled) == "function"
+end
+
+-- Which addon judges upgrades right now: "Pawn", "LOF" or nil (with the reason when a chosen one is missing).
+function ns.Provider()
+    local want = ns.DB("provider")
+    if want == "none" then return nil, "upgrade checks are off (/basement provider auto)" end
+    if want == "pawn" then return PawnReady() and "Pawn" or nil, "Pawn isn't loaded" end
+    if want == "lof" then return LOFReady() and "LOF" or nil, "LootOptimizer Forever isn't loaded" end
+    if PawnReady() then return "Pawn" end
+    if LOFReady() then return "LOF" end
+    return nil, "neither Pawn nor LootOptimizer Forever is loaded"
+end
+
+-- Pawn: the same test as its green bag arrow (an upgrade for a visible scale, or an item level upgrade
+-- when Pawn shows those), plus how big it is.
+local function AskPawn(link)
+    if not _G.PawnIsInitialized then return { status = "pending", why = "Pawn is starting" } end
+    local ok, item = pcall(PawnGetItemData, link)
+    if not ok then return { status = "pending", why = "Pawn error" } end
+    if not item then return { status = "no", why = "no stats" } end
+    if not item.Link then return { status = "pending", why = "item stats loading" } end
+    local ok2, info, ilvl = pcall(PawnIsItemAnUpgrade, item)
+    if not ok2 then return { status = "pending", why = "Pawn error" } end
+    local showIlvl = _G.PawnCommon and PawnCommon.ShowItemLevelUpgrades
+    if not info and not (showIlvl and ilvl) then return { status = "no" } end
+    local v = { status = "upgrade" }
+    local big = _G.PawnBigUpgradeThreshold or 100
+    for _, u in ipairs(info or {}) do
+        local p = u.PercentUpgrade or 0
+        if p >= big then
+            v.empty, v.scale = true, v.scale or u.LocalizedScaleName
+        elseif not v.pct or p * 100 > v.pct then
+            v.pct, v.scale = p * 100, u.LocalizedScaleName
+        end
+    end
+    if v.empty then v.pct = nil end
+    if not info and ilvl then v.ilvl = ilvl end
+    return v
+end
+
+-- LOF: its Upgrade Advisor's tooltip verdict for this link (stat weights for your spec).
+local function AskLOF(link)
+    local U = LOFUpgrade()
+    local okE, enabled = pcall(U.IsEnabled)
+    if okE and not enabled then return { status = "no", why = "LOF's Upgrade Advisor is off" } end
+    local ok, info = pcall(U.GetTooltipInfo, link)
+    if not ok then return { status = "pending", why = "LOF error" } end
+    if not info then return { status = "pending", why = "LOF has no verdict yet" } end
+    local s = info.self
+    if not s then return { status = "no" } end
+    return { status = "upgrade", pct = (not s.emptySlot) and s.percent or nil, empty = s.emptySlot and true or nil }
+end
+
+function ns.CheckItem(link)
+    local name, _, _, _, minLevel = ns.GetItemInfo(link)
+    if not name then return { status = "pending", why = "item data loading" } end
+    local gear = ns.IsGear(link)
+    if not gear then return { status = "unusable", why = "not gear" } end
+    local needLevel = ns.LevelBlock(minLevel)
+    if needLevel then return { status = "unusable", why = "level " .. needLevel } end
+    local usable, red = ns.TooltipUsable(link)
+    if usable == false then return { status = "unusable", why = red } end
+    local later = (minLevel or 0) > UnitLevel("player") and minLevel or nil
+
+    local provider = ns.Provider()
+    local v
+    if provider == "Pawn" then v = AskPawn(link)
+    elseif provider == "LOF" then v = AskLOF(link)
+    else v = { status = "unchecked" } end
+    v.by, v.needLevel = provider, later
+    return v
+end
+
+-- Sort weight for a verdict: empty slots first, then the biggest upgrade.
+function ns.UpgradeScore(v)
+    if not v or v.status ~= "upgrade" then return -1 end
+    if v.empty then return 100000 end
+    return v.pct or 0
+end
+
+function ns.UpgradeText(v)
+    if not v then return "" end
+    if v.status == "upgrade" then
+        local t = v.empty and "|cff33ff99empty slot|r" or v.pct and string.format("|cff33ff99+%.1f%%|r", v.pct)
+            or (v.ilvl and string.format("|cff33ff99+%d ilvl|r", v.ilvl)) or "|cff33ff99upgrade|r"
+        if v.needLevel then t = t .. " |cffffcc00(lvl " .. v.needLevel .. ")|r" end
+        return t
+    elseif v.status == "no" then return "|cff888888no|r"
+    elseif v.status == "pending" then return "|cffffcc00...|r"
+    elseif v.status == "unchecked" then return "|cffffcc00unchecked|r"
+    end
+    return "|cff888888" .. tostring(v.why or "can't use") .. "|r"
+end
