@@ -22,6 +22,9 @@ for every Lua file and `node tools/pipes.js BargainBasement` (a bare `|` in chat
 - **LootOptimizer Forever** (folder `LOF`, global `LOF`): `LOF.Resolver.Upgrade.GetTooltipInfo(link)` ->
   `{ self = { percent (already %), emptySlot, tooLow, needLevel } }` when it's an upgrade for you, nil while item
   data loads; `Upgrade.IsEnabled()` is its Upgrade Advisor switch.
+- **Forever Leveling BiS** (folder `ForeverLevelingBiS`): public API `ForeverLevelingBiS_API` (documented in its
+  `API.md`; version >= 2): `GetGain(link)` -> gain over worn gear (nil = can't wear, 2nd result true = loading),
+  `ScoreItem(link)`, `OnChanged(func)`. Its terms allow calling the API but not copying its weights or data.
 
 ## Mechanic (optional, developer-only)
 

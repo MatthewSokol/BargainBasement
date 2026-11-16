@@ -2,7 +2,7 @@
 
 A WoW **Forever** addon (interface 16001, modern Auction House) that finds **gear upgrades listed at or near
 vendor price**. It scans weapons and armor for your level and every bag, keeps what costs at most your cap,
-checks each one with **Pawn** or **LootOptimizer Forever** (bags by slot count), and lists the upgrades, biggest first. You buy with one click per item.
+checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling BiS** (bags by slot count), and lists the upgrades, biggest first. You buy with one click per item.
 
 ## What it does
 
@@ -19,8 +19,10 @@ checks each one with **Pawn** or **LootOptimizer Forever** (bags by slot count),
 - **Upgrade check:** asks whichever of these is loaded (both optional):
   - **Pawn**: the same test as Pawn's green upgrade arrow (`PawnIsItemAnUpgrade`), with the % from your best scale.
   - **LootOptimizer Forever**: its Upgrade Advisor's verdict for your spec (`LOF.Resolver.Upgrade.GetTooltipInfo`).
-  - With neither loaded, the window says so and lists every wearable item under your cap, marked *unchecked*.
-  - `/basement provider auto|pawn|lof|none` picks one (auto = Pawn, else LootOptimizer Forever).
+  - **Forever Leveling BiS**: the gain on its tooltip for the main spec you picked in it
+    (`ForeverLevelingBiS_API.GetGain`), shown as a % of what you wear.
+  - With none loaded, the window says so and lists every wearable item under your cap, marked *unchecked*.
+  - `/basement provider auto|pawn|lof|flb|none` picks one (auto = Pawn, else LootOptimizer Forever, else Forever Leveling BiS).
 - **Random suffixes** ("of the Bear") change an item's stats, so each candidate's real listing is looked up
   before it's judged. Items still loading are checked again once their data arrives.
 - **Results:** item, slot, price per item, vendor price, price ÷ vendor, upgrade size (`+12.5%`, `+4 slots`, `empty slot`,
