@@ -110,6 +110,28 @@ end
 
 ns.PROVIDER_NAMES = { Pawn = "Pawn", LOF = "LootOptimizer Forever", FLB = "Forever Leveling BiS" }
 
+-- The upgrade sources in menu order: setting key, provider id, addon folder (for its icon), ready check.
+ns.PROVIDERS = {
+    { key = "pawn", id = "Pawn", folder = "Pawn", ready = PawnReady },
+    { key = "lof", id = "LOF", folder = "LOF", ready = LOFReady },
+    { key = "flb", id = "FLB", folder = "ForeverLevelingBiS", ready = FLBApi },
+}
+
+-- The addon's own icon from its .toc (## IconTexture), or nil.
+function ns.AddonIcon(folder)
+    local Get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    if not Get then return nil end
+    local ok, icon = pcall(Get, folder, "IconTexture")
+    return ok and icon ~= "" and icon or nil
+end
+
+-- Change the upgrade source ("auto", "none" or a ns.PROVIDERS key) and judge everything again.
+function ns.SetProvider(key)
+    BargainBasementDB.provider = key
+    if ns.Recheck then ns.Recheck(true) end
+    if ns.QueueRefresh then ns.QueueRefresh() end
+end
+
 -- Which addon judges upgrades right now: "Pawn", "LOF", "FLB" or nil (with the reason when a chosen one is missing).
 function ns.Provider()
     local want = ns.DB("provider")

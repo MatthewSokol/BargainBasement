@@ -79,20 +79,21 @@ end
 local function StatusLine()
     local s = ns.State()
     local provider, why = ns.Provider()
-    local check = provider and ("Upgrades judged by " .. (ns.PROVIDER_NAMES[provider] or provider))
-        or ("|cffffcc00No upgrade check: " .. why .. "|r")
+    -- The dropdown names the source; the status line only warns when there's none.
+    local check = provider and "" or ("\n|cffffcc00No upgrade check: " .. why .. "|r")
     local scanText
     if not s.scanActive then scanText = "Click Scan."
     elseif not s.scanDone then scanText = string.format("Scanning... page %d, %d gear groups", s.pages, s.groups)
     elseif s.lookupsLeft > 0 then scanText = string.format("Checking listings %d/%d", s.lookupsDone, s.lookupsTotal)
     else scanText = string.format("Done: %d gear groups%s", s.groups, s.interrupted and " (interrupted)" or "") end
-    return scanText .. "   Cap: " .. ns.CapText() .. "\n" .. check
+    return scanText .. "   Cap: " .. ns.CapText() .. check
 end
 
 function ui.Refresh()
     local p = ui.panel
     if not (p and p:IsShown()) then return end
     p.status:SetText(StatusLine())
+    if ui.UpdateSource then ui.UpdateSource() end
     local list = ns.Results()
     ui.list = list
     local offset = FauxScrollFrame_GetOffset(p.scroll)
@@ -128,6 +129,64 @@ function ui.UpdateRepeat(left, idle)
     p.repeatLabel:SetText(left and left > 0 and string.format("Repeat (%ds)", math.ceil(left)) or "Repeat")
 end
 
+---------------------------------------------------------------------------
+-- Upgrade source dropdown: Auto, each upgrade addon (with its own icon when installed), None.
+---------------------------------------------------------------------------
+
+local function Icon(tex) return tex and ("|T" .. tex .. ":16:16|t ") or "" end
+
+local function SourceText(key)
+    if key == "none" then return "No upgrade check" end
+    if key == "auto" then
+        local p = ns.Provider()
+        for _, s in ipairs(ns.PROVIDERS) do
+            if s.id == p then return "Auto: " .. Icon(ns.AddonIcon(s.folder)) .. ns.PROVIDER_NAMES[p] end
+        end
+        return "Auto: none installed"
+    end
+    for _, s in ipairs(ns.PROVIDERS) do
+        if s.key == key then return Icon(s.ready() and ns.AddonIcon(s.folder)) .. ns.PROVIDER_NAMES[s.id] end
+    end
+    return key
+end
+
+-- Rebuild the dropdown only when its text would change (an addon finished loading, the source changed):
+-- rebuilding on every refresh would close it while open.
+function ui.UpdateSource()
+    local dd = ui.panel and ui.panel.source
+    if not (dd and dd.GenerateMenu) then return end
+    local text = SourceText(ns.DB("provider"))
+    if text ~= ui.sourceText then ui.sourceText = text; dd:GenerateMenu() end
+end
+
+local function CreateSourceDropdown(p)
+    local ok, dd = pcall(CreateFrame, "DropdownButton", nil, p, "WowStyle1DropdownTemplate")
+    if not ok or not dd or not dd.SetupMenu then return nil end -- older client: /basement provider still works
+    dd:SetWidth(200)
+    dd:SetPoint("TOPRIGHT", -12, -28)
+    local function IsSelected(key) return ns.DB("provider") == key end
+    dd:SetupMenu(function(_, root)
+        root:CreateTitle("Upgrades judged by")
+        root:CreateRadio(SourceText("auto"), IsSelected, ns.SetProvider, "auto")
+        for _, s in ipairs(ns.PROVIDERS) do
+            local installed = s.ready() and true or false
+            local text = SourceText(s.key) .. (installed and "" or " |cff888888(not installed)|r")
+            local r = root:CreateRadio(text, IsSelected, ns.SetProvider, s.key)
+            if not installed and r.SetEnabled then r:SetEnabled(false) end
+        end
+        root:CreateRadio(SourceText("none"), IsSelected, ns.SetProvider, "none")
+    end)
+    if dd.SetSelectionTranslator then dd:SetSelectionTranslator(function(sel) return SourceText(sel.data) end) end
+    dd:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText("Upgrade source")
+        GameTooltip:AddLine("Which addon decides what's an upgrade. Auto uses Pawn, then LootOptimizer Forever, then Forever Leveling BiS. Bags are judged by slot count either way.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    dd:SetScript("OnLeave", GameTooltip_Hide)
+    return dd
+end
+
 local function CreatePanel()
     local p = CreateFrame("Frame", "BargainBasementFrame", AuctionHouseFrame, "BasicFrameTemplateWithInset")
     p:SetSize(WIDTH, TOP + ROWS * ROW_H + 20)
@@ -153,9 +212,11 @@ local function CreatePanel()
     p.repeatLabel:SetPoint("LEFT", rc, "RIGHT", 0, 0)
     p.repeatLabel:SetText("Repeat")
 
+    p.source = CreateSourceDropdown(p)
+
     p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     p.status:SetPoint("TOPLEFT", scanBtn, "TOPRIGHT", 110, 2)
-    p.status:SetPoint("RIGHT", -10, 0)
+    if p.source then p.status:SetPoint("RIGHT", p.source, "LEFT", -8, 0) else p.status:SetPoint("RIGHT", -10, 0) end
     p.status:SetJustifyH("LEFT")
 
     local header = CreateFrame("Frame", nil, p)
@@ -257,10 +318,9 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
             .. ". Bags: all.")
         Changed()
     elseif cmd == "provider" and (rest == "auto" or rest == "pawn" or rest == "lof" or rest == "flb" or rest == "none") then
-        db.provider = rest
+        ns.SetProvider(rest)
         local p, why = ns.Provider()
         ns.Print("Upgrade check: " .. (p or ("none (" .. why .. ")")))
-        if ns.Recheck then ns.Recheck(true) end
     elseif cmd == "all" then
         db.showAll = not ns.DB("showAll"); ns.Print("Non-upgrades are " .. (db.showAll and "listed" or "hidden") .. ".")
         ns.QueueRefresh()
