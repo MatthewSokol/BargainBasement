@@ -10,9 +10,10 @@
 --   by       "Pawn" | "LOF" | nil
 --   why      short reason for "unusable" / "no" / "pending"
 --   needLevel  set when it's only wearable at a later level (levelsAhead)
+--   slots    bags only: slots gained over your smallest bag (or the bag's size when a bag slot is empty)
 local ADDON_NAME, ns = ...
 
--- Slots nobody upgrades: bags, shirts, tabards, ammo, quivers.
+-- Slots nobody upgrades: shirts, tabards, ammo, quivers. Bags are judged by slot count (CheckBag).
 local SKIP_SLOTS = {
     [""] = true, INVTYPE_BAG = true, INVTYPE_BODY = true, INVTYPE_TABARD = true,
     INVTYPE_AMMO = true, INVTYPE_QUIVER = true, INVTYPE_NON_EQUIP_IGNORE = true,
@@ -22,6 +23,25 @@ local SKIP_SLOTS = {
 function ns.IsGear(itemID)
     local _, _, _, equipLoc = ns.GetItemInfoInstant(itemID)
     return equipLoc ~= nil and not SKIP_SLOTS[equipLoc], equipLoc
+end
+
+-- Bags and other containers.
+function ns.IsBag(item)
+    local _, _, _, equipLoc = ns.GetItemInfoInstant(item)
+    return equipLoc == "INVTYPE_BAG"
+end
+
+-- Scan floor: gear needing more than levelsBelow levels under yours isn't scanned (bags always are).
+-- levelsBelow < 0 = no floor.
+function ns.LevelFloor(level, below)
+    level, below = level or UnitLevel("player"), below or tonumber(ns.DB("levelsBelow")) or 1
+    if below < 0 then return nil end
+    return math.max(0, level - below)
+end
+
+function ns.TooLow(minLevel, level, below)
+    local floor = ns.LevelFloor(level, below)
+    return floor ~= nil and (minLevel or 0) < floor
 end
 
 -- Level check: nil if wearable within levelsAhead, else the level it needs.
@@ -133,9 +153,60 @@ local function AskLOF(link)
     return { status = "upgrade", pct = (not s.emptySlot) and s.percent or nil, empty = s.emptySlot and true or nil }
 end
 
+---------------------------------------------------------------------------
+-- Bags: an upgrade when it has more slots than your smallest general-purpose bag, or a bag slot is empty.
+---------------------------------------------------------------------------
+
+local slotPattern
+-- Slot count from the tooltip line "16 Slot Bag" (CONTAINER_SLOTS = "%d Slot %s").
+function ns.BagSlots(link)
+    if not (C_TooltipInfo and C_TooltipInfo.GetHyperlink) then return nil end
+    if not slotPattern then
+        local f = type(CONTAINER_SLOTS) == "string" and CONTAINER_SLOTS or "%d Slot %s"
+        slotPattern = "^" .. f:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0"):gsub("%%d", "(%%d+)"):gsub("%%s", ".+") .. "$"
+    end
+    local ok, data = pcall(C_TooltipInfo.GetHyperlink, link)
+    if not ok or not data or not data.lines then return nil end
+    local Surface = TooltipUtil and TooltipUtil.SurfaceArgs
+    for _, line in ipairs(data.lines) do
+        if Surface and line.leftText == nil and line.args then Surface(line) end
+        local n = line.leftText and line.leftText:match(slotPattern)
+        if n then return tonumber(n) end
+    end
+    return nil
+end
+
+-- Your smallest general-purpose bag's slot count; 0 when a bag slot is empty; nil when every bag is special.
+function ns.SmallestBag()
+    local C = C_Container
+    local NumSlots = (C and C.GetContainerNumSlots) or GetContainerNumSlots
+    local NumFree = (C and C.GetContainerNumFreeSlots) or GetContainerNumFreeSlots
+    if not (NumSlots and NumFree) then return nil end
+    local smallest
+    for bag = 1, NUM_BAG_SLOTS or 4 do
+        local n = NumSlots(bag) or 0
+        if n == 0 then return 0 end
+        local _, bagType = NumFree(bag)
+        if (bagType or 0) == 0 and (not smallest or n < smallest) then smallest = n end
+    end
+    return smallest
+end
+
+function ns.CheckBag(link)
+    local _, _, _, _, _, _, subclassID = ns.GetItemInfoInstant(link)
+    if subclassID and subclassID ~= 0 then return { status = "no", why = "special bag", by = "bags" } end
+    local slots = ns.BagSlots(link)
+    if not slots then return { status = "pending", why = "bag size loading", by = "bags" } end
+    local mine = ns.SmallestBag()
+    if mine == 0 then return { status = "upgrade", empty = true, slots = slots, by = "bags" } end
+    if mine and slots > mine then return { status = "upgrade", slots = slots - mine, by = "bags" } end
+    return { status = "no", why = slots .. " slots", by = "bags" }
+end
+
 function ns.CheckItem(link)
     local name, _, _, _, minLevel = ns.GetItemInfo(link)
     if not name then return { status = "pending", why = "item data loading" } end
+    if ns.IsBag(link) then return ns.CheckBag(link) end
     local gear = ns.IsGear(link)
     if not gear then return { status = "unusable", why = "not gear" } end
     local needLevel = ns.LevelBlock(minLevel)
@@ -153,17 +224,19 @@ function ns.CheckItem(link)
     return v
 end
 
--- Sort weight for a verdict: empty slots first, then the biggest upgrade.
+-- Sort weight for a verdict: empty slots first, then the biggest upgrade. A bag slot counts like 5%.
 function ns.UpgradeScore(v)
     if not v or v.status ~= "upgrade" then return -1 end
-    if v.empty then return 100000 end
+    if v.empty then return 100000 + (v.slots or 0) end
+    if v.slots then return v.slots * 5 end
     return v.pct or 0
 end
 
 function ns.UpgradeText(v)
     if not v then return "" end
     if v.status == "upgrade" then
-        local t = v.empty and "|cff33ff99empty slot|r" or v.pct and string.format("|cff33ff99+%.1f%%|r", v.pct)
+        local t = v.slots and not v.empty and string.format("|cff33ff99+%d slots|r", v.slots)
+            or v.empty and "|cff33ff99empty slot|r" or v.pct and string.format("|cff33ff99+%.1f%%|r", v.pct)
             or (v.ilvl and string.format("|cff33ff99+%d ilvl|r", v.ilvl)) or "|cff33ff99upgrade|r"
         if v.needLevel then t = t .. " |cffffcc00(lvl " .. v.needLevel .. ")|r" end
         return t

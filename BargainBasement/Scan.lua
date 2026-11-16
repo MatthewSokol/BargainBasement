@@ -1,9 +1,9 @@
 -- Scanning the Auction House for gear at (or near) vendor price, looking up the cheapest listing of each
 -- candidate, and buying: ONE click = ONE purchase. Nothing is ever bought automatically.
 --
---   1. Browse scan (Scan button): every weapon and armor group on the AH, page by page, throttled.
---      A group is a candidate when its lowest buyout per item <= your cap (vendor x mult + plus), it's gear
---      in a slot worth upgrading, and you can wear it within levelsAhead levels.
+--   1. Browse scan (Scan button), page by page, throttled, in two passes: weapons and armor needing your
+--      level or up to levelsBelow under it (up to levelsAhead over it), then every bag. A group is a
+--      candidate when its lowest buyout per item <= your cap (vendor x mult + plus) and it's in that range.
 --   2. Listing look-ups, after the scan, cheapest-to-vendor first (at most maxLookups): the real item link
 --      (random suffixes such as "of the Bear" change the stats) and the auction to buy. Items without a
 --      suffix are first checked from their base link, so non-upgrades cost no look-up.
@@ -44,6 +44,7 @@ local function Consider(e)
     e.cap = ns.PriceCap(vendor)
     e.ratio = e.cap and e.minPrice / vendor or nil
     e.cheap = e.cap ~= nil and e.minPrice <= e.cap and not ns.LevelBlock(minLevel)
+        and (ns.IsBag(e.itemID) or not ns.TooLow(minLevel))
     if e.cheap and not e.verdict and (e.itemKey.itemSuffix or 0) == 0 then
         -- No random suffix: the base link has the real stats, so the upgrade check can run now.
         e.link = e.link or link
@@ -60,7 +61,7 @@ local function ProcessBrowseResults()
     Dbg("browse results: %d groups, page %d, full=%s", #results, scan.pages, tostring(C_AuctionHouse.HasFullBrowseResults()))
     for _, r in ipairs(results) do
         local k = r.itemKey
-        if k and k.itemID and r.minPrice and r.minPrice > 0 and ns.IsGear(k.itemID) then
+        if k and k.itemID and r.minPrice and r.minPrice > 0 and (ns.IsGear(k.itemID) or ns.IsBag(k.itemID)) then
             local key = ns.KeyString(k)
             local e = items[key]
             if not e then
@@ -184,11 +185,11 @@ function ns.Reconsider()
 end
 
 -- Ask again for verdicts that were waiting on item or upgrade data.
-local function Recheck(all)
+local function Recheck(all, bagsOnly)
     local changed = false
     for _, e in pairs(items) do
         local v = e.verdict
-        if e.link and v and (all or v.status == "pending") then
+        if e.link and v and (all or v.status == "pending") and not (bagsOnly and v.by ~= "bags") then
             e.tries = (e.tries or 0) + 1
             if all or e.tries <= 20 then
                 e.verdict = ns.CheckItem(e.link)
@@ -259,11 +260,31 @@ local function RequestMoreBrowse(isRetry)
     end)
 end
 
+local SendPass
+
+-- The bag pass waits for the AH's throttle (and a purchase), then gives up if no answer comes.
+local function StartBagPass()
+    local id = scan.id
+    scan.pass = "bags-wait"
+    if buy.inflight or GetTime() < buy.yieldUntil or not C_AuctionHouse.IsThrottledMessageSystemReady() then
+        C_Timer.After(1, function() if scan.id == id and not scan.done and AHOpen() then StartBagPass() end end)
+        return
+    end
+    SendPass("bags")
+    C_Timer.After(PAGE_WAIT * 2, function()
+        if scan.id == id and not scan.done and scan.pass == "bags" and not scan.bagResults then
+            scan.interrupted = true
+            FinishScan("No answer to the bag search - showing what was found.")
+        end
+    end)
+end
+
 local function OnBrowseResults()
-    if not scan.active or scan.done then return end
+    if not scan.active or scan.done or scan.pass == "bags-wait" then return end
+    if scan.pass == "bags" then scan.bagResults = true end
     ProcessBrowseResults()
     if C_AuctionHouse.HasFullBrowseResults() then
-        FinishScan()
+        if scan.pass == "gear" then StartBagPass() else FinishScan() end
     elseif scan.pages >= MAX_PAGES then
         FinishScan("Stopped after " .. MAX_PAGES .. " pages.")
     else
@@ -272,9 +293,37 @@ local function OnBrowseResults()
     Refresh()
 end
 
-local function ClassFilters()
+-- Pass "gear": weapons and armor in your level range (the AH filters by required level).
+-- Pass "bags": every container, any level.
+local function PassQuery(pass)
     local C = Enum and Enum.ItemClass
-    return { { classID = C and C.Weapon or 2 }, { classID = C and C.Armor or 4 } }
+    local q = { searchString = "", sorts = SORT_PRICE, filters = {} }
+    if pass == "bags" then
+        q.itemClassFilters = { { classID = C and C.Container or 1 } }
+    else
+        q.itemClassFilters = { { classID = C and C.Weapon or 2 }, { classID = C and C.Armor or 4 } }
+        local level = UnitLevel("player")
+        q.minLevel = ns.LevelFloor(level)
+        q.maxLevel = level + math.max(0, tonumber(ns.DB("levelsAhead")) or 0)
+    end
+    return q
+end
+
+-- Sends one pass's browse query. Returns false + the error when the client refused the first pass.
+function SendPass(pass)
+    scan.pass, scan.awaitingPage = pass, false
+    local q = PassQuery(pass)
+    Dbg("pass %s: levels %s-%s", pass, tostring(q.minLevel or "any"), tostring(q.maxLevel or "any"))
+    scan.ownSearch = true
+    local ok, err = pcall(C_AuctionHouse.SendBrowseQuery, q)
+    if not ok and pass == "gear" then
+        Dbg("browse query with filters failed (%s); scanning everything", tostring(err))
+        scan.pass = "all" -- one unfiltered pass covers bags too
+        ok, err = pcall(C_AuctionHouse.SendBrowseQuery, { searchString = "", sorts = SORT_PRICE, filters = {}, itemClassFilters = {} })
+    end
+    scan.ownSearch = false
+    if not ok and pass == "bags" then FinishScan("Bag search failed: " .. tostring(err)) return true end
+    return ok, err
 end
 
 function ns.StartScan(auto)
@@ -286,19 +335,12 @@ function ns.StartScan(auto)
     scan.id = scan.id + 1
     scan.active, scan.done, scan.lookupsBuilt, scan.interrupted, scan.byOther = true, false, false, false, false
     scan.pages, scan.groups, scan.pending, scan.retries, scan.gotResults = 0, 0, 0, 0, false
-    scan.awaitingPage, scan.waitingThrottle, scan.lookupsDoneAt = false, false, nil
+    scan.awaitingPage, scan.waitingThrottle, scan.lookupsDoneAt, scan.bagResults = false, false, nil, false
     scan.startedAt = GetTime()
     wipe(queue)
     look.key, look.active = nil, false
     ns.Dbg("scan %d: cap %s, provider %s", scan.id, ns.CapText(), tostring(provider))
-    scan.ownSearch = true
-    local ok, err = pcall(C_AuctionHouse.SendBrowseQuery,
-        { searchString = "", sorts = SORT_PRICE, filters = {}, itemClassFilters = ClassFilters() })
-    if not ok then
-        Dbg("browse query with class filters failed (%s); scanning everything", tostring(err))
-        ok, err = pcall(C_AuctionHouse.SendBrowseQuery, { searchString = "", sorts = SORT_PRICE, filters = {}, itemClassFilters = {} })
-    end
-    scan.ownSearch = false
+    local ok, err = SendPass("gear")
     if not ok then
         scan.active = false
         ns.Print("Search failed: " .. tostring(err))
@@ -390,7 +432,7 @@ function ns.State()
     local n = 0
     for _ in pairs(items) do n = n + 1 end
     return {
-        scanActive = scan.active, scanDone = scan.done, pages = scan.pages, groups = scan.groups, tracked = n,
+        scanActive = scan.active, scanDone = scan.done, pages = scan.pages, groups = scan.groups, tracked = n, pass = scan.pass,
         pendingItems = scan.pending, lookupsLeft = #queue + (look.key and 1 or 0), lookupsDone = look.done,
         lookupsTotal = look.total or 0, interrupted = scan.interrupted, buying = buy.inflight ~= nil,
         bought = buy.count, spent = buy.spent, repeatOn = ns.DB("contScan") and not repeatIdle,
@@ -406,14 +448,18 @@ ns.RegisterEvents(ev, {
     "ADDON_LOADED", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
     "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "AUCTION_HOUSE_BROWSE_RESULTS_ADDED",
     "AUCTION_HOUSE_THROTTLED_SYSTEM_READY", "ITEM_SEARCH_RESULTS_UPDATED",
-    "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP",
+    "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "BAG_UPDATE",
 })
 
-local recheckQueued = false
-local function QueueRecheck(all, delay)
-    if recheckQueued then return end
-    recheckQueued = true
-    C_Timer.After(delay or 1, function() recheckQueued = false; Recheck(all) end)
+-- One queued recheck at a time; a wider request joins the queued one.
+local rq = nil
+local function QueueRecheck(all, delay, bagsOnly)
+    if rq then
+        rq.all, rq.bagsOnly = rq.all or all, rq.bagsOnly and bagsOnly
+        return
+    end
+    rq = { all = all, bagsOnly = bagsOnly }
+    C_Timer.After(delay or 1, function() local r = rq; rq = nil; Recheck(r.all, r.bagsOnly) end)
 end
 
 local hooked = false
@@ -446,6 +492,8 @@ ev:SetScript("OnEvent", function(_, event, ...)
         QueueRecheck(false, 0.5)
     elseif event == "PLAYER_EQUIPMENT_CHANGED" or event == "PLAYER_LEVEL_UP" then
         QueueRecheck(true, 1.5) -- what counts as an upgrade just changed
+    elseif event == "BAG_UPDATE" then
+        if next(items) then QueueRecheck(true, 2, true) end -- a bag may have been swapped
     end
 end)
 

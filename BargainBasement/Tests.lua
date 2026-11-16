@@ -71,6 +71,10 @@ Add("logic.level", "Level requirement and levels ahead", "Logic", function()
     c.eq("within 2 levels ahead", L(22, 20, 2), nil)
     c.eq("beyond levels ahead", L(23, 20, 2), 23)
     c.eq("no requirement", L(nil, 1, 0), nil)
+    c.eq("one below is scanned", ns.TooLow(19, 20, 1), false)
+    c.eq("two below is not", ns.TooLow(18, 20, 1), true)
+    c.eq("below all", ns.TooLow(1, 20, -1), false)
+    c.eq("floor at level 1", ns.LevelFloor(1, 1), 0)
     return c.result("Gear is listed only when you can wear it in time")
 end)
 
@@ -78,6 +82,7 @@ Add("logic.text", "Upgrade column text and order", "Logic", function()
     local c = Checker()
     c.ok("percent", ns.UpgradeText({ status = "upgrade", pct = 12.34 }):find("+12.3%", 1, true))
     c.ok("empty slot", ns.UpgradeText({ status = "upgrade", empty = true }):find("empty slot", 1, true))
+    c.ok("bag slots", ns.UpgradeText({ status = "upgrade", slots = 4 }):find("+4 slots", 1, true))
     c.ok("later level", ns.UpgradeText({ status = "upgrade", pct = 5, needLevel = 30 }):find("lvl 30", 1, true))
     c.ok("empty slot sorts first", ns.UpgradeScore({ status = "upgrade", empty = true }) > ns.UpgradeScore({ status = "upgrade", pct = 500 }))
     c.ok("non-upgrades sort last", ns.UpgradeScore({ status = "no" }) < 0)
@@ -108,7 +113,7 @@ Add("client.ah", "Auction House API", "Client", function()
             c.ok(fn, type(AH[fn]) == "function")
         end
     end
-    if not (Enum and Enum.ItemClass) then c.warn("Enum.ItemClass", "missing: using class IDs 2 and 4") end
+    if not (Enum and Enum.ItemClass) then c.warn("Enum.ItemClass", "missing: using class IDs 1, 2 and 4") end
     c.ok("GetCursorPosition (continual scanning's idle stop)", type(GetCursorPosition) == "function")
     return c.result("Everything the scan and Buy call is there")
 end)
@@ -121,6 +126,10 @@ Add("client.items", "Item, tooltip and list API", "Client", function()
     c.ok("ITEM_MIN_LEVEL", type(ITEM_MIN_LEVEL) == "string")
     c.ok("FauxScrollFrame_Update", type(FauxScrollFrame_Update) == "function")
     c.ok("GetInventoryItemLink", type(GetInventoryItemLink) == "function")
+    local C = C_Container
+    c.ok("GetContainerNumSlots (bag check)", (C and C.GetContainerNumSlots) or GetContainerNumSlots)
+    c.ok("GetContainerNumFreeSlots (bag type)", (C and C.GetContainerNumFreeSlots) or GetContainerNumFreeSlots)
+    if type(CONTAINER_SLOTS) ~= "string" then c.warn("CONTAINER_SLOTS", "missing: assuming \"%d Slot %s\"") end
     if not (C_TooltipInfo and C_TooltipInfo.GetHyperlink) then
         c.warn("C_TooltipInfo.GetHyperlink", "missing: class / armor skill checks are left to the upgrade addon")
     end

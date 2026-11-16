@@ -214,6 +214,7 @@ local HELP = {
     "/basement cap <x> - pay at most x times the vendor price (now %s)",
     "/basement plus <money> - plus this much on top, e.g. 50s or 0 (now %s)",
     "/basement ahead <n> - also list gear you can wear within n levels (now %s)",
+    "/basement below <n>||all - scan gear needing your level down to n levels lower (now %s)",
     "/basement provider auto||pawn||lof||none - who judges upgrades (now %s)",
     "/basement all - also list items that aren't upgrades (now %s)",
     "/basement repeat [seconds||idle <minutes>] - continual scanning",
@@ -226,10 +227,12 @@ local function Help()
     print(HELP[2]:format(ns.DB("capMult")))
     print(HELP[3]:format(ns.MoneyShort(ns.DB("capPlus"))))
     print(HELP[4]:format(ns.DB("levelsAhead")))
-    print(HELP[5]:format(ns.DB("provider")))
-    print(HELP[6]:format(ns.DB("showAll") and "on" or "off"))
-    print(HELP[7])
+    local below = tonumber(ns.DB("levelsBelow")) or 1
+    print(HELP[5]:format(below < 0 and "all" or below))
+    print(HELP[6]:format(ns.DB("provider")))
+    print(HELP[7]:format(ns.DB("showAll") and "on" or "off"))
     print(HELP[8])
+    print(HELP[9])
 end
 
 local function Changed()
@@ -248,6 +251,11 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         db.capPlus = ns.ParseMoney(rest); ns.Print("Cap: " .. ns.CapText()); Changed()
     elseif cmd == "ahead" and tonumber(rest) then
         db.levelsAhead = math.max(0, math.floor(tonumber(rest))); ns.Print("Levels ahead: " .. db.levelsAhead); Changed()
+    elseif cmd == "below" and (rest == "all" or tonumber(rest)) then
+        db.levelsBelow = rest == "all" and -1 or math.max(0, math.floor(tonumber(rest)))
+        ns.Print("Gear scanned: " .. (db.levelsBelow < 0 and "any level" or ("your level down to " .. db.levelsBelow .. " lower"))
+            .. ". Bags: all.")
+        Changed()
     elseif cmd == "provider" and (rest == "auto" or rest == "pawn" or rest == "lof" or rest == "none") then
         db.provider = rest
         local p, why = ns.Provider()
