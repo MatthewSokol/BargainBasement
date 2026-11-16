@@ -3,7 +3,9 @@
 ## [Unreleased]
 
 ### Added
-- Scan the Auction House for weapons and armor priced at most `vendor × mult + plus` (default 1.5× vendor).
+- Scan the Auction House for weapons and armor priced at most `vendor × mult + plus` (default 1.5× vendor),
+  only gear needing your level or one below by default (`/basement below`), which keeps scans quick.
+- Bags of every level, judged by slot count against your smallest bag.
 - Upgrade check with Pawn or LootOptimizer Forever, whichever is loaded; says so when neither is.
 - Skips gear you can't wear: level (with an optional look-ahead), class, armor and weapon skill.
 - Results with slot, price vs vendor value and upgrade size; one-click Buy per listing.

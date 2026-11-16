@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (none yet: the first will be 0.1.0): **1 change, 10 rows** (under 2.2).
+**Waiting since the last release** (none yet: the first will be 0.1.0): **1 change, 12 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -30,7 +30,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 13</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 15</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 2</summary>
@@ -41,10 +41,10 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 0 / 10</summary>
+<summary><b>2.2 Changes since the last release</b> · 0 / 12</summary>
 
 <details open>
-<summary><b>2.2.1 First version: cheap gear upgrades on the AH (#1)</b> · 0 / 10</summary>
+<summary><b>2.2.1 First version: cheap gear upgrades on the AH (#1)</b> · 0 / 12</summary>
 
 - [ ] 2.2.1.1 Opening the AH shows the Bargain Basement window to its right, and the toggle button above the AH
 - [ ] 2.2.1.2 Scan finishes: status shows "Done: N gear groups" (journal `acc-scan`) `auto validated`
@@ -55,6 +55,8 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.1.7 With neither (`/basement provider none`): the status line says "No upgrade check" and rows say "unchecked"
 - [ ] 2.2.1.8 Nothing listed you can't wear (level, class, armor or weapon skill)
 - [ ] 2.2.1.9 Buy: "Check" then "Buy" (or one "Buy" when fresh) buys exactly one item per click (journal `acc-buy`) `auto validated`
+- [ ] 2.2.1.11 Gear rows only need your level or one below (`/basement below all` lists lower gear after a rescan); `/basement debug` shows "pass gear: levels N-M"
+- [ ] 2.2.1.12 Bags of any level are listed when bigger than your smallest bag (`+N slots`), or `empty slot` with a free bag slot; special bags never are
 - [ ] 2.2.1.10 Repeat rescans by itself (journal `acc-repeat`); `/basement repeat idle 1` stops it after a minute idle `auto validated`
 
 </details>

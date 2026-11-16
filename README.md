@@ -1,17 +1,20 @@
 # Bargain Basement
 
 A WoW **Forever** addon (interface 16001, modern Auction House) that finds **gear upgrades listed at or near
-vendor price**. It scans every weapon and armor listing, keeps what costs at most your cap, checks each one
-with **Pawn** or **LootOptimizer Forever**, and lists the upgrades, biggest first. You buy with one click per item.
+vendor price**. It scans weapons and armor for your level and every bag, keeps what costs at most your cap,
+checks each one with **Pawn** or **LootOptimizer Forever** (bags by slot count), and lists the upgrades, biggest first. You buy with one click per item.
 
 ## What it does
 
-- **Scan** (button in the Bargain Basement window, docked to the right of the AH): every weapon and armor
-  group on the AH, page by page, throttled like the AH wants.
+- **Scan** (button in the Bargain Basement window, docked to the right of the AH), page by page, throttled
+  like the AH wants, in two passes:
+  - weapons and armor that need **your level or one below** (`/basement below <levels>`, or `below all`);
+  - **every bag**, any level. A bag is an upgrade when it has more slots than your smallest bag, or a bag slot
+    is empty. Special bags (soul, herb, enchanting...) are never called upgrades.
 - **Price cap:** pay at most `vendor price × mult + plus`. Default `1.5×` vendor.
   - `/basement cap 1` and `/basement plus 50s`: vendor price + 50 silver
   - `/basement cap 2` and `/basement plus 0`: up to twice the vendor price
-- **Wearable only:** skips bags, shirts, tabards and ammo; items above your level (unless you set
+- **Wearable only:** skips shirts, tabards and ammo; items above your level (unless you set
   `/basement ahead <levels>`); and items your class, armor or weapon skill can't use (red tooltip lines).
 - **Upgrade check:** asks whichever of these is loaded (both optional):
   - **Pawn**: the same test as Pawn's green upgrade arrow (`PawnIsItemAnUpgrade`), with the % from your best scale.
@@ -20,7 +23,7 @@ with **Pawn** or **LootOptimizer Forever**, and lists the upgrades, biggest firs
   - `/basement provider auto|pawn|lof|none` picks one (auto = Pawn, else LootOptimizer Forever).
 - **Random suffixes** ("of the Bear") change an item's stats, so each candidate's real listing is looked up
   before it's judged. Items still loading are checked again once their data arrives.
-- **Results:** item, slot, price per item, vendor price, price ÷ vendor, upgrade size (`+12.5%`, `empty slot`,
+- **Results:** item, slot, price per item, vendor price, price ÷ vendor, upgrade size (`+12.5%`, `+4 slots`, `empty slot`,
   or `(lvl 24)` when it's for a later level). Hover a row for the item's tooltip; Shift-click links it.
 - **Buying is manual:** each **Buy** click buys one listing. When a listing hasn't been checked in the last two
   minutes the button says **Check**: that click only re-checks the price, and the next click buys.
@@ -30,7 +33,7 @@ with **Pawn** or **LootOptimizer Forever**, and lists the upgrades, biggest firs
 
 ## Commands
 
-`/basement` (also `/bbase`; `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`,
+`/basement` (also `/bbase`; `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`,
 `provider`, `all` (also list non-upgrades), `repeat`, `show`, `debug`, `test`.
 
 ## For developers
