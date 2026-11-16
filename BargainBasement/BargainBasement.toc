@@ -12,3 +12,5 @@ Core.lua
 Core.lua
 Upgrade.lua
 Scan.lua
+Buy.lua
+UI.lua

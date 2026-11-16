@@ -1,0 +1,277 @@
+-- The Bargain Basement window, docked to the right of the Auction House, and the slash commands.
+-- Each row: item, slot, price (per item), vendor price, price / vendor, upgrade size, and a Buy button.
+-- A Buy click buys that one listing (or, when its listing isn't fresh, re-checks it first).
+local ADDON_NAME, ns = ...
+local ui = {}
+ns.ui = ui
+
+local ROWS, ROW_H, WIDTH, TOP = 14, 24, 620, 78
+local COLS = { -- x offset, width, justify
+    item = { 30, 190, "LEFT" }, slot = { 222, 70, "LEFT" }, price = { 294, 70, "RIGHT" },
+    vendor = { 366, 62, "RIGHT" }, ratio = { 430, 34, "RIGHT" }, up = { 466, 60, "RIGHT" },
+}
+
+local refreshQueued = false
+function ns.QueueRefresh()
+    if refreshQueued then return end
+    refreshQueued = true
+    C_Timer.After(0.2, function() refreshQueued = false; if ui.Refresh then ui.Refresh() end end)
+end
+
+local function Text(parent, col, font)
+    local fs = parent:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
+    fs:SetPoint("LEFT", parent, "LEFT", col[1], 0)
+    fs:SetWidth(col[2])
+    fs:SetJustifyH(col[3])
+    fs:SetWordWrap(false)
+    return fs
+end
+
+local function Short(c)
+    c = math.floor(c or 0)
+    if c >= 10000 then return string.format("%dg%02ds", c / 10000, c % 10000 / 100) end
+    if c >= 100 then return string.format("%ds%02dc", c / 100, c % 100) end
+    return c .. "c"
+end
+
+local function CreateRow(parent, i)
+    local row = CreateFrame("Button", nil, parent)
+    row:SetSize(WIDTH - 44, ROW_H)
+    row:SetPoint("TOPLEFT", 12, -TOP - (i - 1) * ROW_H)
+    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    row.icon = row:CreateTexture(nil, "ARTWORK")
+    row.icon:SetSize(20, 20)
+    row.icon:SetPoint("LEFT", 4, 0)
+    for k, col in pairs(COLS) do row[k] = Text(row, col) end
+    row.buy = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+    row.buy:SetSize(46, 20)
+    row.buy:SetPoint("RIGHT", 0, 0)
+    row.buy:SetText("Buy")
+    -- One click = at most one purchase (a hardware event per PlaceBid).
+    row.buy:SetScript("OnClick", function() ns.BuyEntry(row.entry) end)
+    row.buy:SetScript("OnEnter", function(b)
+        local e = row.entry
+        if not e then return end
+        GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+        if ns.IsFresh(e) then
+            GameTooltip:SetText("Buy this one for " .. ns.Money(e.listing.cost))
+        else
+            GameTooltip:SetText("Check the listing")
+            GameTooltip:AddLine("Its price may have changed. This click buys nothing; the next one does.", 1, 1, 1, true)
+        end
+        GameTooltip:Show()
+    end)
+    row.buy:SetScript("OnLeave", GameTooltip_Hide)
+    row:SetScript("OnEnter", function(r)
+        if not (r.entry and r.entry.link) then return end
+        GameTooltip:SetOwner(r, "ANCHOR_LEFT")
+        GameTooltip:SetHyperlink(r.entry.link)
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave", GameTooltip_Hide)
+    row:SetScript("OnClick", function(r)
+        ns.NoteActivity()
+        if r.entry and r.entry.link and IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(r.entry.link) end
+    end)
+    return row
+end
+
+local function StatusLine()
+    local s = ns.State()
+    local provider, why = ns.Provider()
+    local check = provider and ("Upgrades judged by " .. (provider == "LOF" and "LootOptimizer Forever" or provider))
+        or ("|cffffcc00No upgrade check: " .. why .. "|r")
+    local scanText
+    if not s.scanActive then scanText = "Click Scan."
+    elseif not s.scanDone then scanText = string.format("Scanning... page %d, %d gear groups", s.pages, s.groups)
+    elseif s.lookupsLeft > 0 then scanText = string.format("Checking listings %d/%d", s.lookupsDone, s.lookupsTotal)
+    else scanText = string.format("Done: %d gear groups%s", s.groups, s.interrupted and " (interrupted)" or "") end
+    return scanText .. "   Cap: " .. ns.CapText() .. "\n" .. check
+end
+
+function ui.Refresh()
+    local p = ui.panel
+    if not (p and p:IsShown()) then return end
+    p.status:SetText(StatusLine())
+    local list = ns.Results()
+    ui.list = list
+    local offset = FauxScrollFrame_GetOffset(p.scroll)
+    FauxScrollFrame_Update(p.scroll, #list, ROWS, ROW_H)
+    for i = 1, ROWS do
+        local row, e = p.rows[i], list[i + offset]
+        row.entry = e
+        if e then
+            local price = e.listing and e.listing.per or e.minPrice
+            local color = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[e.quality or 1]
+            row.icon:SetTexture(e.icon)
+            row.item:SetText((color and color.hex or "") .. (e.name or "?") .. "|r")
+            row.slot:SetText(e.equipLoc and _G[e.equipLoc] or "")
+            row.price:SetText(Short(price))
+            row.vendor:SetText(Short(e.vendor))
+            row.ratio:SetText(e.vendor and e.vendor > 0 and string.format("%.1fx", price / e.vendor) or "")
+            row.up:SetText(ns.UpgradeText(e.verdict))
+            row.buy:SetText(ns.IsFresh(e) and "Buy" or "Check")
+            row.buy:SetEnabled(not ns.State().buying)
+            row:Show()
+        else
+            row:Hide()
+        end
+    end
+    p.empty:SetShown(#list == 0 and ns.State().scanDone and ns.State().lookupsLeft == 0)
+    p.count:SetText(#list > 0 and (#list .. " found") or "")
+end
+
+function ui.UpdateRepeat(left, idle)
+    local p = ui.panel
+    if not (p and p:IsShown()) then return end
+    p.repeatCheck:SetChecked(ns.DB("contScan") and not idle)
+    p.repeatLabel:SetText(left and left > 0 and string.format("Repeat (%ds)", math.ceil(left)) or "Repeat")
+end
+
+local function CreatePanel()
+    local p = CreateFrame("Frame", "BargainBasementFrame", AuctionHouseFrame, "BasicFrameTemplateWithInset")
+    p:SetSize(WIDTH, TOP + ROWS * ROW_H + 20)
+    p:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 4, 0)
+    local title = p.TitleText or p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    if not p.TitleText then title:SetPoint("TOP", 0, -5) end
+    title:SetText("Bargain Basement")
+    p:SetScript("OnShow", function() BargainBasementDB.hidden = nil; ns.QueueRefresh() end)
+    p:SetScript("OnHide", function() if AuctionHouseFrame:IsShown() then BargainBasementDB.hidden = true end end)
+
+    local scanBtn = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+    scanBtn:SetSize(80, 22)
+    scanBtn:SetPoint("TOPLEFT", 10, -28)
+    scanBtn:SetText("Scan")
+    scanBtn:SetScript("OnClick", function() ns.NoteActivity(); ns.StartScan() end)
+
+    local rc = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
+    rc:SetSize(22, 22)
+    rc:SetPoint("LEFT", scanBtn, "RIGHT", 6, 0)
+    rc:SetScript("OnClick", function(b) ns.SetRepeat(b:GetChecked()); ns.QueueRefresh() end)
+    p.repeatCheck = rc
+    p.repeatLabel = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    p.repeatLabel:SetPoint("LEFT", rc, "RIGHT", 0, 0)
+    p.repeatLabel:SetText("Repeat")
+
+    p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    p.status:SetPoint("TOPLEFT", scanBtn, "TOPRIGHT", 110, 2)
+    p.status:SetPoint("RIGHT", -10, 0)
+    p.status:SetJustifyH("LEFT")
+
+    local header = CreateFrame("Frame", nil, p)
+    header:SetSize(WIDTH - 44, 14)
+    header:SetPoint("TOPLEFT", 12, -TOP + 16)
+    local names = { item = "Item", slot = "Slot", price = "Price", vendor = "Vendor", ratio = "x", up = "Upgrade" }
+    for k, col in pairs(COLS) do Text(header, col, "GameFontNormalSmall"):SetText(names[k]) end
+
+    p.scroll = CreateFrame("ScrollFrame", nil, p, "FauxScrollFrameTemplate")
+    p.scroll:SetPoint("TOPLEFT", 12, -TOP)
+    p.scroll:SetPoint("BOTTOMRIGHT", -30, 12)
+    p.scroll:SetScript("OnVerticalScroll", function(s, offset)
+        FauxScrollFrame_OnVerticalScroll(s, offset, ROW_H, ui.Refresh)
+    end)
+    p.rows = {}
+    for i = 1, ROWS do p.rows[i] = CreateRow(p, i) end
+
+    p.empty = p:CreateFontString(nil, "OVERLAY", "GameFontDisableLarge")
+    p.empty:SetPoint("CENTER", 0, -20)
+    p.empty:SetText("No bargains under your cap right now.")
+    p.count = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    p.count:SetPoint("BOTTOMRIGHT", -30, 2)
+    ui.panel = p
+    if BargainBasementDB.hidden then p:Hide() end
+end
+
+-- A small toggle on the AH frame, so a closed window can be reopened without a slash command.
+local function CreateToggle()
+    local b = CreateFrame("Button", nil, AuctionHouseFrame, "UIPanelButtonTemplate")
+    b:SetSize(110, 22)
+    b:SetPoint("BOTTOMRIGHT", AuctionHouseFrame, "TOPRIGHT", 0, 2)
+    b:SetText("Bargain Basement")
+    b:SetScript("OnClick", function() ui.panel:SetShown(not ui.panel:IsShown()) end)
+end
+
+local function Setup()
+    if ui.panel or not AuctionHouseFrame then return end
+    CreatePanel()
+    CreateToggle()
+end
+
+local ev = CreateFrame("Frame")
+ns.RegisterEvents(ev, { "ADDON_LOADED", "AUCTION_HOUSE_SHOW" })
+ev:SetScript("OnEvent", function(_, event, a1)
+    if event == "ADDON_LOADED" and a1 ~= "Blizzard_AuctionHouseUI" and a1 ~= ADDON_NAME then return end
+    if BargainBasementDB then Setup() end
+    if event == "AUCTION_HOUSE_SHOW" and ui.panel then ns.QueueRefresh() end
+end)
+
+---------------------------------------------------------------------------
+-- Slash commands: /basement (also /bbase). /bb belongs to BetterBags.
+---------------------------------------------------------------------------
+
+local HELP = {
+    "/basement scan - scan the AH (the AH must be open)",
+    "/basement cap <x> - pay at most x times the vendor price (now %s)",
+    "/basement plus <money> - plus this much on top, e.g. 50s or 0 (now %s)",
+    "/basement ahead <n> - also list gear you can wear within n levels (now %s)",
+    "/basement provider auto||pawn||lof||none - who judges upgrades (now %s)",
+    "/basement all - also list items that aren't upgrades (now %s)",
+    "/basement repeat [seconds||idle <minutes>] - continual scanning",
+    "/basement show - show the window   /basement debug - debug lines   /basement test - self-tests",
+}
+
+local function Help()
+    ns.Print("commands:")
+    print(HELP[1])
+    print(HELP[2]:format(ns.DB("capMult")))
+    print(HELP[3]:format(ns.MoneyShort(ns.DB("capPlus"))))
+    print(HELP[4]:format(ns.DB("levelsAhead")))
+    print(HELP[5]:format(ns.DB("provider")))
+    print(HELP[6]:format(ns.DB("showAll") and "on" or "off"))
+    print(HELP[7])
+    print(HELP[8])
+end
+
+local function Changed()
+    if ns.Reconsider then ns.Reconsider() end
+    ns.Print("Click Scan to look up listings that qualify now.")
+end
+
+SLASH_BARGAINBASEMENT1, SLASH_BARGAINBASEMENT2 = "/basement", "/bbase"
+SlashCmdList.BARGAINBASEMENT = function(msg)
+    local cmd, rest = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
+    local db = BargainBasementDB
+    if cmd == "scan" then ns.StartScan()
+    elseif cmd == "cap" and tonumber(rest) and tonumber(rest) > 0 then
+        db.capMult = tonumber(rest); ns.Print("Cap: " .. ns.CapText()); Changed()
+    elseif cmd == "plus" and ns.ParseMoney(rest) then
+        db.capPlus = ns.ParseMoney(rest); ns.Print("Cap: " .. ns.CapText()); Changed()
+    elseif cmd == "ahead" and tonumber(rest) then
+        db.levelsAhead = math.max(0, math.floor(tonumber(rest))); ns.Print("Levels ahead: " .. db.levelsAhead); Changed()
+    elseif cmd == "provider" and (rest == "auto" or rest == "pawn" or rest == "lof" or rest == "none") then
+        db.provider = rest
+        local p, why = ns.Provider()
+        ns.Print("Upgrade check: " .. (p or ("none (" .. why .. ")")))
+        if ns.Recheck then ns.Recheck(true) end
+    elseif cmd == "all" then
+        db.showAll = not ns.DB("showAll"); ns.Print("Non-upgrades are " .. (db.showAll and "listed" or "hidden") .. ".")
+        ns.QueueRefresh()
+    elseif cmd == "repeat" then
+        local a, b = rest:match("^(%S*)%s*(%S*)$")
+        if a == "idle" and tonumber(b) then
+            db.contScanIdle = math.max(1, math.floor(tonumber(b))); ns.Print("Continual scanning stops after " .. db.contScanIdle .. " idle minutes.")
+        elseif tonumber(a) then
+            db.contScanWait = math.max(5, math.floor(tonumber(a))); ns.Print("Continual scanning waits " .. db.contScanWait .. "s between scans.")
+        else
+            ns.SetRepeat(not ns.DB("contScan")); ns.Print("Continual scanning " .. (db.contScan and "on" or "off") .. ".")
+        end
+    elseif cmd == "show" then
+        if ui.panel then ui.panel:Show() else ns.Print("Open the Auction House first.") end
+    elseif cmd == "debug" then
+        db.debug = not db.debug; ns.Print("Debug " .. (db.debug and "on" or "off") .. ".")
+    elseif cmd == "test" then
+        if ns.RunTests then ns.RunTests() end
+    else
+        Help()
+    end
+end
