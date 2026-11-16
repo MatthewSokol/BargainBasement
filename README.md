@@ -22,7 +22,8 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
   - **Forever Leveling BiS**: the gain on its tooltip for the main spec you picked in it
     (`ForeverLevelingBiS_API.GetGain`), shown as a % of what you wear.
   - With none loaded, the window says so and lists every wearable item under your cap, marked *unchecked*.
-  - `/basement provider auto|pawn|lof|flb|none` picks one (auto = Pawn, else LootOptimizer Forever, else Forever Leveling BiS).
+  - The **dropdown** at the top right of the window picks one, with each addon's own icon (or
+    `/basement provider auto|pawn|lof|flb|none`) (auto = Pawn, else LootOptimizer Forever, else Forever Leveling BiS).
 - **Random suffixes** ("of the Bear") change an item's stats, so each candidate's real listing is looked up
   before it's judged. Items still loading are checked again once their data arrives.
 - **Results:** item, slot, price per item, vendor price, price ÷ vendor, upgrade size (`+12.5%`, `+4 slots`, `empty slot`,

@@ -7,6 +7,7 @@
   only gear needing your level or one below by default (`/basement below`), which keeps scans quick.
 - Bags of every level, judged by slot count against your smallest bag.
 - Upgrade check with Pawn, LootOptimizer Forever or Forever Leveling BiS, whichever is loaded; says so when none is.
+  A dropdown in the window (with each addon's icon) picks the source.
 - Skips gear you can't wear: level (with an optional look-ahead), class, armor and weapon skill.
 - Results with slot, price vs vendor value and upgrade size; one-click Buy per listing.
 - Continual scanning (Repeat) with an idle stop, self-tests, test journal and optional Mechanic integration.
