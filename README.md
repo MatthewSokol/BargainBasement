@@ -9,7 +9,7 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
 - **Scan** (button in the Bargain Basement window, docked to the right of the AH), page by page, throttled
   like the AH wants, in two passes:
   - weapons and armor that need **your level or one below** (`/basement below <levels>`, or `below all`);
-  - **every bag**, any level. A bag is an upgrade when it has more slots than your smallest bag, or a bag slot
+  - **every bag**, any level (the **Bags** box in the window, or `/basement bags`, turns this off). A bag is an upgrade when it has more slots than your smallest bag, or a bag slot
     is empty. Special bags (soul, herb, enchanting...) are never called upgrades.
 - **Price cap:** pay at most `vendor price × mult + plus`. Default `1.5×` vendor.
   - `/basement cap 1` and `/basement plus 50s`: vendor price + 50 silver
@@ -36,7 +36,7 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
 
 ## Commands
 
-`/basement` (also `/bbase`; `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`,
+`/basement` (also `/bbase`; `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`,
 `provider`, `all` (also list non-upgrades), `repeat`, `show`, `debug`, `test`.
 
 ## For developers

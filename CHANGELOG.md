@@ -5,7 +5,7 @@
 ### Added
 - Scan the Auction House for weapons and armor priced at most `vendor × mult + plus` (default 1.5× vendor),
   only gear needing your level or one below by default (`/basement below`), which keeps scans quick.
-- Bags of every level, judged by slot count against your smallest bag.
+- Bags of every level, judged by slot count against your smallest bag; the Bags box turns them off.
 - Upgrade check with Pawn, LootOptimizer Forever or Forever Leveling BiS, whichever is loaded; says so when none is.
   A dropdown in the window (with each addon's icon) picks the source.
 - Skips gear you can't wear: level (with an optional look-ahead), class, armor and weapon skill.
