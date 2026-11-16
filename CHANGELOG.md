@@ -1,0 +1,10 @@
+# Changelog
+
+## [Unreleased]
+
+### Added
+- Scan the Auction House for weapons and armor priced at most `vendor × mult + plus` (default 1.5× vendor).
+- Upgrade check with Pawn or LootOptimizer Forever, whichever is loaded; says so when neither is.
+- Skips gear you can't wear: level (with an optional look-ahead), class, armor and weapon skill.
+- Results with slot, price vs vendor value and upgrade size; one-click Buy per listing.
+- Continual scanning (Repeat) with an idle stop, self-tests, test journal and optional Mechanic integration.

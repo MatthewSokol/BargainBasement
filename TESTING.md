@@ -1,0 +1,79 @@
+# Release testing checklist
+
+A standing checklist, like a CI pipeline: each stage is a gate, and nothing ships unless every gate is green
+on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
+everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
+
+**Waiting since the last release** (none yet: the first will be 0.1.0): **1 change, 10 rows** (under 2.2).
+
+**Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
+stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
+
+## Who runs and ticks a row
+
+Every row starts with an outline id (`1.2`, `2.2.1.3`).
+
+- **`auto executed · <trigger>`**: Claude runs the row as soon as the trigger is met, and ticks it when it succeeds.
+- **`auto validated`**: a check proves the row (`node tools/release-check.js` reads the test journal and BugGrabber). Only Claude ticks it; if the proof can't pass, only you can **Override** it with a known-issue note.
+- **Untagged:** your rows, done in game (layout, text, matching Pawn's arrows).
+
+A problem you note on a row is a failed test: it blocks the release unless you say "not this release".
+Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
+
+<details open>
+<summary><b>1 Stage 1: automated</b> · 0 / 3</summary>
+
+- [ ] 1.1 `pipeline.js loop` passes (bracket and pipe checks, install, installed copy verified) `auto executed · after each change` `auto validated`
+- [ ] 1.2 Mechanic, if installed: `addon.validate` (TOC), `addon.lint`, `addon.deprecations` are clean `auto executed · before smoke` `auto validated`
+- [ ] 1.3 `package.ps1 -Version <v>` and `node tools/verify-zip.js` pass `auto executed · release prep` `auto validated`
+
+</details>
+
+<details open>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 13</summary>
+
+<details open>
+<summary><b>2.1 Smoke</b> · 0 / 2</summary>
+
+- [ ] 2.1.1 Self-tests pass at login (journal `smoke-selftest`) `auto validated`
+- [ ] 2.1.2 No Lua errors from Bargain Basement in BugGrabber `auto validated`
+
+</details>
+
+<details open>
+<summary><b>2.2 Changes since the last release</b> · 0 / 10</summary>
+
+<details open>
+<summary><b>2.2.1 First version: cheap gear upgrades on the AH (#1)</b> · 0 / 10</summary>
+
+- [ ] 2.2.1.1 Opening the AH shows the Bargain Basement window to its right, and the toggle button above the AH
+- [ ] 2.2.1.2 Scan finishes: status shows "Done: N gear groups" (journal `acc-scan`) `auto validated`
+- [ ] 2.2.1.3 Listing look-ups finish: "Checking listings" counts up and ends (journal `acc-lookups`) `auto validated`
+- [ ] 2.2.1.4 Every listed price is at most the cap shown in the status line (default vendor × 1.5)
+- [ ] 2.2.1.5 With Pawn: listed upgrades match Pawn's green arrow / "upgrade" tooltip line for the same items
+- [ ] 2.2.1.6 With only LootOptimizer Forever (`/basement provider lof`): listed upgrades match its Upgrade Advisor
+- [ ] 2.2.1.7 With neither (`/basement provider none`): the status line says "No upgrade check" and rows say "unchecked"
+- [ ] 2.2.1.8 Nothing listed you can't wear (level, class, armor or weapon skill)
+- [ ] 2.2.1.9 Buy: "Check" then "Buy" (or one "Buy" when fresh) buys exactly one item per click (journal `acc-buy`) `auto validated`
+- [ ] 2.2.1.10 Repeat rescans by itself (journal `acc-repeat`); `/basement repeat idle 1` stops it after a minute idle `auto validated`
+
+</details>
+
+</details>
+
+<details open>
+<summary><b>2.3 Gate</b> · 0 / 1</summary>
+
+- [ ] 2.3.1 `node tools/release-check.js` is GREEN after the game exits `auto executed · game exit` `auto validated`
+
+</details>
+
+</details>
+
+<details open>
+<summary><b>3 Stage 3: release</b> · 0 / 2</summary>
+
+- [ ] 3.1 Screenshots in `docs/screenshots/` show no character, player or seller names
+- [ ] 3.2 Tag `v<version>` pushed only on your go-ahead; CurseForge upload checked
+
+</details>
