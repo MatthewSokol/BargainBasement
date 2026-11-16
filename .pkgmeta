@@ -1,0 +1,20 @@
+# For the CurseForge / Wago (BigWigs) packager. The addon lives in the BargainBasement/ subfolder;
+# move-folders makes it the zip's single top-level BargainBasement/ folder.
+package-as: BargainBasement
+
+move-folders:
+  BargainBasement/BargainBasement: BargainBasement
+
+ignore:
+  - tools
+  - dist
+  - docs
+  - .devroutine
+  - CLAUDE.md
+  - TESTING.md
+  - install.ps1
+  - package.ps1
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

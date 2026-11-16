@@ -1,0 +1,47 @@
+# Bargain Basement
+
+WoW **Forever** addon (interface 16001, modern auction house API): finds gear upgrades on the AH at or near
+vendor price. The addon lives in `BargainBasement/`; `README.md` documents its features. Its AH scanning
+follows VendorFlip's patterns (`C:\Users\Matt\code\VendorFlip`).
+
+## Workflow
+
+Follow the `wow-mod-dev` skill after every edit. Debug command: `/basement debug`; self-tests: `/basement test`.
+`/bb` is BetterBags' command: don't take it.
+
+Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline.js loop` after edits,
+`candidate` at merge, `prep` for a release). Repo checks: `node tools/check.js BargainBasement/<file>.lua`
+for every Lua file and `node tools/pipes.js BargainBasement` (a bare `|` in chat text is a WoW escape: write `||`).
+
+## Upgrade addons (both optional)
+
+- **Pawn** (`Pawn`): `PawnGetItemData(link)` (nil = no stats; `.Link` nil = still loading), then
+  `PawnIsItemAnUpgrade(item)` -> upgrade list `{ LocalizedScaleName, PercentUpgrade (0.15 = 15%), ExistingItemLink }`
+  and an item-level increase. `PercentUpgrade >= PawnBigUpgradeThreshold` means an empty slot. Its bag arrow is
+  `PawnShouldItemLinkHaveUpgradeArrow` (time-budgeted, returns nil when over budget: don't call it in a loop).
+- **LootOptimizer Forever** (folder `LOF`, global `LOF`): `LOF.Resolver.Upgrade.GetTooltipInfo(link)` ->
+  `{ self = { percent (already %), emptySlot, tooLow, needLevel } }` when it's an upgrade for you, nil while item
+  data loads; `Upgrade.IsEnabled()` is its Upgrade Advisor switch.
+
+## Mechanic (optional, developer-only)
+
+Same rules as VendorFlip: never a dependency (`## OptionalDeps: !Mechanic` only sets load order).
+`Mechanic.lua` registers the self-tests, debug lines and a Tools status panel when MechanicLib is there.
+`Tests.lua` must never search, buy, bid or cast, and never change settings or saved data; a call to a new
+WoW API or event gets a `client.*` test. Register events through `ns.RegisterEvents`. Expose state through `ns`.
+
+**Test journal** (`Journal.lua`): `ns.Journal(stepId, ok, info)`, counts and kinds only, never item,
+character, player or seller names. Steps code can prove get a row in `tools/release-check.js`'s `STEPS`.
+The gate: `node tools/release-check.js`; `node tools/mechanic-report.js` reads Mechanic's and BugGrabber's output.
+
+## Release
+
+Versions come from the tag (the `.toc` says `@project-version@`); changes go under `## [Unreleased]` in
+`CHANGELOG.md`. `TESTING.md` is the standing next-release checklist. `package.ps1` builds
+`dist/BargainBasement-<version>.zip`; `node tools/verify-zip.js` checks it. Tag with a lightweight tag.
+Screenshots must not show character or player names.
+
+## Notes
+
+- Buying: one hardware event (click) per purchase. Never automate buying.
+- On Forever an item auction's `buyoutAmount` is the price **per item**; a stack costs `buyoutAmount × quantity`.
