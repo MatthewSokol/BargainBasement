@@ -1,0 +1,101 @@
+-- Bargain Basement: core. Settings, printing, debug lines, money and the price cap.
+-- Files share one namespace (ns); the only globals are BargainBasementDB and the slash commands.
+local ADDON_NAME, ns = ...
+
+-- Every file registers its events through this: an event this client doesn't have is skipped (rather
+-- than stopping the file from loading) and remembered, so /basement debug and the self-tests report it.
+ns.missingEvents = {}
+function ns.RegisterEvents(frame, events, unit)
+    for _, e in ipairs(events) do
+        local ok
+        if unit then ok = pcall(frame.RegisterUnitEvent, frame, e, unit) else ok = pcall(frame.RegisterEvent, frame, e) end
+        if not ok then ns.missingEvents[e] = true end
+    end
+end
+
+-- capMult / capPlus: the most you'll pay is vendor price x capMult + capPlus (copper).
+--   1.5 / 0 = up to 1.5x vendor;  1 / 5000 = vendor + 50s;  1 / 0 = vendor price or less.
+-- provider: which addon judges upgrades: auto (Pawn, else LootOptimizer Forever) | pawn | lof | none
+-- levelsAhead: also list gear you can wear within this many levels (0 = only what you can wear now)
+-- showAll: also list items that aren't upgrades (greyed), not only upgrades
+-- maxLookups: listings looked up per scan (cheapest-to-vendor ratio first)
+ns.DEFAULTS = {
+    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 0, showAll = false, maxLookups = 60,
+    contScan = false,  -- continual scanning: scan again contScanWait seconds after a scan finishes
+    contScanWait = 60,
+    contScanIdle = 30, -- minutes with no mouse movement or Buy press before continual scanning stops
+    debug = false,
+}
+
+function ns.DB(k)
+    local v = BargainBasementDB and BargainBasementDB[k]
+    if v == nil then v = ns.DEFAULTS[k] end
+    return v
+end
+
+function ns.Print(msg) print("|cffd8a657Bargain Basement|r: " .. msg) end
+
+-- /basement debug: what the addon sends to and gets from the AH. With Mechanic (a developer tool)
+-- loaded, every line also goes to its console (ns.DebugSink, set in Mechanic.lua). Never names
+-- characters, players or sellers.
+function ns.Dbg(fmt, ...)
+    local inChat = BargainBasementDB and BargainBasementDB.debug
+    if not (inChat or ns.DebugSink) then return end
+    local msg = string.format(fmt, ...)
+    if ns.DebugSink then ns.DebugSink(msg) end
+    if inChat then print("|cff888888BB debug:|r " .. msg) end
+end
+
+function ns.Money(copper)
+    copper = math.max(0, math.floor(copper or 0))
+    if GetMoneyString then return GetMoneyString(copper, true) end
+    return C_CurrencyInfo.GetCoinTextureString(copper)
+end
+
+-- "1g23s45c": short form for chat and option boxes; reads back with ParseMoney.
+function ns.MoneyShort(c)
+    c = math.floor(c or 0)
+    if c <= 0 then return "0" end
+    local g, s, co = math.floor(c / 10000), math.floor(c % 10000 / 100), c % 100
+    local out = ""
+    if g > 0 then out = out .. g .. "g" end
+    if s > 0 then out = out .. s .. "s" end
+    if co > 0 then out = out .. co .. "c" end
+    return out
+end
+
+-- "12g50s", "75s", "30c", "1g 2s 3c"; a plain number is gold. nil if it can't be read.
+function ns.ParseMoney(s)
+    s = (s or ""):lower():gsub("%s", "")
+    if s == "" then return nil end
+    if s:match("^%d+$") then return tonumber(s) * 10000 end
+    local total, found = 0, false
+    for n, unit in s:gmatch("(%d+)([gsc])") do
+        found = true
+        total = total + tonumber(n) * (unit == "g" and 10000 or unit == "s" and 100 or 1)
+    end
+    return found and total or nil
+end
+
+-- The most you'll pay for one item with this vendor price, or nil (no vendor price: can't judge it).
+function ns.PriceCap(vendor, mult, plus)
+    if not vendor or vendor <= 0 then return nil end
+    mult = tonumber(mult or ns.DB("capMult")) or 1
+    plus = tonumber(plus or ns.DB("capPlus")) or 0
+    return math.floor(vendor * math.max(0, mult) + math.max(0, plus))
+end
+
+function ns.CapText()
+    local mult, plus = tonumber(ns.DB("capMult")) or 1, tonumber(ns.DB("capPlus")) or 0
+    local t = string.format("vendor x %s", (string.format("%.2f", mult):gsub("0+$", ""):gsub("%.$", "")))
+    if plus > 0 then t = t .. " + " .. ns.MoneyShort(plus) end
+    return t
+end
+
+-- Item key -> string, so one listing group is one table entry.
+function ns.KeyString(k)
+    return string.format("%d:%d:%d:%d", k.itemID or 0, k.itemLevel or 0, k.itemSuffix or 0, k.battlePetSpeciesID or 0)
+end
+
+ns.GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+ns.GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant

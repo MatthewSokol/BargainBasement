@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Bargain Basement
+## Notes: Finds gear upgrades on the Auction House listed at or near vendor price. Upgrade checks by Pawn or LootOptimizer Forever.
+## Author: MatthewSokol
+## Version: @project-version@
+## OptionalDeps: !Mechanic, Pawn, LOF
+## SavedVariables: BargainBasementDB
+## IconTexture: Interface\Icons\INV_Misc_Coin_04
+## X-License: MIT
+
+Core.lua
+Core.lua
