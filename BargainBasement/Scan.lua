@@ -2,7 +2,7 @@
 -- candidate, and buying: ONE click = ONE purchase. Nothing is ever bought automatically.
 --
 --   1. Browse scan (Scan button), page by page, throttled, in two passes: weapons and armor needing your
---      level or up to levelsBelow under it (up to levelsAhead over it), then every bag. A group is a
+--      level or up to levelsBelow under it (up to levelsAhead over it), then every bag (scanBags). A group is a
 --      candidate when its lowest buyout per item <= your cap (vendor x mult + plus) and it's in that range.
 --   2. Listing look-ups, after the scan, cheapest-to-vendor first (at most maxLookups): the real item link
 --      (random suffixes such as "of the Bear" change the stats) and the auction to buy. Items without a
@@ -44,7 +44,11 @@ local function Consider(e)
     e.cap = ns.PriceCap(vendor)
     e.ratio = e.cap and e.minPrice / vendor or nil
     e.cheap = e.cap ~= nil and e.minPrice <= e.cap and not ns.LevelBlock(minLevel)
-        and (ns.IsBag(e.itemID) or not ns.TooLow(minLevel))
+    if ns.IsBag(e.itemID) then
+        e.cheap = e.cheap and ns.DB("scanBags") and true or false
+    else
+        e.cheap = e.cheap and not ns.TooLow(minLevel)
+    end
     if e.cheap and not e.verdict and (e.itemKey.itemSuffix or 0) == 0 then
         -- No random suffix: the base link has the real stats, so the upgrade check can run now.
         e.link = e.link or link
@@ -61,7 +65,7 @@ local function ProcessBrowseResults()
     Dbg("browse results: %d groups, page %d, full=%s", #results, scan.pages, tostring(C_AuctionHouse.HasFullBrowseResults()))
     for _, r in ipairs(results) do
         local k = r.itemKey
-        if k and k.itemID and r.minPrice and r.minPrice > 0 and (ns.IsGear(k.itemID) or ns.IsBag(k.itemID)) then
+        if k and k.itemID and r.minPrice and r.minPrice > 0 and (ns.IsGear(k.itemID) or (ns.DB("scanBags") and ns.IsBag(k.itemID))) then
             local key = ns.KeyString(k)
             local e = items[key]
             if not e then
@@ -284,7 +288,7 @@ local function OnBrowseResults()
     if scan.pass == "bags" then scan.bagResults = true end
     ProcessBrowseResults()
     if C_AuctionHouse.HasFullBrowseResults() then
-        if scan.pass == "gear" then StartBagPass() else FinishScan() end
+        if scan.pass == "gear" and ns.DB("scanBags") then StartBagPass() else FinishScan() end
     elseif scan.pages >= MAX_PAGES then
         FinishScan("Stopped after " .. MAX_PAGES .. " pages.")
     else

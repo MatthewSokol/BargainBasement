@@ -86,13 +86,14 @@ local function StatusLine()
     elseif not s.scanDone then scanText = string.format("Scanning... page %d, %d gear groups", s.pages, s.groups)
     elseif s.lookupsLeft > 0 then scanText = string.format("Checking listings %d/%d", s.lookupsDone, s.lookupsTotal)
     else scanText = string.format("Done: %d gear groups%s", s.groups, s.interrupted and " (interrupted)" or "") end
-    return scanText .. "   Cap: " .. ns.CapText() .. check
+    return scanText .. "\nCap: " .. ns.CapText() .. check
 end
 
 function ui.Refresh()
     local p = ui.panel
     if not (p and p:IsShown()) then return end
     p.status:SetText(StatusLine())
+    if p.bagsCheck then p.bagsCheck:SetChecked(ns.DB("scanBags")) end
     if ui.UpdateSource then ui.UpdateSource() end
     local list = ns.Results()
     ui.list = list
@@ -162,7 +163,7 @@ end
 local function CreateSourceDropdown(p)
     local ok, dd = pcall(CreateFrame, "DropdownButton", nil, p, "WowStyle1DropdownTemplate")
     if not ok or not dd or not dd.SetupMenu then return nil end -- older client: /basement provider still works
-    dd:SetWidth(200)
+    dd:SetWidth(170)
     dd:SetPoint("TOPRIGHT", -12, -28)
     local function IsSelected(key) return ns.DB("provider") == key end
     dd:SetupMenu(function(_, root)
@@ -210,12 +211,30 @@ local function CreatePanel()
     p.repeatCheck = rc
     p.repeatLabel = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     p.repeatLabel:SetPoint("LEFT", rc, "RIGHT", 0, 0)
+    p.repeatLabel:SetWidth(70)
+    p.repeatLabel:SetJustifyH("LEFT")
     p.repeatLabel:SetText("Repeat")
+
+    local bc = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
+    bc:SetSize(22, 22)
+    bc:SetPoint("LEFT", p.repeatLabel, "RIGHT", 2, 0)
+    bc:SetScript("OnClick", function(b) ns.SetScanBags(b:GetChecked()) end)
+    bc:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText("Bags")
+        GameTooltip:AddLine("Also scan bags of every level, listed when bigger than your smallest bag.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    bc:SetScript("OnLeave", GameTooltip_Hide)
+    p.bagsCheck = bc
+    local bl = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    bl:SetPoint("LEFT", bc, "RIGHT", 0, 0)
+    bl:SetText("Bags")
 
     p.source = CreateSourceDropdown(p)
 
     p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    p.status:SetPoint("TOPLEFT", scanBtn, "TOPRIGHT", 110, 2)
+    p.status:SetPoint("TOPLEFT", bl, "TOPRIGHT", 10, 8)
     if p.source then p.status:SetPoint("RIGHT", p.source, "LEFT", -8, 0) else p.status:SetPoint("RIGHT", -10, 0) end
     p.status:SetJustifyH("LEFT")
 
@@ -278,6 +297,7 @@ local HELP = {
     "/basement below <n>||all - scan gear needing your level down to n levels lower (now %s)",
     "/basement provider auto||pawn||lof||flb||none - who judges upgrades (now %s)",
     "/basement all - also list items that aren't upgrades (now %s)",
+    "/basement bags - also scan bags, any level (now %s)",
     "/basement repeat [seconds||idle <minutes>] - continual scanning",
     "/basement show - show the window   /basement debug - debug lines   /basement test - self-tests",
 }
@@ -292,13 +312,21 @@ local function Help()
     print(HELP[5]:format(below < 0 and "all" or below))
     print(HELP[6]:format(ns.DB("provider")))
     print(HELP[7]:format(ns.DB("showAll") and "on" or "off"))
-    print(HELP[8])
+    print(HELP[8]:format(ns.DB("scanBags") and "on" or "off"))
     print(HELP[9])
+    print(HELP[10])
 end
 
 local function Changed()
     if ns.Reconsider then ns.Reconsider() end
     ns.Print("Click Scan to look up listings that qualify now.")
+end
+
+-- Bags on/off: hides or shows the bag rows at once; a rescan finds bags that weren't scanned.
+function ns.SetScanBags(on)
+    BargainBasementDB.scanBags = on and true or false
+    ns.Print("Bags are " .. (on and "scanned (click Scan to find them)" or "not scanned") .. ".")
+    if ns.Reconsider then ns.Reconsider() end
 end
 
 SLASH_BARGAINBASEMENT1, SLASH_BARGAINBASEMENT2 = "/basement", "/bbase"
@@ -321,6 +349,8 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         ns.SetProvider(rest)
         local p, why = ns.Provider()
         ns.Print("Upgrade check: " .. (p or ("none (" .. why .. ")")))
+    elseif cmd == "bags" then
+        ns.SetScanBags(not ns.DB("scanBags"))
     elseif cmd == "all" then
         db.showAll = not ns.DB("showAll"); ns.Print("Non-upgrades are " .. (db.showAll and "listed" or "hidden") .. ".")
         ns.QueueRefresh()
