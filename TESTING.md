@@ -58,8 +58,8 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.1.8 Nothing listed you can't wear (level, class, armor or weapon skill)
 - [ ] 2.2.1.9 Buy: "Check" then "Buy" (or one "Buy" when fresh) buys exactly one item per click (journal `acc-buy`) `auto validated`
 - [ ] 2.2.1.11 Gear rows only need your level or one below (`/basement below all` lists lower gear after a rescan); `/basement debug` shows "pass gear: levels N-M"
-- [ ] 2.2.1.12 Bags of any level are listed when bigger than your smallest bag (`+N slots`), or `empty slot` with a free bag slot; special bags never are
-- [ ] 2.2.1.15 Unticking **Bags** hides bag rows at once and the next scan has no bag pass (`/basement debug`: no "pass bags"); ticking it and scanning brings them back; `/basement bags` toggles the box too
+- [ ] 2.2.1.12 With **Bags** ticked, bags of any level are listed when bigger than your smallest bag (`+N slots`), or `empty slot` with a free bag slot; special bags never are
+- [ ] 2.2.1.15 **Bags** starts unticked on a fresh install; unticking it hides bag rows at once and the next scan has no bag pass (`/basement debug`: no "pass bags"); ticking it and scanning brings them back; `/basement bags` toggles the box too
 - [ ] 2.2.1.10 Repeat rescans by itself (journal `acc-repeat`); `/basement repeat idle 1` stops it after a minute idle `auto validated`
 
 </details>

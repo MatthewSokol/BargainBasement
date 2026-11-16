@@ -19,11 +19,11 @@ end
 --   | pawn | lof | flb | none
 -- levelsAhead: also list gear you can wear within this many levels (0 = only what you can wear now)
 -- levelsBelow: scan gear needing at least your level minus this (-1 = any level); bags ignore it
--- scanBags: also scan bags (any level), judged by slot count
+-- scanBags: also scan bags (any level), judged by slot count (off by default)
 -- showAll: also list items that aren't upgrades (greyed), not only upgrades
 -- maxLookups: listings looked up per scan (cheapest-to-vendor ratio first)
 ns.DEFAULTS = {
-    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 0, levelsBelow = 1, scanBags = true, showAll = false, maxLookups = 60,
+    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 0, levelsBelow = 1, scanBags = false, showAll = false, maxLookups = 60,
     contScan = false,  -- continual scanning: scan again contScanWait seconds after a scan finishes
     contScanWait = 60,
     contScanIdle = 30, -- minutes with no mouse movement or Buy press before continual scanning stops
