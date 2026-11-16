@@ -1,0 +1,246 @@
+-- Bargain Basement self-tests. One list, two ways to run it:
+--   * in game: /basement test (no other addon needed)
+--   * Mechanic's Tests tab, when Mechanic is installed (Mechanic.lua registers ns.tests)
+-- Tests never search, buy, bid or cast anything, and never change your settings or data.
+-- ns.tests follows MechanicLib's tests contract: getAll, getCategories, run, runAll (-> passed, total),
+-- getResult.
+
+local ADDON_NAME, ns = ...
+
+local defs, byId, results = {}, {}, {}
+local CATEGORIES = { "Logic", "Client", "Integration" }
+
+local function Add(id, name, category, fn)
+    local def = { id = id, name = name, category = category, type = "auto", fn = fn }
+    defs[#defs + 1] = def
+    byId[id] = def
+end
+
+-- Collects { label, value, status } rows. passed is false if any row failed.
+local function Checker()
+    local c = { details = {}, failed = 0 }
+    local function row(label, ok, value)
+        if not ok then c.failed = c.failed + 1 end
+        c.details[#c.details + 1] = { label = label, value = value, status = ok and "pass" or "fail" }
+    end
+    function c.eq(label, got, want)
+        local ok = got == want
+        row(label, ok, ok and tostring(got) or ("got " .. tostring(got) .. ", want " .. tostring(want)))
+    end
+    function c.ok(label, cond, failText) row(label, cond and true or false, cond and "ok" or (failText or "missing")) end
+    function c.warn(label, value) c.details[#c.details + 1] = { label = label, value = value, status = "warn" } end
+    function c.result(summary)
+        local passed = c.failed == 0
+        return passed, passed and summary or (c.failed .. " check(s) failed"), c.details
+    end
+    return c
+end
+
+---------------------------------------------------------------------------
+-- Logic
+---------------------------------------------------------------------------
+
+Add("logic.parsemoney", "Money typed into settings is read correctly", "Logic", function()
+    local c, P = Checker(), ns.ParseMoney
+    c.eq("50s", P("50s"), 5000)
+    c.eq("12g50s", P("12g50s"), 125000)
+    c.eq("1g 2s 3c (spaces)", P("1g 2s 3c"), 10203)
+    c.eq("plain number = gold", P("2"), 20000)
+    c.eq("0", P("0"), 0)
+    c.eq("nonsense", P("abc"), nil)
+    for _, v in ipairs({ 1, 99, 100, 10001, 1234567 }) do c.eq("round trip " .. v .. "c", P(ns.MoneyShort(v)), v) end
+    return c.result("Gold, silver and copper all parse")
+end)
+
+Add("logic.pricecap", "Price cap: vendor x mult + plus", "Logic", function()
+    local c, Cap = Checker(), ns.PriceCap
+    c.eq("1.5x of 1s", Cap(100, 1.5, 0), 150)
+    c.eq("vendor + 50s", Cap(100, 1, 5000), 5100)
+    c.eq("vendor or less", Cap(1234, 1, 0), 1234)
+    c.eq("rounds down", Cap(3, 1.5, 0), 4)
+    c.eq("no vendor price", Cap(0, 2, 0), nil)
+    c.eq("unknown vendor price", Cap(nil, 2, 0), nil)
+    c.eq("negative plus is ignored", Cap(100, 1, -50), 100)
+    return c.result("Caps come out as set")
+end)
+
+Add("logic.level", "Level requirement and levels ahead", "Logic", function()
+    local c, L = Checker(), ns.LevelBlock
+    c.eq("same level", L(20, 20, 0), nil)
+    c.eq("one level too high", L(21, 20, 0), 21)
+    c.eq("within 2 levels ahead", L(22, 20, 2), nil)
+    c.eq("beyond levels ahead", L(23, 20, 2), 23)
+    c.eq("no requirement", L(nil, 1, 0), nil)
+    return c.result("Gear is listed only when you can wear it in time")
+end)
+
+Add("logic.text", "Upgrade column text and order", "Logic", function()
+    local c = Checker()
+    c.ok("percent", ns.UpgradeText({ status = "upgrade", pct = 12.34 }):find("+12.3%", 1, true))
+    c.ok("empty slot", ns.UpgradeText({ status = "upgrade", empty = true }):find("empty slot", 1, true))
+    c.ok("later level", ns.UpgradeText({ status = "upgrade", pct = 5, needLevel = 30 }):find("lvl 30", 1, true))
+    c.ok("empty slot sorts first", ns.UpgradeScore({ status = "upgrade", empty = true }) > ns.UpgradeScore({ status = "upgrade", pct = 500 }))
+    c.ok("non-upgrades sort last", ns.UpgradeScore({ status = "no" }) < 0)
+    c.eq("key string", ns.KeyString({ itemID = 7, itemLevel = 20, itemSuffix = 5 }), "7:20:5:0")
+    return c.result("Upgrades read and sort right")
+end)
+
+---------------------------------------------------------------------------
+-- Client: what Bargain Basement needs from this WoW client
+---------------------------------------------------------------------------
+
+Add("client.events", "Every event Bargain Basement listens for exists", "Client", function()
+    local c, missing = Checker(), {}
+    for e in pairs(ns.missingEvents) do missing[#missing + 1] = e end
+    table.sort(missing)
+    c.ok("Events this client doesn't have", #missing == 0, table.concat(missing, ", "))
+    return c.result("All events registered")
+end)
+
+Add("client.ah", "Auction House API", "Client", function()
+    local c, AH = Checker(), C_AuctionHouse
+    c.ok("C_AuctionHouse", AH)
+    if AH then
+        -- Everything Scan.lua and Buy.lua call. (Keep in step: grep for "C_AuctionHouse." in them.)
+        for _, fn in ipairs({ "SendBrowseQuery", "RequestMoreBrowseResults", "GetBrowseResults", "HasFullBrowseResults",
+            "SendSearchQuery", "IsThrottledMessageSystemReady", "GetNumItemSearchResults", "GetItemSearchResultInfo",
+            "PlaceBid" }) do
+            c.ok(fn, type(AH[fn]) == "function")
+        end
+    end
+    if not (Enum and Enum.ItemClass) then c.warn("Enum.ItemClass", "missing: using class IDs 2 and 4") end
+    c.ok("GetCursorPosition (continual scanning's idle stop)", type(GetCursorPosition) == "function")
+    return c.result("Everything the scan and Buy call is there")
+end)
+
+Add("client.items", "Item, tooltip and list API", "Client", function()
+    local c = Checker()
+    c.ok("GetItemInfo", type(ns.GetItemInfo) == "function")
+    c.ok("GetItemInfoInstant", type(ns.GetItemInfoInstant) == "function")
+    c.ok("Item:CreateFromItemID", Item and Item.CreateFromItemID)
+    c.ok("ITEM_MIN_LEVEL", type(ITEM_MIN_LEVEL) == "string")
+    c.ok("FauxScrollFrame_Update", type(FauxScrollFrame_Update) == "function")
+    c.ok("GetInventoryItemLink", type(GetInventoryItemLink) == "function")
+    if not (C_TooltipInfo and C_TooltipInfo.GetHyperlink) then
+        c.warn("C_TooltipInfo.GetHyperlink", "missing: class / armor skill checks are left to the upgrade addon")
+    end
+    return c.result("Item data and the results list work")
+end)
+
+---------------------------------------------------------------------------
+-- Integration
+---------------------------------------------------------------------------
+
+Add("integration.provider", "Upgrade check addon (Pawn or LootOptimizer Forever)", "Integration", function()
+    local c = Checker()
+    local p, why = ns.Provider()
+    if p then c.ok("Upgrades judged by " .. p, true) else c.warn("No upgrade check", why) end
+    if _G.PawnGetItemData or _G.PawnIsItemAnUpgrade then
+        c.ok("Pawn: PawnGetItemData", type(_G.PawnGetItemData) == "function")
+        c.ok("Pawn: PawnIsItemAnUpgrade", type(_G.PawnIsItemAnUpgrade) == "function")
+        c.ok("Pawn initialized", _G.PawnIsInitialized, "not yet")
+    end
+    if _G.LOF then
+        local U = LOF.Resolver and LOF.Resolver.Upgrade
+        c.ok("LOF: Resolver.Upgrade.GetTooltipInfo", U and type(U.GetTooltipInfo) == "function")
+        c.ok("LOF: Resolver.Upgrade.IsEnabled", U and type(U.IsEnabled) == "function")
+        if U and U.IsEnabled and not U.IsEnabled() then c.warn("LOF", "its Upgrade Advisor is off: LOF calls nothing an upgrade") end
+    end
+    return c.result("Using " .. tostring(p or "no upgrade check"))
+end)
+
+-- What you wear can't be an upgrade over itself: a cheap end-to-end check of the upgrade path.
+Add("integration.equipped", "Your equipped gear isn't called an upgrade", "Integration", function()
+    local c, n = Checker(), 0
+    for slot = 1, 18 do
+        local link = GetInventoryItemLink("player", slot)
+        if link and slot ~= 4 then -- 4: shirt
+            local v = ns.CheckItem(link)
+            n = n + 1
+            if v.status == "pending" then c.warn("slot " .. slot, "data still loading")
+            else c.ok("slot " .. slot .. " is not an upgrade", v.status ~= "upgrade", "called an upgrade") end
+        end
+    end
+    if n == 0 then c.warn("Equipped items", "none to check") end
+    return c.result(n .. " equipped items checked")
+end)
+
+Add("integration.data", "Saved data loaded", "Integration", function()
+    local c = Checker()
+    c.ok("BargainBasementDB", type(BargainBasementDB) == "table", "not loaded yet")
+    c.ok("Slash command", SlashCmdList and SlashCmdList.BARGAINBASEMENT)
+    return c.result("Settings and commands are in place")
+end)
+
+Add("integration.journal", "Test journal (for release testing)", "Integration", function()
+    local c = Checker()
+    local meta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    c.ok("GetAddOnMetadata", type(meta) == "function")
+    local v = meta and meta(ADDON_NAME, "Version")
+    c.ok("version in the .toc", type(v) == "string" and v ~= "" and not v:find("@project%-version@"))
+    c.ok("ns.Journal", type(ns.Journal) == "function")
+    local j = BargainBasementDB and BargainBasementDB.journal
+    c.ok("journal is a list", j == nil or type(j) == "table")
+    c.ok("journal is capped", j == nil or #j <= 200)
+    return c.result("Entries are tagged with version " .. tostring(v))
+end)
+
+---------------------------------------------------------------------------
+-- Runner
+---------------------------------------------------------------------------
+
+local clock = debugprofilestop or function() return GetTime() * 1000 end
+
+local function Run(id)
+    local def = byId[id]
+    if not def then return nil end
+    local start = clock()
+    local ok, passed, message, details = pcall(def.fn)
+    if not ok then passed, message, details = false, "Error: " .. tostring(passed), nil end
+    local r = { passed = passed, message = message, details = details, duration = (clock() - start) / 1000 }
+    results[id] = r
+    return r
+end
+
+local function RunAll()
+    local passed = 0
+    for _, d in ipairs(defs) do
+        if Run(d.id).passed then passed = passed + 1 end
+    end
+    return passed, #defs
+end
+
+ns.tests = {
+    getAll = function()
+        local list = {}
+        for i, d in ipairs(defs) do
+            list[i] = { id = d.id, name = d.name, category = d.category, type = d.type }
+        end
+        return list
+    end,
+    getCategories = function() return CATEGORIES end,
+    run = Run,
+    runAll = RunAll,
+    getResult = function(id) return results[id] end,
+}
+
+-- /basement test: run everything and print the failures (and any notes).
+function ns.RunTests()
+    local passed, total = RunAll()
+    for _, d in ipairs(defs) do
+        local r = results[d.id]
+        if not r.passed then
+            ns.Print("|cffff4040FAIL|r " .. d.name .. ": " .. tostring(r.message))
+        end
+        for _, row in ipairs(r.details or {}) do
+            if row.status == "fail" then
+                print("    " .. row.label .. ": " .. tostring(row.value))
+            elseif row.status == "warn" then
+                ns.Print("|cffffcc00note|r " .. row.label .. ": " .. tostring(row.value))
+            end
+        end
+    end
+    ns.Print(string.format("Self-test: %d passed, %d failed.%s", passed, total - passed,
+        passed == total and " |cff33ff99All good.|r" or ""))
+    return passed == total
+end
