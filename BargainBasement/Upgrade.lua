@@ -1,5 +1,5 @@
--- Is this item an upgrade for the character? Asks Pawn or LootOptimizer Forever (LOF), whichever is
--- loaded (both are optional), after our own checks: can this character wear it, at this level?
+-- Is this item an upgrade for the character? Asks Pawn, LootOptimizer Forever (LOF) or Forever Leveling
+-- BiS (FLB), the first one loaded (all optional), after our own checks: can this character wear it, at this level?
 --
 -- ns.CheckItem(link) -> verdict table:
 --   status   "upgrade" | "no" | "unusable" | "pending" (item or upgrade data not loaded yet: ask again)
@@ -7,7 +7,7 @@
 --   pct      upgrade size in percent (nil when unknown or the slot is empty)
 --   empty    true when it fills an empty slot
 --   scale    Pawn scale name that gave the best result (nil for LOF)
---   by       "Pawn" | "LOF" | nil
+--   by       "Pawn" | "LOF" | "FLB" | "bags" | nil
 --   why      short reason for "unusable" / "no" / "pending"
 --   needLevel  set when it's only wearable at a later level (levelsAhead)
 --   slots    bags only: slots gained over your smallest bag (or the bag's size when a bag slot is empty)
@@ -102,15 +102,25 @@ local function LOFReady()
     return U and type(U.GetTooltipInfo) == "function" and type(U.IsEnabled) == "function"
 end
 
--- Which addon judges upgrades right now: "Pawn", "LOF" or nil (with the reason when a chosen one is missing).
+-- Forever Leveling BiS: its public API (ForeverLevelingBiS_API, version 2 for GetGain and ScoreItem).
+local function FLBApi()
+    local F = _G.ForeverLevelingBiS_API
+    if F and (F.version or 1) >= 2 and type(F.GetGain) == "function" and type(F.ScoreItem) == "function" then return F end
+end
+
+ns.PROVIDER_NAMES = { Pawn = "Pawn", LOF = "LootOptimizer Forever", FLB = "Forever Leveling BiS" }
+
+-- Which addon judges upgrades right now: "Pawn", "LOF", "FLB" or nil (with the reason when a chosen one is missing).
 function ns.Provider()
     local want = ns.DB("provider")
     if want == "none" then return nil, "upgrade checks are off (/basement provider auto)" end
     if want == "pawn" then return PawnReady() and "Pawn" or nil, "Pawn isn't loaded" end
     if want == "lof" then return LOFReady() and "LOF" or nil, "LootOptimizer Forever isn't loaded" end
+    if want == "flb" then return FLBApi() and "FLB" or nil, "Forever Leveling BiS (API version 2) isn't loaded" end
     if PawnReady() then return "Pawn" end
     if LOFReady() then return "LOF" end
-    return nil, "neither Pawn nor LootOptimizer Forever is loaded"
+    if FLBApi() then return "FLB" end
+    return nil, "none of Pawn, LootOptimizer Forever or Forever Leveling BiS is loaded"
 end
 
 -- Pawn: the same test as its green bag arrow (an upgrade for a visible scale, or an item level upgrade
@@ -203,6 +213,27 @@ function ns.CheckBag(link)
     return { status = "no", why = slots .. " slots", by = "bags" }
 end
 
+-- FLB: GetGain is the green/red number on its tooltip (score over what you wear, main spec). The % is that
+-- gain over the worn item's score (ScoreItem - gain); a worn score of 0 means an empty slot.
+local function AskFLB(link)
+    local F = FLBApi()
+    local ok, gain, loading = pcall(F.GetGain, link)
+    if not ok then return { status = "pending", why = "FLB error" } end
+    if loading then return { status = "pending", why = "FLB is loading" } end
+    if not gain then return { status = "no", why = "FLB: can't wear" } end
+    if gain <= 0 then return { status = "no" } end
+    local okS, score = pcall(F.ScoreItem, link)
+    local worn = okS and score and score - gain
+    if worn and worn <= 0 then return { status = "upgrade", empty = true } end
+    return { status = "upgrade", pct = worn and gain / worn * 100 or nil, gain = gain }
+end
+
+-- FLB tells us when its answers may have changed (gear, spec, weights, item data).
+function ns.HookProviders(onChange)
+    local F = _G.ForeverLevelingBiS_API
+    if F and type(F.OnChanged) == "function" then pcall(F.OnChanged, onChange) end
+end
+
 function ns.CheckItem(link)
     local name, _, _, _, minLevel = ns.GetItemInfo(link)
     if not name then return { status = "pending", why = "item data loading" } end
@@ -219,6 +250,7 @@ function ns.CheckItem(link)
     local v
     if provider == "Pawn" then v = AskPawn(link)
     elseif provider == "LOF" then v = AskLOF(link)
+    elseif provider == "FLB" then v = AskFLB(link)
     else v = { status = "unchecked" } end
     v.by, v.needLevel = provider, later
     return v

@@ -140,7 +140,7 @@ end)
 -- Integration
 ---------------------------------------------------------------------------
 
-Add("integration.provider", "Upgrade check addon (Pawn or LootOptimizer Forever)", "Integration", function()
+Add("integration.provider", "Upgrade check addon (Pawn, LootOptimizer Forever or Forever Leveling BiS)", "Integration", function()
     local c = Checker()
     local p, why = ns.Provider()
     if p then c.ok("Upgrades judged by " .. p, true) else c.warn("No upgrade check", why) end
@@ -154,6 +154,11 @@ Add("integration.provider", "Upgrade check addon (Pawn or LootOptimizer Forever)
         c.ok("LOF: Resolver.Upgrade.GetTooltipInfo", U and type(U.GetTooltipInfo) == "function")
         c.ok("LOF: Resolver.Upgrade.IsEnabled", U and type(U.IsEnabled) == "function")
         if U and U.IsEnabled and not U.IsEnabled() then c.warn("LOF", "its Upgrade Advisor is off: LOF calls nothing an upgrade") end
+    end
+    local F = _G.ForeverLevelingBiS_API
+    if F then
+        c.ok("FLB: API version 2 or later", (F.version or 1) >= 2, "version " .. tostring(F.version))
+        for _, fn in ipairs({ "GetGain", "ScoreItem", "OnChanged" }) do c.ok("FLB: " .. fn, type(F[fn]) == "function") end
     end
     return c.result("Using " .. tostring(p or "no upgrade check"))
 end)

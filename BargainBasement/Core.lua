@@ -15,7 +15,8 @@ end
 
 -- capMult / capPlus: the most you'll pay is vendor price x capMult + capPlus (copper).
 --   1.5 / 0 = up to 1.5x vendor;  1 / 5000 = vendor + 50s;  1 / 0 = vendor price or less.
--- provider: which addon judges upgrades: auto (Pawn, else LootOptimizer Forever) | pawn | lof | none
+-- provider: which addon judges upgrades: auto (Pawn, else LootOptimizer Forever, else Forever Leveling BiS)
+--   | pawn | lof | flb | none
 -- levelsAhead: also list gear you can wear within this many levels (0 = only what you can wear now)
 -- levelsBelow: scan gear needing at least your level minus this (-1 = any level); bags are always scanned
 -- showAll: also list items that aren't upgrades (greyed), not only upgrades

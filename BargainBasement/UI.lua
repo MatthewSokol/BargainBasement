@@ -79,7 +79,7 @@ end
 local function StatusLine()
     local s = ns.State()
     local provider, why = ns.Provider()
-    local check = provider and ("Upgrades judged by " .. (provider == "LOF" and "LootOptimizer Forever" or provider))
+    local check = provider and ("Upgrades judged by " .. (ns.PROVIDER_NAMES[provider] or provider))
         or ("|cffffcc00No upgrade check: " .. why .. "|r")
     local scanText
     if not s.scanActive then scanText = "Click Scan."
@@ -215,7 +215,7 @@ local HELP = {
     "/basement plus <money> - plus this much on top, e.g. 50s or 0 (now %s)",
     "/basement ahead <n> - also list gear you can wear within n levels (now %s)",
     "/basement below <n>||all - scan gear needing your level down to n levels lower (now %s)",
-    "/basement provider auto||pawn||lof||none - who judges upgrades (now %s)",
+    "/basement provider auto||pawn||lof||flb||none - who judges upgrades (now %s)",
     "/basement all - also list items that aren't upgrades (now %s)",
     "/basement repeat [seconds||idle <minutes>] - continual scanning",
     "/basement show - show the window   /basement debug - debug lines   /basement test - self-tests",
@@ -256,7 +256,7 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         ns.Print("Gear scanned: " .. (db.levelsBelow < 0 and "any level" or ("your level down to " .. db.levelsBelow .. " lower"))
             .. ". Bags: all.")
         Changed()
-    elseif cmd == "provider" and (rest == "auto" or rest == "pawn" or rest == "lof" or rest == "none") then
+    elseif cmd == "provider" and (rest == "auto" or rest == "pawn" or rest == "lof" or rest == "flb" or rest == "none") then
         db.provider = rest
         local p, why = ns.Provider()
         ns.Print("Upgrade check: " .. (p or ("none (" .. why .. ")")))
