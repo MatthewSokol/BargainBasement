@@ -36,6 +36,7 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
 
 ## Commands
 
+`/basement settings` (or `options`) shows your settings and how to change each one.
 `/basement` (also `/bbase`; `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`,
 `provider`, `all` (also list non-upgrades), `repeat`, `show`, `debug`, `test`.
 

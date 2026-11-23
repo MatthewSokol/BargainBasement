@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- `/basement settings` and `/basement options` (also `/bbase`) list your settings and the command that changes each one.
 - Scan the Auction House for weapons and armor priced at most `vendor × mult + plus` (default 1.5× vendor),
   only gear needing your level or one below by default (`/basement below`), which keeps scans quick.
 - Bags of every level, judged by slot count against your smallest bag, when the Bags box is ticked (off by default).

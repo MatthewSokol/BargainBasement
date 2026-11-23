@@ -30,13 +30,14 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 18</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 19</summary>
 
 <details open>
-<summary><b>2.1 Smoke</b> · 0 / 2</summary>
+<summary><b>2.1 Smoke</b> · 0 / 3</summary>
 
 - [ ] 2.1.1 Self-tests pass at login (journal `smoke-selftest`) `auto validated`
 - [ ] 2.1.2 No Lua errors from Bargain Basement in BugGrabber `auto validated`
+- [ ] 2.1.3 `/basement settings` and `/basement options` (and `/bbase settings`) list every setting with the command that changes it
 
 </details>
 
