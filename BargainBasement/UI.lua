@@ -290,6 +290,7 @@ end)
 ---------------------------------------------------------------------------
 
 local HELP = {
+    "/basement settings - your settings and how to change them (also: options)",
     "/basement scan - scan the AH (the AH must be open)",
     "/basement cap <x> - pay at most x times the vendor price (now %s)",
     "/basement plus <money> - plus this much on top, e.g. 50s or 0 (now %s)",
@@ -305,17 +306,39 @@ local HELP = {
 local function Help()
     ns.Print("commands:")
     print(HELP[1])
-    print(HELP[2]:format(ns.DB("capMult")))
-    print(HELP[3]:format(ns.MoneyShort(ns.DB("capPlus"))))
-    print(HELP[4]:format(ns.DB("levelsAhead")))
+    print(HELP[2])
+    print(HELP[3]:format(ns.DB("capMult")))
+    print(HELP[4]:format(ns.MoneyShort(ns.DB("capPlus"))))
+    print(HELP[5]:format(ns.DB("levelsAhead")))
     local below = tonumber(ns.DB("levelsBelow")) or 1
-    print(HELP[5]:format(below < 0 and "all" or below))
-    print(HELP[6]:format(ns.DB("provider")))
-    print(HELP[7]:format(ns.DB("showAll") and "on" or "off"))
-    print(HELP[8]:format(ns.DB("scanBags") and "on" or "off"))
-    print(HELP[9])
+    print(HELP[6]:format(below < 0 and "all" or below))
+    print(HELP[7]:format(ns.DB("provider")))
+    print(HELP[8]:format(ns.DB("showAll") and "on" or "off"))
+    print(HELP[9]:format(ns.DB("scanBags") and "on" or "off"))
     print(HELP[10])
+    print(HELP[11])
 end
+
+-- No settings window: /basement settings (or options) prints each setting and the command that changes it.
+-- The upgrade source and Bags can also be changed in the window.
+function ns.PrintSettings()
+    local onoff = function(k) return ns.DB(k) and "on" or "off" end
+    local below = tonumber(ns.DB("levelsBelow")) or 1
+    local p = ns.Provider()
+    ns.Print("settings (change with the command after each):")
+    print("  Price cap: " .. ns.CapText() .. "  - /basement cap <x>, /basement plus <money>")
+    print("  Gear levels: your level down to " .. (below < 0 and "any" or below) .. " lower, up to "
+        .. ns.DB("levelsAhead") .. " higher  - /basement below <n>||all, /basement ahead <n>")
+    print("  Bags: " .. onoff("scanBags") .. "  - Bags box in the window, or /basement bags")
+    print("  Upgrade source: " .. ns.DB("provider") .. " (now " .. tostring(p and ns.PROVIDER_NAMES[p] or "none")
+        .. ")  - dropdown in the window, or /basement provider auto||pawn||lof||flb||none")
+    print("  Non-upgrades listed: " .. onoff("showAll") .. "  - /basement all")
+    print("  Repeat: " .. onoff("contScan") .. ", every " .. ns.DB("contScanWait") .. "s, stops after "
+        .. ns.DB("contScanIdle") .. " idle min  - Repeat box, /basement repeat [seconds||idle <minutes>]")
+    print("  Debug lines: " .. onoff("debug") .. "  - /basement debug")
+end
+
+local SETTINGS_WORDS = { settings = true, options = true, config = true }
 
 local function Changed()
     if ns.Reconsider then ns.Reconsider() end
@@ -333,7 +356,8 @@ SLASH_BARGAINBASEMENT1, SLASH_BARGAINBASEMENT2 = "/basement", "/bbase"
 SlashCmdList.BARGAINBASEMENT = function(msg)
     local cmd, rest = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     local db = BargainBasementDB
-    if cmd == "scan" then ns.StartScan()
+    if SETTINGS_WORDS[cmd] then ns.PrintSettings()
+    elseif cmd == "scan" then ns.StartScan()
     elseif cmd == "cap" and tonumber(rest) and tonumber(rest) > 0 then
         db.capMult = tonumber(rest); ns.Print("Cap: " .. ns.CapText()); Changed()
     elseif cmd == "plus" and ns.ParseMoney(rest) then
@@ -343,7 +367,7 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
     elseif cmd == "below" and (rest == "all" or tonumber(rest)) then
         db.levelsBelow = rest == "all" and -1 or math.max(0, math.floor(tonumber(rest)))
         ns.Print("Gear scanned: " .. (db.levelsBelow < 0 and "any level" or ("your level down to " .. db.levelsBelow .. " lower"))
-            .. ". Bags: all.")
+            .. ".")
         Changed()
     elseif cmd == "provider" and (rest == "auto" or rest == "pawn" or rest == "lof" or rest == "flb" or rest == "none") then
         ns.SetProvider(rest)

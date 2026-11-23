@@ -78,6 +78,25 @@ Add("logic.level", "Level requirement and levels ahead", "Logic", function()
     return c.result("Gear is listed only when you can wear it in time")
 end)
 
+-- /basement settings and /basement options (the wow-mod-dev standard), through the real slash handler on
+-- both aliases. PrintSettings is swapped for a counter, so nothing is printed and no setting changes.
+Add("logic.settings", "settings and options open the settings, on every alias", "Logic", function()
+    local c, handler = Checker(), SlashCmdList and SlashCmdList.BARGAINBASEMENT
+    c.ok("/basement registered", SLASH_BARGAINBASEMENT1 == "/basement")
+    c.ok("/bbase registered", SLASH_BARGAINBASEMENT2 == "/bbase")
+    c.ok("slash handler", type(handler) == "function")
+    if type(handler) ~= "function" then return c.result("") end
+    local real, calls = ns.PrintSettings, 0
+    ns.PrintSettings = function() calls = calls + 1 end
+    for _, word in ipairs({ "settings", "options", "  OPTIONS ", "Settings" }) do
+        local before = calls
+        local ok, err = pcall(handler, word)
+        c.ok("'" .. word .. "'", ok and calls == before + 1, ok and "didn't show the settings" or tostring(err))
+    end
+    ns.PrintSettings = real
+    return c.result("Both words show the settings")
+end)
+
 Add("logic.text", "Upgrade column text and order", "Logic", function()
     local c = Checker()
     c.ok("percent", ns.UpgradeText({ status = "upgrade", pct = 12.34 }):find("+12.3%", 1, true))
