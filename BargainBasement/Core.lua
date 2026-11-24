@@ -50,15 +50,18 @@ function ns.Print(msg) print("|cffd8a657Bargain Basement|r: " .. msg) end
 ns.LOG_LEVELS = { off = 0, basic = 1, verbose = 2 }
 
 -- A release build's .toc version is a plain tag (1.2.0 or v1.2.0); anything else (git describe output,
--- "dev", the unfilled @project-version@ token) is a dev build.
-function ns.IsDevVersion(v)
+-- "dev", a bare commit hash, candidate/v..., the unfilled @project-version@ token) is a dev build.
+-- A .toc line "## X-Dev-Build: <anything>" also marks a dev build, whatever the version says.
+function ns.IsDevVersion(v, devFlag)
+    if devFlag and devFlag ~= "" then return true end
     v = v or ""
     return not v:match("^v?%d+%.%d+%.%d+$")
 end
 
 function ns.IsDevBuild()
     local Get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
-    return ns.IsDevVersion(Get and Get(ADDON_NAME, "Version") or "")
+    if not Get then return true end
+    return ns.IsDevVersion(Get(ADDON_NAME, "Version") or "", Get(ADDON_NAME, "X-Dev-Build"))
 end
 
 function ns.DefaultChatLevel() return ns.IsDevBuild() and "basic" or "off" end
