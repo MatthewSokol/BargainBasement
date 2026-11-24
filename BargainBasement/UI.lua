@@ -358,7 +358,8 @@ local HELP = {
     "/basement all - also list items that aren't upgrades (now %s)",
     "/basement bags - also scan bags, any level (now %s)",
     "/basement repeat [seconds||idle <minutes>] - continual scanning",
-    "/basement show||hide||toggle - the window   /basement debug - debug lines   /basement test - self-tests",
+    "/basement show||hide||toggle - the window   /basement test - self-tests",
+    "/basement log off||basic||verbose - chat logging (now %s; /basement debug switches verbose on and off)",
 }
 
 local function Help()
@@ -375,6 +376,7 @@ local function Help()
     print(HELP[9]:format(ns.DB("scanBags") and "on" or "off"))
     print(HELP[10])
     print(HELP[11])
+    print(HELP[12]:format((ns.ChatLevel())))
 end
 
 -- No settings window: /basement settings (or options) prints each setting and the command that changes it.
@@ -393,7 +395,9 @@ function ns.PrintSettings()
     print("  Non-upgrades listed: " .. onoff("showAll") .. "  - /basement all")
     print("  Repeat: " .. onoff("contScan") .. ", every " .. ns.DB("contScanWait") .. "s, stops after "
         .. ns.DB("contScanIdle") .. " idle min  - Repeat box, /basement repeat [seconds||idle <minutes>]")
-    print("  Debug lines: " .. onoff("debug") .. "  - /basement debug")
+    local level, chosen = ns.ChatLevel()
+    print("  Chat logging: " .. level .. (chosen and "" or " (this build's default)")
+        .. "  - /basement log off||basic||verbose, or /basement log default")
 end
 
 local SETTINGS_WORDS = { settings = true, options = true, config = true }
@@ -449,8 +453,21 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         if not ui.panel then ns.Print("Open the Auction House first.")
         elseif cmd == "toggle" then ui.panel:SetShown(not ui.panel:IsShown())
         else ui.panel:SetShown(cmd == "show") end
+    elseif cmd == "log" then
+        if rest == "" then
+            local level, chosen = ns.ChatLevel()
+            ns.Print("Chat logging: " .. level .. (chosen and "" or " (this build's default)") .. ". Change: /basement log off||basic||verbose||default")
+        elseif ns.LOG_LEVELS[rest] or rest == "default" then
+            ns.SetChatLevel(rest ~= "default" and rest or nil)
+            ns.Print("Chat logging: " .. (ns.ChatLevel()) .. ".")
+            if ns.Journal then ns.Journal("sm-chatlog", true, "set " .. rest) end
+        else
+            ns.Print("Chat logging levels: off, basic, verbose (or default).")
+        end
     elseif cmd == "debug" then
-        db.debug = not db.debug; ns.Print("Debug " .. (db.debug and "on" or "off") .. ".")
+        -- Old switch, kept: verbose on, or back to the build's default.
+        ns.SetChatLevel((ns.ChatLevel()) ~= "verbose" and "verbose" or nil)
+        ns.Print("Chat logging: " .. (ns.ChatLevel()) .. ".")
     elseif cmd == "test" then
         if ns.RunTests then ns.RunTests() end
     else

@@ -21,6 +21,7 @@ const ADDON = "BargainBasement";
 // Step ids match TESTING.md. Optional steps are reported when proven but never required by default.
 const STEPS = {
   "smoke-selftest": { text: "Self-tests pass at login", smoke: true, required: true },
+  "sm-chatlog": { text: "Chat logging is at the build's default or a level you chose", smoke: true, required: true },
   "acc-scan": { text: "A scan finished", required: true },
   "acc-lookups": { text: "Listing look-ups finished", required: true },
   "acc-buy": { text: "A purchase went through (one click each)", required: true },

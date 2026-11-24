@@ -27,7 +27,6 @@ ns.DEFAULTS = {
     contScan = false,  -- continual scanning: scan again contScanWait seconds after a scan finishes
     contScanWait = 60,
     contScanIdle = 30, -- minutes with no mouse movement or Buy press before continual scanning stops
-    debug = false,
 }
 
 function ns.DB(k)
@@ -38,15 +37,61 @@ end
 
 function ns.Print(msg) print("|cffd8a657Bargain Basement|r: " .. msg) end
 
--- /basement debug: what the addon sends to and gets from the AH. With Mechanic (a developer tool)
--- loaded, every line also goes to its console (ns.DebugSink, set in Mechanic.lua). Never names
--- characters, players or sellers.
-function ns.Dbg(fmt, ...)
-    local inChat = BargainBasementDB and BargainBasementDB.debug
+---------------------------------------------------------------------------
+-- Chat logging: off, basic, verbose (/basement log). This limits logging only: found bargains, purchases,
+-- warnings and replies to typed commands always use ns.Print.
+--   ns.Log("basic", ...)    routine progress (a scan started, a scan finished)
+--   ns.Log("verbose", ...)  detail for chasing a problem (ns.Dbg is this)
+--   ns.Trace(...)           per-page / per-item detail: never in chat, only Mechanic's console
+-- Default: basic on a dev build, off on a release build. Only an explicit choice is saved (chatLog), so the
+-- default follows the build. Lines never name characters, players or sellers.
+---------------------------------------------------------------------------
+
+ns.LOG_LEVELS = { off = 0, basic = 1, verbose = 2 }
+
+-- A release build's .toc version is a plain tag (1.2.0 or v1.2.0); anything else (git describe output,
+-- "dev", the unfilled @project-version@ token) is a dev build.
+function ns.IsDevVersion(v)
+    v = v or ""
+    return not v:match("^v?%d+%.%d+%.%d+$")
+end
+
+function ns.IsDevBuild()
+    local Get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    return ns.IsDevVersion(Get and Get(ADDON_NAME, "Version") or "")
+end
+
+function ns.DefaultChatLevel() return ns.IsDevBuild() and "basic" or "off" end
+
+function ns.ChatLevel()
+    local db = BargainBasementDB
+    local v = db and db.chatLog
+    if v and ns.LOG_LEVELS[v] then return v, true end
+    if db and db.debug then return "verbose", true end -- /basement debug from before the levels
+    return ns.DefaultChatLevel(), false
+end
+
+-- level nil = back to the build's default (nothing saved).
+function ns.SetChatLevel(level)
+    BargainBasementDB.chatLog, BargainBasementDB.debug = level, nil
+end
+
+function ns.LogAllowed(current, level) return (ns.LOG_LEVELS[current] or 0) >= (ns.LOG_LEVELS[level] or 9) end
+
+local function Format(fmt, ...) return select("#", ...) > 0 and string.format(fmt, ...) or fmt end
+
+function ns.Log(level, fmt, ...)
+    local inChat = ns.LogAllowed((ns.ChatLevel()), level)
     if not (inChat or ns.DebugSink) then return end
-    local msg = string.format(fmt, ...)
+    local msg = Format(fmt, ...)
     if ns.DebugSink then ns.DebugSink(msg) end
-    if inChat then print("|cff888888BB debug:|r " .. msg) end
+    if inChat then print("|cff888888Bargain Basement:|r " .. msg) end
+end
+
+function ns.Dbg(fmt, ...) ns.Log("verbose", fmt, ...) end
+
+function ns.Trace(fmt, ...)
+    if ns.DebugSink then ns.DebugSink(Format(fmt, ...)) end
 end
 
 function ns.Money(copper)

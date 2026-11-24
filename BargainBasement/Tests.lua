@@ -40,6 +40,25 @@ end
 -- Logic
 ---------------------------------------------------------------------------
 
+Add("logic.chatlog", "Chat logging levels and the build default", "Logic", function()
+    local c, A = Checker(), ns.LogAllowed
+    c.eq("off hides basic", A("off", "basic"), false)
+    c.eq("basic shows basic", A("basic", "basic"), true)
+    c.eq("basic hides verbose", A("basic", "verbose"), false)
+    c.eq("verbose shows basic", A("verbose", "basic"), true)
+    c.eq("unknown level hides", A("verbose", "trace"), false)
+    c.eq("release tag", ns.IsDevVersion("1.2.0"), false)
+    c.eq("release tag with v", ns.IsDevVersion("v1.2.0"), false)
+    c.eq("git describe", ns.IsDevVersion("v1.2.0-3-gabc1234"), true)
+    c.eq("dirty commit", ns.IsDevVersion("81f1df1-dirty"), true)
+    c.eq("unfilled token", ns.IsDevVersion("@project-version@"), true)
+    c.eq("dev", ns.IsDevVersion("dev"), true)
+    c.eq("default follows the build", ns.DefaultChatLevel(), ns.IsDevBuild() and "basic" or "off")
+    local level, chosen = ns.ChatLevel()
+    c.ok("level in effect: " .. level .. (chosen and " (chosen)" or " (default)"), ns.LOG_LEVELS[level] ~= nil)
+    return c.result("Chat logging levels work")
+end)
+
 Add("logic.parsemoney", "Money typed into settings is read correctly", "Logic", function()
     local c, P = Checker(), ns.ParseMoney
     c.eq("50s", P("50s"), 5000)

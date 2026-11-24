@@ -62,7 +62,7 @@ local function ProcessBrowseResults()
     local id = scan.id
     scan.gotResults, scan.awaitingPage = true, false
     local results = C_AuctionHouse.GetBrowseResults() or {}
-    Dbg("browse results: %d groups, page %d, full=%s", #results, scan.pages, tostring(C_AuctionHouse.HasFullBrowseResults()))
+    ns.Trace("browse results: %d groups, page %d, full=%s", #results, scan.pages, tostring(C_AuctionHouse.HasFullBrowseResults()))
     for _, r in ipairs(results) do
         local k = r.itemKey
         if k and k.itemID and r.minPrice and r.minPrice > 0 and (ns.IsGear(k.itemID) or (ns.DB("scanBags") and ns.IsBag(k.itemID))) then
@@ -114,7 +114,7 @@ end
 local function SendLookup(e)
     look.key, look.token = e.key, look.token + 1
     look.lastKey = e.key
-    Dbg("look-up: %s", e.name or e.key)
+    ns.Trace("look-up: %s", e.name or e.key)
     C_AuctionHouse.SendSearchQuery(e.itemKey, SORT_BUYOUT, true)
     local token = look.token
     C_Timer.After(LOOKUP_WAIT, function()
@@ -142,6 +142,7 @@ function SendNextLookup()
             look.active = false
             scan.lookupsDoneAt = GetTime()
             if ns.Journal then ns.Journal("acc-lookups", true, look.done .. "/" .. (look.total or 0)) end
+            ns.Log("basic", "Scan done: %d groups, %d listings checked, %d listed.", scan.groups, look.done, #ns.Results())
         end
         Refresh()
         return
@@ -249,7 +250,7 @@ local function RequestMoreBrowse(isRetry)
     if not isRetry then scan.pages, scan.retries = scan.pages + 1, 0 end
     scan.awaitingPage = true
     scan.pageToken = (scan.pageToken or 0) + 1
-    Dbg("requesting browse page %d%s", scan.pages, isRetry and " (retry)" or "")
+    ns.Trace("requesting browse page %d%s", scan.pages, isRetry and " (retry)" or "")
     C_AuctionHouse.RequestMoreBrowseResults()
     local token, id = scan.pageToken, scan.id
     C_Timer.After(PAGE_WAIT, function()
@@ -317,7 +318,12 @@ end
 function SendPass(pass)
     scan.pass, scan.awaitingPage = pass, false
     local q = PassQuery(pass)
-    Dbg("pass %s: levels %s-%s", pass, tostring(q.minLevel or "any"), tostring(q.maxLevel or "any"))
+    if pass == "gear" then
+        ns.Log("basic", "Scanning gear for levels %s-%s%s.", tostring(q.minLevel or "any"), tostring(q.maxLevel or "any"),
+            ns.DB("scanBags") and ", then bags" or "")
+    else
+        ns.Log("basic", "Scanning bags.")
+    end
     scan.ownSearch = true
     local ok, err = pcall(C_AuctionHouse.SendBrowseQuery, q)
     if not ok and pass == "gear" then
@@ -403,7 +409,7 @@ C_Timer.NewTicker(0.5, function()
     local left = RepeatDue()
     if ns.ui and ns.ui.UpdateRepeat then ns.ui.UpdateRepeat(left, repeatIdle) end
     if left and left <= 0 then
-        Dbg("continual scanning: scanning again")
+        ns.Log("basic", "Repeat: scanning again.")
         if ns.Journal then ns.Journal("acc-repeat", true) end
         ns.StartScan(true)
     end
