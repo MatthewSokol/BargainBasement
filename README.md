@@ -27,8 +27,12 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
 - **Random suffixes** ("of the Bear") change an item's stats, so each candidate's real listing is looked up
   before it's judged. Items still loading are checked again once their data arrives.
 - **Results:** item, slot, price per item, vendor price, price ÷ vendor, upgrade size (`+12.5%`, `+4 slots`, `empty slot`,
-  or `(lvl 24)` when it's for a later level). Hover a row for the item's tooltip; Shift-click links it.
-- **Buying is manual:** each **Buy** click buys one listing. When a listing hasn't been checked in the last two
+  or `(lvl 24)` when it's for a later level). Hover a row for the item's tooltip; Shift-click links it, or right-click > **Link to chat**.
+- **Buying is manual:** each press buys one listing, from any of these:
+  - a row's **Buy** button, or **Buy** on its right-click menu;
+  - **Buy top** at the bottom of the window (the first listed upgrade);
+  - a key for "Buy top listing" in Key Bindings > AddOns, or a macro with `/click BargainBasementBuyButton`.
+   When a listing hasn't been checked in the last two
   minutes the button says **Check**: that click only re-checks the price, and the next click buys.
 - **Repeat** (continual scanning): scans again a while after the last scan's look-ups finish
   (`/basement repeat <seconds>`, default 60). It only scans, never buys, and stops after 30 minutes without
@@ -38,7 +42,7 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
 
 `/basement settings` (or `options`) shows your settings and how to change each one.
 `/basement` (also `/bbase`; `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`,
-`provider`, `all` (also list non-upgrades), `repeat`, `show`, `debug`, `test`.
+`provider`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (also a key binding), `debug`, `test`.
 
 ## For developers
 

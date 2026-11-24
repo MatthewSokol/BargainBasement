@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- More than one way to do each thing: **Buy top** button (also a key binding and `/click BargainBasementBuyButton`),
+  a row right-click menu (Link to chat, Buy), and `/basement hide` / `toggle` plus a key binding for the window.
 - `/basement settings` and `/basement options` (also `/bbase`) list your settings and the command that changes each one.
 - Scan the Auction House for weapons and armor priced at most `vendor × mult + plus` (default 1.5× vendor),
   only gear needing your level or one below by default (`/basement below`), which keeps scans quick.
