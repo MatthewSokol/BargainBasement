@@ -102,3 +102,8 @@ end
 
 ns.GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 ns.GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+
+-- Key Bindings labels (Bindings.xml). The binding system reads these globals by name.
+BINDING_HEADER_BARGAINBASEMENT = "Bargain Basement"
+BINDING_NAME_BARGAINBASEMENT_BUY = "Buy top listing (one per press)"
+BINDING_NAME_BARGAINBASEMENT_TOGGLE = "Show or hide the window"

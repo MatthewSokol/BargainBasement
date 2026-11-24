@@ -1,0 +1,10 @@
+<!-- Key Bindings > AddOns > Bargain Basement. Each key press is one hardware event: "Buy top" clicks the
+     window's Buy top button once (one ns.BuyEntry call, at most one purchase). -->
+<Bindings>
+    <Binding name="BARGAINBASEMENT_BUY" header="BARGAINBASEMENT" category="ADDONS">
+        if BargainBasementBuyButton and BargainBasementBuyButton:IsVisible() then BargainBasementBuyButton:Click() end
+    </Binding>
+    <Binding name="BARGAINBASEMENT_TOGGLE" category="ADDONS">
+        SlashCmdList.BARGAINBASEMENT("toggle")
+    </Binding>
+</Bindings>

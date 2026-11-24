@@ -69,11 +69,52 @@ local function CreateRow(parent, i)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", GameTooltip_Hide)
-    row:SetScript("OnClick", function(r)
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row:SetScript("OnClick", function(r, button)
         ns.NoteActivity()
-        if r.entry and r.entry.link and IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(r.entry.link) end
+        local e = r.entry
+        if not e then return end
+        if button == "RightButton" then ui.RowMenu(r, e)
+        elseif e.link and IsModifiedClick("CHATLINK") then ns.LinkEntry(e) end
     end)
     return row
+end
+
+-- Put an item's link in chat: into the open chat box, or open one with it.
+function ns.LinkEntry(e)
+    if not (e and e.link) then return end
+    if ChatEdit_InsertLink and ChatEdit_InsertLink(e.link) then return end
+    if ChatFrame_OpenChat then ChatFrame_OpenChat(e.link) end
+end
+
+-- Right-click on a row: Link to chat, and Buy (or Check) that one listing. A menu click is one hardware
+-- event, so Buy here is still one ns.BuyEntry call per click. Without the menu API, right-click links.
+function ui.RowMenu(owner, e)
+    if not (MenuUtil and MenuUtil.CreateContextMenu) then return ns.LinkEntry(e) end
+    MenuUtil.CreateContextMenu(owner, function(_, root)
+        root:CreateTitle(e.name or "?")
+        root:CreateButton("Link to chat", function() ns.LinkEntry(e) end)
+        if e.listing ~= false then
+            root:CreateButton(ns.IsFresh(e) and ("Buy for " .. ns.Money(e.listing.cost)) or "Check the listing",
+                function() ns.BuyEntry(e) end)
+        end
+    end)
+end
+
+-- The row "Buy top" acts on: the first listed upgrade (or unchecked) that still has a listing.
+function ns.TopEntry()
+    for _, e in ipairs(ui.list or ns.Results()) do
+        local s = e.verdict and e.verdict.status
+        if e.listing ~= false and s ~= "no" then return e end
+    end
+end
+
+local function UpdateBuyTop()
+    local b = ui.panel and ui.panel.buyTop
+    if not b then return end
+    local e = ns.TopEntry()
+    b:SetText(not e and "Buy top" or (ns.IsFresh(e) and "Buy top: " or "Check top: ") .. (e.name or "?"))
+    b:SetEnabled(e ~= nil and not ns.State().buying)
 end
 
 local function StatusLine()
@@ -121,6 +162,7 @@ function ui.Refresh()
     end
     p.empty:SetShown(#list == 0 and ns.State().scanDone and ns.State().lookupsLeft == 0)
     p.count:SetText(#list > 0 and (#list .. " found") or "")
+    UpdateBuyTop()
 end
 
 function ui.UpdateRepeat(left, idle)
@@ -190,7 +232,7 @@ end
 
 local function CreatePanel()
     local p = CreateFrame("Frame", "BargainBasementFrame", AuctionHouseFrame, "BasicFrameTemplateWithInset")
-    p:SetSize(WIDTH, TOP + ROWS * ROW_H + 20)
+    p:SetSize(WIDTH, TOP + ROWS * ROW_H + 46)
     p:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 4, 0)
     local title = p.TitleText or p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     if not p.TitleText then title:SetPoint("TOP", 0, -5) end
@@ -246,7 +288,7 @@ local function CreatePanel()
 
     p.scroll = CreateFrame("ScrollFrame", nil, p, "FauxScrollFrameTemplate")
     p.scroll:SetPoint("TOPLEFT", 12, -TOP)
-    p.scroll:SetPoint("BOTTOMRIGHT", -30, 12)
+    p.scroll:SetPoint("BOTTOMRIGHT", -30, 38)
     p.scroll:SetScript("OnVerticalScroll", function(s, offset)
         FauxScrollFrame_OnVerticalScroll(s, offset, ROW_H, ui.Refresh)
     end)
@@ -257,7 +299,23 @@ local function CreatePanel()
     p.empty:SetPoint("CENTER", 0, -20)
     p.empty:SetText("No bargains under your cap right now.")
     p.count = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    p.count:SetPoint("BOTTOMRIGHT", -30, 2)
+    p.count:SetPoint("BOTTOMRIGHT", -30, 16)
+
+    -- Buy top: a named button, so /click BargainBasementBuyButton works in a macro and the key binding
+    -- can click it. Each press buys at most one listing (or only re-checks it), like a row's Buy.
+    local bt = CreateFrame("Button", "BargainBasementBuyButton", p, "UIPanelButtonTemplate")
+    bt:SetSize(300, 24)
+    bt:SetPoint("BOTTOMLEFT", 12, 10)
+    bt:SetText("Buy top")
+    bt:SetScript("OnClick", function() ns.NoteActivity(); ns.BuyEntry(ns.TopEntry()) end)
+    bt:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText("Buy the top listing")
+        GameTooltip:AddLine("One purchase per press. Also: a key in Key Bindings > AddOns, or a macro with /click BargainBasementBuyButton.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    bt:SetScript("OnLeave", GameTooltip_Hide)
+    p.buyTop = bt
     ui.panel = p
     if BargainBasementDB.hidden then p:Hide() end
 end
@@ -300,7 +358,7 @@ local HELP = {
     "/basement all - also list items that aren't upgrades (now %s)",
     "/basement bags - also scan bags, any level (now %s)",
     "/basement repeat [seconds||idle <minutes>] - continual scanning",
-    "/basement show - show the window   /basement debug - debug lines   /basement test - self-tests",
+    "/basement show||hide||toggle - the window   /basement debug - debug lines   /basement test - self-tests",
 }
 
 local function Help()
@@ -387,8 +445,10 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         else
             ns.SetRepeat(not ns.DB("contScan")); ns.Print("Continual scanning " .. (db.contScan and "on" or "off") .. ".")
         end
-    elseif cmd == "show" then
-        if ui.panel then ui.panel:Show() else ns.Print("Open the Auction House first.") end
+    elseif cmd == "show" or cmd == "hide" or cmd == "toggle" then
+        if not ui.panel then ns.Print("Open the Auction House first.")
+        elseif cmd == "toggle" then ui.panel:SetShown(not ui.panel:IsShown())
+        else ui.panel:SetShown(cmd == "show") end
     elseif cmd == "debug" then
         db.debug = not db.debug; ns.Print("Debug " .. (db.debug and "on" or "off") .. ".")
     elseif cmd == "test" then

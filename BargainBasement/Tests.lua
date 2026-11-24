@@ -144,6 +144,9 @@ Add("client.items", "Item, tooltip and list API", "Client", function()
     c.ok("Item:CreateFromItemID", Item and Item.CreateFromItemID)
     c.ok("ITEM_MIN_LEVEL", type(ITEM_MIN_LEVEL) == "string")
     c.ok("FauxScrollFrame_Update", type(FauxScrollFrame_Update) == "function")
+    c.ok("Key binding labels (Bindings.xml)", type(BINDING_NAME_BARGAINBASEMENT_BUY) == "string")
+    c.ok("ChatEdit_InsertLink (Link)", type(ChatEdit_InsertLink) == "function")
+    if not (MenuUtil and MenuUtil.CreateContextMenu) then c.warn("MenuUtil.CreateContextMenu", "missing: right-click links instead of a menu") end
     local okDD, dd = pcall(CreateFrame, "DropdownButton", nil, nil, "WowStyle1DropdownTemplate")
     if okDD and dd then dd:Hide() else c.warn("DropdownButton", "missing: no upgrade source dropdown; /basement provider still works") end
     if not ((C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata) then c.warn("GetAddOnMetadata", "missing: no addon icons") end
