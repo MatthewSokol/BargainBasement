@@ -42,11 +42,11 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
 
 `/basement settings` (or `options`) shows your settings and how to change each one.
 `/basement` (also `/bbase`; `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`,
-`provider`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (also a key binding), `debug`, `test`.
+`provider`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (also a key binding), `log off|basic|verbose` (chat logging; off by default), `test`.
 
 ## For developers
 
-- Self-tests: `/basement test`, run once at every login into the test journal. Debug lines: `/basement debug`.
+- Self-tests: `/basement test`, run once at every login into the test journal. Chat logging: `/basement log verbose` (or `/basement debug`).
 - [Mechanic](https://github.com/Falkicon/Mechanic) is optional: when it's installed the self-tests show in its
   Tests tab, debug lines in its console, and a status panel in its Tools tab.
 - Nothing logs character, player or seller names.

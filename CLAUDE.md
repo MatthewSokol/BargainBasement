@@ -6,7 +6,7 @@ follows VendorFlip's patterns (`C:\Users\Matt\code\VendorFlip`).
 
 ## Workflow
 
-Follow the `wow-mod-dev` skill after every edit. Debug command: `/basement debug`; self-tests: `/basement test`.
+Follow the `wow-mod-dev` skill after every edit. Chat logging: `/basement log off|basic|verbose` (`debug` toggles verbose); self-tests: `/basement test`.
 `/bb` is BetterBags' command: don't take it.
 
 Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline.js loop` after edits,

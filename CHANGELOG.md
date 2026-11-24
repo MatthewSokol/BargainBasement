@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- Chat logging levels: `/basement log off|basic|verbose` (off by default in releases). Basic shows when a scan starts
+  and finishes; verbose adds detail for chasing problems. `/basement debug` switches verbose on and off.
 - More than one way to do each thing: **Buy top** button (also a key binding and `/click BargainBasementBuyButton`),
   a row right-click menu (Link to chat, Buy), and `/basement hide` / `toggle` plus a key binding for the window.
 - `/basement settings` and `/basement options` (also `/bbase`) list your settings and the command that changes each one.

@@ -30,13 +30,14 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 26</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 27</summary>
 
 <details open>
-<summary><b>2.1 Smoke</b> · 0 / 3</summary>
+<summary><b>2.1 Smoke</b> · 0 / 4</summary>
 
 - [ ] 2.1.1 Self-tests pass at login (journal `smoke-selftest`) `auto validated`
 - [ ] 2.1.2 No Lua errors from Bargain Basement in BugGrabber `auto validated`
+- [ ] 2.1.4 Chat logging: at basic (dev build default) a scan prints "Scanning gear for levels ..." and "Scan done: ..."; `/basement log off` silences those but not purchases or warnings; `/basement log verbose` adds detail; `/basement log` names the level (journal `sm-chatlog`) `auto validated`
 - [ ] 2.1.3 `/basement settings` and `/basement options` (and `/bbase settings`) list every setting with the command that changes it
 
 </details>
