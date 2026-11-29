@@ -21,10 +21,11 @@ end
 -- levelsBelow: scan gear needing at least your level minus this (-1 = any level); bags ignore it
 -- scanBags: also scan bags (any level), judged by slot count (off by default)
 -- hideBoughtSlot: after buying from the basement, leave that slot's rows out until the AH opens again
+-- autoOpenTab: open the AH on the Bargain Basement tab (off: it opens on Buy, like the AH does)
 -- showAll: also list items that aren't upgrades (greyed), not only upgrades
 -- maxLookups: listings looked up per scan (cheapest-to-vendor ratio first)
 ns.DEFAULTS = {
-    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 0, levelsBelow = 1, scanBags = false, hideBoughtSlot = true, showAll = false, maxLookups = 60,
+    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 0, levelsBelow = 1, scanBags = false, hideBoughtSlot = true, autoOpenTab = false, showAll = false, maxLookups = 60,
     contScan = false,  -- continual scanning: scan again contScanWait seconds after a scan finishes
     contScanWait = 60,
     contScanIdle = 30, -- minutes with no mouse movement or Buy press before continual scanning stops
@@ -163,4 +164,4 @@ ns.GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoIns
 -- Key Bindings labels (Bindings.xml). The binding system reads these globals by name.
 BINDING_HEADER_BARGAINBASEMENT = "Bargain Basement"
 BINDING_NAME_BARGAINBASEMENT_BUY = "Buy top listing (one per press)"
-BINDING_NAME_BARGAINBASEMENT_TOGGLE = "Show or hide the window"
+BINDING_NAME_BARGAINBASEMENT_TOGGLE = "Open or leave the Bargain Basement tab"

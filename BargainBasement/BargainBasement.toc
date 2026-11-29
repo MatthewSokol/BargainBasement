@@ -16,6 +16,7 @@ Value.lua
 Scan.lua
 Buy.lua
 UI.lua
+Tab.lua
 SpecUI.lua
 Journal.lua
 Tests.lua

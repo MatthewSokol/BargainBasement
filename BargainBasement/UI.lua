@@ -1,4 +1,4 @@
--- The Bargain Basement window, docked to the right of the Auction House, and the slash commands.
+-- The Bargain Basement page (inside the Auction House, shown by its tab: Tab.lua) and the slash commands.
 -- Each row: item, slot, price (per item), vendor price, price / vendor, upgrade size, and a Buy button.
 -- A Buy click buys that one listing (or, when its listing isn't fresh, re-checks it first).
 local ADDON_NAME, ns = ...
@@ -289,12 +289,25 @@ function ui.UpdateChatLog()
     if level ~= ui.chatLogShown then ui.chatLogShown = level; dd:GenerateMenu() end
 end
 
+-- The Bargain Basement page: inside the AH, shown by its tab (Tab.lua), hidden by the AH's other tabs.
 local function CreatePanel()
-    local p = CreateFrame("Frame", "BargainBasementFrame", AuctionHouseFrame, "BasicFrameTemplateWithInset")
+    local ah = AuctionHouseFrame
+    local p = CreateFrame("Frame", "BargainBasementFrame", ah, "BackdropTemplate")
     p:SetSize(WIDTH, TOP + ROWS * ROW_H + 46)
-    p:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 4, 0)
-    local title = p.TitleText or p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    if not p.TitleText then title:SetPoint("TOP", 0, -5) end
+    p:SetPoint("TOPLEFT", ah, "TOPLEFT", 12, -12) -- Tab.lua places it for good
+    p:SetFrameLevel(ah:GetFrameLevel() + 20)
+    p:EnableMouse(true)
+    p:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        edgeSize = 12,
+        insets = { left = 3, right = 3, top = 3, bottom = 3 },
+    })
+    p:SetBackdropColor(0.04, 0.04, 0.04, 0.97)
+    p:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+    p:Hide()
+    local title = p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    title:SetPoint("TOP", 0, -7)
     title:SetText("Bargain Basement")
     p:SetScript("OnShow", function() ns.QueueRefresh() end)
 
@@ -396,29 +409,22 @@ local function CreatePanel()
     ui.panel = p
 end
 
--- A small toggle on the AH frame, so a closed window can be reopened without a slash command.
-local function CreateToggle()
-    local b = CreateFrame("Button", nil, AuctionHouseFrame, "UIPanelButtonTemplate")
-    b:SetSize(110, 22)
-    b:SetPoint("BOTTOMRIGHT", AuctionHouseFrame, "TOPRIGHT", 0, 2)
-    b:SetText("Bargain Basement")
-    b:SetScript("OnClick", function() ui.panel:SetShown(not ui.panel:IsShown()) end)
-end
-
 local function Setup()
     if ui.panel or not AuctionHouseFrame then return end
     CreatePanel()
-    CreateToggle()
+    ns.CreateTab()
 end
 
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, { "ADDON_LOADED", "AUCTION_HOUSE_SHOW" })
--- The window opens with the AH every time. Its X (or the toggle, /basement hide) closes it for this visit only;
--- older builds remembered a close forever (db.hidden), which made the window look missing, so that's cleared.
+-- The page opens only from its tab (or /basement, the key binding), or with the AH when autoOpenTab is on.
+-- db.hidden is from 0.1.0's docked window: cleared.
 ev:SetScript("OnEvent", function(_, event, a1)
     if event == "ADDON_LOADED" and a1 ~= "Blizzard_AuctionHouseUI" and a1 ~= ADDON_NAME then return end
     if BargainBasementDB then BargainBasementDB.hidden = nil; Setup() end
-    if event == "AUCTION_HOUSE_SHOW" and ui.panel then ui.panel:Show(); ns.QueueRefresh() end
+    if event == "AUCTION_HOUSE_SHOW" and ui.panel and ns.DB("autoOpenTab") then
+        C_Timer.After(0, function() if AuctionHouseFrame:IsShown() then ns.ShowTab() end end) -- after the AH picks Buy
+    end
 end)
 
 ---------------------------------------------------------------------------
@@ -438,7 +444,7 @@ local HELP = {
     "/basement bags - also scan bags, any level (now %s)",
     "/basement hidebought - after buying, hide that slot's other rows until the AH reopens (now %s)",
     "/basement repeat [seconds||idle <minutes>] - continual scanning",
-    "/basement show||hide||toggle - the window   /basement test - self-tests",
+    "/basement show||hide||toggle - the Bargain Basement tab   /basement autoopen - open the AH on it (now %s)   /basement test - self-tests",
     "/basement log off||basic||verbose - chat logging (now %s; /basement debug switches verbose on and off)",
 }
 
@@ -458,7 +464,7 @@ function ns.PrintHelp()
     print(HELP[10]:format(ns.DB("scanBags") and "on" or "off"))
     print(HELP[11]:format(ns.DB("hideBoughtSlot") and "on" or "off"))
     print(HELP[12])
-    print(HELP[13])
+    print(HELP[13]:format(ns.DB("autoOpenTab") and "on" or "off"))
     print(HELP[14]:format((ns.ChatLevel())))
 end
 
@@ -477,6 +483,7 @@ function ns.PrintSettings()
         .. ")  - BiS source dropdown, or /basement provider auto||pawn||lof||flb||itemtree||none")
     print("  Spec: " .. ns.SpecText(ns.ChosenSpecKey() or "auto") .. "  - Spec dropdown in the window, or /basement spec auto||<spec>")
     print("  Hide a slot after buying for it: " .. onoff("hideBoughtSlot") .. "  - /basement hidebought")
+    print("  Open the AH on the Bargain Basement tab: " .. onoff("autoOpenTab") .. "  - /basement autoopen")
     print("  Non-upgrades listed: " .. onoff("showAll") .. "  - /basement all")
     print("  Repeat: " .. onoff("contScan") .. ", every " .. ns.DB("contScanWait") .. "s, stops after "
         .. ns.DB("contScanIdle") .. " idle min  - Repeat box, /basement repeat [seconds||idle <minutes>]")
@@ -487,9 +494,9 @@ end
 
 -- /basement alone: the main thing. With the AH open, show the window; otherwise a short quick start.
 function ns.BareCommand()
-    if ui.panel and AuctionHouseFrame and AuctionHouseFrame:IsShown() then ui.panel:Show() return end
+    if ui.panel and AuctionHouseFrame and AuctionHouseFrame:IsShown() then ns.ShowTab() return end
     ns.Print("finds gear upgrades on the Auction House at or near vendor price.")
-    print("  Open the Auction House: the Bargain Basement window docks to its right. Click Scan, then Buy (one item per click).")
+    print("  Open the Auction House and click its Bargain Basement tab. Click Scan, then Buy (one item per click).")
     print("  /basement help lists the commands; /basement settings shows your settings.")
 end
 
@@ -562,9 +569,13 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
             ns.SetRepeat(not ns.DB("contScan")); ns.Print("Continual scanning " .. (db.contScan and "on" or "off") .. ".")
         end
     elseif cmd == "show" or cmd == "hide" or cmd == "toggle" then
-        if not ui.panel then ns.Print("Open the Auction House first.")
-        elseif cmd == "toggle" then ui.panel:SetShown(not ui.panel:IsShown())
-        else ui.panel:SetShown(cmd == "show") end
+        if not (ui.panel and AuctionHouseFrame and AuctionHouseFrame:IsShown()) then ns.Print("Open the Auction House first.")
+        elseif cmd == "toggle" then ns.ToggleTab()
+        elseif cmd == "show" then ns.ShowTab()
+        else ns.HideTab() end
+    elseif cmd == "autoopen" then
+        db.autoOpenTab = not ns.DB("autoOpenTab")
+        ns.Print("The AH opens on " .. (db.autoOpenTab and "the Bargain Basement tab" or "its Buy tab") .. ".")
     elseif cmd == "log" then
         if rest == "" then
             local level, chosen = ns.ChatLevel()
