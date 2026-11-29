@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
 ### Added
 - Screenshots in the README and listing (`docs/screenshots/`).
 - Results show **AH price**, **Net cost** (AH price minus the vendor price) and **Upgrade %** ("empty slot" for an
@@ -31,3 +33,4 @@
 - Skips gear you can't wear: level (with an optional look-ahead), class, armor and weapon skill.
 - Results with slot, price vs vendor value and upgrade size; one-click Buy per listing.
 - Continual scanning (Repeat) with an idle stop, self-tests, test journal and optional Mechanic integration.
+
