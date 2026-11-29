@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- `/basement` alone shows the window (with the AH open) or a short quick start; `/basement help` (or `?`) lists
+  the commands, and an unknown word says to use help.
 - Spec dropdown: Auto follows your talents, or pick the spec to judge upgrades for (saved per character,
   also `/basement spec`). Pawn counts only a scale made for that spec; the window warns when Forever Leveling
   BiS or LootOptimizer Forever is scoring a different spec.

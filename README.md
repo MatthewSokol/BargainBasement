@@ -48,7 +48,8 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
 ## Commands
 
 `/basement settings` (or `options`) shows your settings and how to change each one.
-`/basement` (also `/bbase`; `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`,
+`/basement` alone shows the window (or a quick start when the AH is closed); `/basement help` (also `/bbase`;
+`/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`,
 `provider`, `spec`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (also a key binding), `log off|basic|verbose` (chat logging, also the Chat log dropdown; off by default), `test`.
 
 ## For developers
