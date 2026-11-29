@@ -29,7 +29,7 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
   - `/basement cap 2` and `/basement plus 0`: up to twice the vendor price
 - **Wearable only:** skips shirts, tabards and ammo; items above your level (unless you set
   `/basement ahead <levels>`); and items your class, armor or weapon skill can't use (red tooltip lines).
-- **Upgrade check:** asks whichever of these is loaded (both optional):
+- **Upgrade check:** asks whichever of these is loaded (all optional):
   - **Pawn**: the same test as Pawn's green upgrade arrow (`PawnIsItemAnUpgrade`), with the % from your best scale.
   - **LootOptimizer Forever**: its Upgrade Advisor's verdict for your spec (`LOF.Resolver.Upgrade.GetTooltipInfo`).
   - **Forever Leveling BiS**: the gain on its tooltip for the main spec you picked in it
@@ -52,8 +52,9 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
   - a row's **Buy** button, or **Buy** on its right-click menu;
   - **Buy top** at the bottom of the window (the first listed upgrade);
   - a key for "Buy top listing" in Key Bindings > AddOns, or a macro with `/click BargainBasementBuyButton`.
-   When a listing hasn't been checked in the last two
-  minutes the button says **Check**: that click only re-checks the price, and the next click buys.
+
+  When a listing hasn't been checked in the last two minutes the button says **Check**: that click only
+  re-checks the price, and the next click buys.
 - **Repeat** (continual scanning): scans again a while after the last scan's look-ups finish
   (`/basement repeat <seconds>`, default 60). It only scans, never buys, and stops after 30 minutes without
   mouse movement or a Buy (`/basement repeat idle <minutes>`).
@@ -71,5 +72,9 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
 - [Mechanic](https://github.com/Falkicon/Mechanic) is optional: when it's installed the self-tests show in its
   Tests tab, debug lines in its console, and a status panel in its Tools tab.
 - Nothing logs character, player or seller names.
+
+## Support
+
+Report bugs and ideas in the CurseForge comments.
 
 MIT license.
