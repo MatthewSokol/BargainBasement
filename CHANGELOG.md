@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- README: "What makes Bargain Basement different", and a listing draft (`docs/listing.md`).
 - `/basement` alone shows the window (with the AH open) or a short quick start; `/basement help` (or `?`) lists
   the commands, and an unknown word says to use help.
 - Spec dropdown: Auto follows your talents, or pick the spec to judge upgrades for (saved per character,
