@@ -1,5 +1,7 @@
 # Bargain Basement
 
+<img src="docs/logo.png" alt="Bargain Basement logo" width="128" align="right">
+
 A WoW **Forever** addon (interface 16001, modern Auction House) that finds **gear upgrades listed at or near
 vendor price**. It scans weapons and armor for your level and every bag, keeps what costs at most your cap,
 checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling BiS** (bags by slot count), and lists the upgrades, biggest first. You buy with one click per item.

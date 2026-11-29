@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- A logo, also the addon's icon in the AddOn list (`tools/make-logo.ps1` draws it, `tools/make-icon.ps1` makes the icon).
 - README: "What makes Bargain Basement different", and a listing draft (`docs/listing.md`).
 - `/basement` alone shows the window (with the AH open) or a short quick start; `/basement help` (or `?`) lists
   the commands, and an unknown word says to use help.

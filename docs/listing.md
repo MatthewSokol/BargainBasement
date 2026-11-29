@@ -22,6 +22,9 @@ Forever
 main: Auction & Economy
 additional: Quests & Leveling
 
+## Logo
+docs/logo.png
+
 ## GitHub topics
 wow-addon, auction-house, wow-forever
 

@@ -5,7 +5,7 @@
 ## Version: @project-version@
 ## OptionalDeps: !Mechanic, Pawn, LOF, ForeverLevelingBiS
 ## SavedVariables: BargainBasementDB
-## IconTexture: Interface\Icons\INV_Misc_Coin_04
+## IconTexture: Interface\AddOns\BargainBasement\Media\Icon
 ## X-License: MIT
 
 Core.lua
