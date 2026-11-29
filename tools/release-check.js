@@ -49,7 +49,10 @@ console.log("Installed copy");
 for (const name of fs.readdirSync(inst)) {
   const p = path.join(inst, name);
   if (!fs.statSync(p).isFile()) continue;
-  installedAt = Math.max(installedAt, fs.statSync(p).mtimeMs);
+  // A release zip dates every file 00:00 UTC, so the modified time says little about when it was installed;
+  // the creation time (set when wow-env or install.js writes the file) does.
+  const st = fs.statSync(p);
+  installedAt = Math.max(installedAt, st.mtimeMs, st.birthtimeMs || 0);
   if (argv.includes("--no-match")) continue;
   const r = path.join(repo, name);
   if (!fs.existsSync(r)) console.log(`  note: ${name} is only in the installed copy`);
@@ -78,7 +81,12 @@ for (const id of Object.keys(STEPS)) {
   const ok = mine.filter((e) => e.step === id && e.ok), bad = mine.filter((e) => e.step === id && !e.ok);
   const need = required.includes(id);
   const n = (list) => list.reduce((s, e) => s + (e.n || 1), 0);
-  if (bad.length) fail(`${id}  ${STEPS[id].text}: failed x${n(bad)} (${bad[bad.length - 1].info || ""})`);
+  // The latest result wins: a pass after an earlier failure (a fix reinstalled under the same version) counts.
+  const last = (list) => list.reduce((m, e) => (!m || e.t > m.t ? e : m), null);
+  const lastOk = last(ok), lastBad = last(bad);
+  if (lastBad && lastOk && lastOk.t > lastBad.t) {
+    console.log(`  ok   ${id}  ${STEPS[id].text} x${n(ok)}  (${lastOk.info || ""}; failed earlier x${n(bad)})`);
+  } else if (bad.length) fail(`${id}  ${STEPS[id].text}: failed x${n(bad)} (${bad[bad.length - 1].info || ""})`);
   else if (ok.length) console.log(`  ok   ${id}  ${STEPS[id].text} x${n(ok)}${ok[ok.length - 1].info ? "  (" + ok[ok.length - 1].info + ")" : ""}`);
   else if (need) fail(`${id}  ${STEPS[id].text}: not proven yet`);
   else console.log(`  --   ${id}  ${STEPS[id].text}: not proven (optional)`);
