@@ -6,8 +6,9 @@
 - Spec dropdown: Auto follows your talents, or pick the spec to judge upgrades for (saved per character,
   also `/basement spec`). Pawn counts only a scale made for that spec; the window warns when Forever Leveling
   BiS or LootOptimizer Forever is scoring a different spec.
-- Chat logging levels: `/basement log off|basic|verbose` (off by default in releases). Basic shows when a scan starts
-  and finishes; verbose adds detail for chasing problems. `/basement debug` switches verbose on and off.
+- Chat logging levels: a Chat log dropdown in the window and `/basement log off|basic|verbose` (off by default).
+  Basic shows when a scan starts and finishes; verbose (dev builds) adds detail for chasing problems.
+  `/basement debug` switches verbose on and off. A level you chose is never reset.
 - More than one way to do each thing: **Buy top** button (also a key binding and `/click BargainBasementBuyButton`),
   a row right-click menu (Link to chat, Buy), and `/basement hide` / `toggle` plus a key binding for the window.
 - `/basement settings` and `/basement options` (also `/bbase`) list your settings and the command that changes each one.
