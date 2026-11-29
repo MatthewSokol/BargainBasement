@@ -481,10 +481,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
             ns.UpgradeChatLog(BargainBasementDB, ns.IsDevBuild())
         end
         -- FLB's change callback, once its API exists (it may load after us).
-        if not ns.providersHooked and _G.ForeverLevelingBiS_API then
-            ns.providersHooked = true
-            ns.HookProviders(function() if next(items) then QueueRecheck(true, 1) end end)
-        end
+        ns.HookProviders(function() if next(items) then QueueRecheck(true, 1) end end)
         -- Blizzard's AH frame runs every search it makes through this method (as VendorFlip relies on).
         if not hooked and AuctionHouseFrame and AuctionHouseFrame.SendBrowseQuery then
             hooked = true

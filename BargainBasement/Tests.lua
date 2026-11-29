@@ -52,6 +52,8 @@ Add("logic.spec", "Spec from talents, and every class's specs", "Logic", functio
         for _, s in ipairs(specs) do c.ok(file .. " " .. s.key .. ": icon", s.icon ~= nil) end
     end
     c.eq("druid Restoration is Pawn spec 4", ns.FindSpec("DRUID", "restoration").pawn, 4)
+    c.eq("druid bear is ItemTree's feral_tank", ns.FindSpec("DRUID", "bear").it, "feral_tank")
+    c.eq("Beast Mastery is ItemTree's beast_mastery", ns.FindSpec("HUNTER", "beastmastery").it, "beast_mastery")
     local s, source = ns.CurrentSpec()
     c.ok("spec in effect: " .. tostring(s and s.label) .. " (" .. tostring(source) .. ")", s ~= nil)
     return c.result("Specs resolve")
@@ -245,7 +247,7 @@ end)
 -- Integration
 ---------------------------------------------------------------------------
 
-Add("integration.provider", "Upgrade check addon (Pawn, LootOptimizer Forever or Forever Leveling BiS)", "Integration", function()
+Add("integration.provider", "Upgrade check addon (Pawn, LootOptimizer Forever, Forever Leveling BiS or ItemTree)", "Integration", function()
     local c = Checker()
     local p, why = ns.Provider()
     if p then c.ok("Upgrades judged by " .. p, true) else c.warn("No upgrade check", why) end
@@ -265,6 +267,12 @@ Add("integration.provider", "Upgrade check addon (Pawn, LootOptimizer Forever or
     if F then
         c.ok("FLB: API version 2 or later", (F.version or 1) >= 2, "version " .. tostring(F.version))
         for _, fn in ipairs({ "GetGain", "ScoreItem", "OnChanged" }) do c.ok("FLB: " .. fn, type(F[fn]) == "function") end
+    end
+    local I = rawget(_G, "ItemTreeAPI")
+    if type(I) == "table" then
+        c.ok("ItemTree: API version 1 or later", (I.version or 0) >= 1, "version " .. tostring(I.version))
+        for _, fn in ipairs({ "IsReady", "GetItemFacts" }) do c.ok("ItemTree: " .. fn, type(I[fn]) == "function") end
+        if type(I.IsReady) == "function" and not I.IsReady() then c.warn("ItemTree data", "not loaded yet (asked for on the first check)") end
     end
     return c.result("Using " .. tostring(p or "no upgrade check"))
 end)

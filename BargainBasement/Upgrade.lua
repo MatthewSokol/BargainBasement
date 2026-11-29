@@ -108,13 +108,22 @@ local function FLBApi()
     if F and (F.version or 1) >= 2 and type(F.GetGain) == "function" and type(F.ScoreItem) == "function" then return F end
 end
 
-ns.PROVIDER_NAMES = { Pawn = "Pawn", LOF = "LootOptimizer Forever", FLB = "Forever Leveling BiS" }
+-- ItemTree: its read-only public API (ItemTreeAPI, version 1): GetItemFacts(itemId, link).keep.gear says whether
+-- a weapon or armour piece is an upgrade and for which specs of your class (its own stat weights, suffixes read).
+local function ITApi()
+    local I = rawget(_G, "ItemTreeAPI")
+    if type(I) == "table" and (I.version or 0) >= 1 and type(I.GetItemFacts) == "function"
+        and type(I.IsReady) == "function" then return I end
+end
+
+ns.PROVIDER_NAMES = { Pawn = "Pawn", LOF = "LootOptimizer Forever", FLB = "Forever Leveling BiS", ItemTree = "ItemTree" }
 
 -- The upgrade sources in menu order: setting key, provider id, addon folder (for its icon), ready check.
 ns.PROVIDERS = {
     { key = "pawn", id = "Pawn", folder = "Pawn", ready = PawnReady },
     { key = "lof", id = "LOF", folder = "LOF", ready = LOFReady },
     { key = "flb", id = "FLB", folder = "ForeverLevelingBiS", ready = FLBApi },
+    { key = "itemtree", id = "ItemTree", folder = "ItemTree", ready = ITApi },
 }
 
 -- The addon's own icon from its .toc (## IconTexture), or nil.
@@ -132,17 +141,19 @@ function ns.SetProvider(key)
     if ns.QueueRefresh then ns.QueueRefresh() end
 end
 
--- Which addon judges upgrades right now: "Pawn", "LOF", "FLB" or nil (with the reason when a chosen one is missing).
+-- Which addon judges upgrades right now: "Pawn", "LOF", "FLB", "ItemTree" or nil (with the reason when a chosen one is missing).
 function ns.Provider()
     local want = ns.DB("provider")
     if want == "none" then return nil, "upgrade checks are off (/basement provider auto)" end
     if want == "pawn" then return PawnReady() and "Pawn" or nil, "Pawn isn't loaded" end
     if want == "lof" then return LOFReady() and "LOF" or nil, "LootOptimizer Forever isn't loaded" end
     if want == "flb" then return FLBApi() and "FLB" or nil, "Forever Leveling BiS (API version 2) isn't loaded" end
+    if want == "itemtree" then return ITApi() and "ItemTree" or nil, "ItemTree isn't loaded" end
     if PawnReady() then return "Pawn" end
     if LOFReady() then return "LOF" end
     if FLBApi() then return "FLB" end
-    return nil, "none of Pawn, LootOptimizer Forever or Forever Leveling BiS is loaded"
+    if ITApi() then return "ItemTree" end
+    return nil, "none of Pawn, LootOptimizer Forever, Forever Leveling BiS or ItemTree is loaded"
 end
 
 -- Pawn: the same test as its green bag arrow (an upgrade for a visible scale, or an item level upgrade
@@ -258,10 +269,46 @@ local function AskFLB(link)
     return { status = "upgrade", pct = worn and gain / worn * 100 or nil, gain = gain }
 end
 
--- FLB tells us when its answers may have changed (gear, spec, weights, item data).
+-- ItemTree: an upgrade only when it names your spec (Spec.lua; its spec keys are in spec.it). It gives no %.
+-- Its data loads on demand: asked once, then judged again when it's ready.
+local function AskItemTree(link)
+    local I = ITApi()
+    if not I.IsReady() then
+        if type(I.RequestData) == "function" then pcall(I.RequestData) end
+        return { status = "pending", why = "ItemTree data loading" }
+    end
+    local id = ns.GetItemInfoInstant(link)
+    local facts = id and I.GetItemFacts(id, link)
+    if not facts then return { status = "pending", why = "ItemTree has no answer yet" } end
+    local g = facts.keep and facts.keep.gear
+    if not g then return { status = "no", why = "ItemTree: not judged as gear" } end
+    if g.off then return { status = "no", why = "ItemTree: gear suggestions off" } end
+    if not g.upgrade then return { status = "no" } end
+    local spec = ns.CurrentSpec and ns.CurrentSpec()
+    local specs = type(g.specs) == "table" and g.specs or {}
+    if spec and spec.it and #specs > 0 then
+        local mine = false
+        for _, k in ipairs(specs) do if k == spec.it then mine = true end end
+        if not mine then return { status = "no", why = "not for your spec" } end
+    end
+    return { status = "upgrade", empty = g.basis == "empty" or nil }
+end
+
+-- Upgrade addons that say when their answers may have changed: Forever Leveling BiS (gear, spec, weights, item
+-- data) and ItemTree (its data became ready, a setting changed). Safe to call again: each hooks once.
+local hooked = {}
 function ns.HookProviders(onChange)
     local F = _G.ForeverLevelingBiS_API
-    if F and type(F.OnChanged) == "function" then pcall(F.OnChanged, onChange) end
+    if not hooked.FLB and F and type(F.OnChanged) == "function" then
+        hooked.FLB = true
+        pcall(F.OnChanged, onChange)
+    end
+    local I = ITApi()
+    if not hooked.ItemTree and I then
+        hooked.ItemTree = true
+        if type(I.RegisterReadyCallback) == "function" then pcall(I.RegisterReadyCallback, onChange) end
+        if type(I.RegisterChangeCallback) == "function" then pcall(I.RegisterChangeCallback, onChange) end
+    end
 end
 
 function ns.CheckItem(link)
@@ -281,6 +328,7 @@ function ns.CheckItem(link)
     if provider == "Pawn" then v = AskPawn(link)
     elseif provider == "LOF" then v = AskLOF(link)
     elseif provider == "FLB" then v = AskFLB(link)
+    elseif provider == "ItemTree" then v = AskItemTree(link)
     else v = { status = "unchecked" } end
     v.by, v.needLevel = provider, later
     return v

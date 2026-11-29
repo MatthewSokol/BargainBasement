@@ -231,7 +231,7 @@ local function CreateSourceDropdown(p)
     dd:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:SetText("BiS source")
-        GameTooltip:AddLine("Which addon decides what's an upgrade. Auto uses Pawn, then LootOptimizer Forever, then Forever Leveling BiS. Bags are judged by slot count either way.", 1, 1, 1, true)
+        GameTooltip:AddLine("Which addon decides what's an upgrade. Auto uses Pawn, then LootOptimizer Forever, then Forever Leveling BiS, then ItemTree. Bags are judged by slot count either way.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     dd:SetScript("OnLeave", GameTooltip_Hide)
@@ -424,7 +424,7 @@ local HELP = {
     "/basement plus <money> - plus this much on top, e.g. 50s or 0 (now %s)",
     "/basement ahead <n> - also list gear you can wear within n levels (now %s)",
     "/basement below <n>||all - scan gear needing your level down to n levels lower (now %s)",
-    "/basement provider auto||pawn||lof||flb||none - who judges upgrades (now %s)",
+    "/basement provider auto||pawn||lof||flb||itemtree||none - who judges upgrades (now %s)",
     "/basement spec [auto||<spec>] - which spec upgrades are for (now %s)",
     "/basement all - also list items that aren't upgrades (now %s)",
     "/basement bags - also scan bags, any level (now %s)",
@@ -464,7 +464,7 @@ function ns.PrintSettings()
         .. ns.DB("levelsAhead") .. " higher  - /basement below <n>||all, /basement ahead <n>")
     print("  Bags: " .. onoff("scanBags") .. "  - Bags box in the window, or /basement bags")
     print("  Upgrade source: " .. ns.DB("provider") .. " (now " .. tostring(p and ns.PROVIDER_NAMES[p] or "none")
-        .. ")  - dropdown in the window, or /basement provider auto||pawn||lof||flb||none")
+        .. ")  - BiS source dropdown, or /basement provider auto||pawn||lof||flb||itemtree||none")
     print("  Spec: " .. ns.SpecText(ns.ChosenSpecKey() or "auto") .. "  - Spec dropdown in the window, or /basement spec auto||<spec>")
     print("  Non-upgrades listed: " .. onoff("showAll") .. "  - /basement all")
     print("  Repeat: " .. onoff("contScan") .. ", every " .. ns.DB("contScanWait") .. "s, stops after "
@@ -517,7 +517,7 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         ns.Print("Gear scanned: " .. (db.levelsBelow < 0 and "any level" or ("your level down to " .. db.levelsBelow .. " lower"))
             .. ".")
         Changed()
-    elseif cmd == "provider" and (rest == "auto" or rest == "pawn" or rest == "lof" or rest == "flb" or rest == "none") then
+    elseif cmd == "provider" and (rest == "auto" or rest == "pawn" or rest == "lof" or rest == "flb" or rest == "itemtree" or rest == "none") then
         ns.SetProvider(rest)
         local p, why = ns.Provider()
         ns.Print("Upgrade check: " .. (p or ("none (" .. why .. ")")))

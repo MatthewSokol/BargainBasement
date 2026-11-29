@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Bargain Basement
-## Notes: Finds gear upgrades on the Auction House listed at or near vendor price. Upgrade checks by Pawn, LootOptimizer Forever or Forever Leveling BiS.
+## Notes: Finds gear upgrades on the Auction House listed at or near vendor price. Upgrade checks by Pawn, LootOptimizer Forever, Forever Leveling BiS or ItemTree.
 ## Author: MatthewSokol
 ## Version: @project-version@
-## OptionalDeps: !Mechanic, Pawn, LOF, ForeverLevelingBiS
+## OptionalDeps: !Mechanic, Pawn, LOF, ForeverLevelingBiS, ItemTree
 ## SavedVariables: BargainBasementDB
 ## IconTexture: Interface\AddOns\BargainBasement\Media\Icon
 ## X-License: MIT

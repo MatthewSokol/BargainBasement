@@ -43,10 +43,13 @@ local ICONS = {
     DRUID = { balance = "Spell_Nature_StarFall", feral = "Ability_Druid_CatForm", bear = "Ability_Racial_BearForm",
         restoration = "Spell_Nature_HealingTouch" },
 }
+-- ItemTree's spec keys, where they differ from ours.
+local IT_KEYS = { beastmastery = "beast_mastery", survivalmelee = "survival", feral = "feral_dps", bear = "feral_tank" }
 for file, specs in pairs(SPECS) do
     for _, s in ipairs(specs) do
         local name = ICONS[file] and ICONS[file][s.key]
         s.icon = name and ("Interface\\Icons\\" .. name) or nil
+        s.it = IT_KEYS[s.key] or s.key
     end
 end
 
