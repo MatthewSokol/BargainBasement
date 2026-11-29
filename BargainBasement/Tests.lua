@@ -251,7 +251,8 @@ Add("integration.provider", "Upgrade check addon (Pawn, LootOptimizer Forever or
     if _G.PawnGetItemData or _G.PawnIsItemAnUpgrade then
         c.ok("Pawn: PawnGetItemData", type(_G.PawnGetItemData) == "function")
         c.ok("Pawn: PawnIsItemAnUpgrade", type(_G.PawnIsItemAnUpgrade) == "function")
-        c.ok("Pawn initialized", _G.PawnIsInitialized, "not yet")
+        -- Pawn finishes starting a few seconds after login, sometimes after the login self-test: not a failure.
+        if not _G.PawnIsInitialized then c.warn("Pawn initialized", "not yet (still starting; checks wait for it)") end
     end
     if _G.LOF then
         local U = LOF.Resolver and LOF.Resolver.Upgrade

@@ -49,7 +49,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <details open>
 <summary><b>2.2.1 First version: cheap gear upgrades on the AH (#1)</b> · 0 / 27</summary>
 
-- [ ] 2.2.1.1 Opening the AH shows the Bargain Basement window to its right, and the toggle button above the AH
+- [ ] 2.2.1.1 Opening the AH shows the Bargain Basement window to its right, and the toggle button above the AH; after closing it with X, it opens again the next time you open the AH
 - [ ] 2.2.1.2 Scan finishes: status shows "Done: N gear groups" (journal `acc-scan`) `auto validated`
 - [ ] 2.2.1.3 Listing look-ups finish: "Checking listings" counts up and ends (journal `acc-lookups`) `auto validated`
 - [ ] 2.2.1.4 Every listed price is at most the cap shown in the status line (default vendor × 1.5)

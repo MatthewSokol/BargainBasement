@@ -288,8 +288,7 @@ local function CreatePanel()
     local title = p.TitleText or p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     if not p.TitleText then title:SetPoint("TOP", 0, -5) end
     title:SetText("Bargain Basement")
-    p:SetScript("OnShow", function() BargainBasementDB.hidden = nil; ns.QueueRefresh() end)
-    p:SetScript("OnHide", function() if AuctionHouseFrame:IsShown() then BargainBasementDB.hidden = true end end)
+    p:SetScript("OnShow", function() ns.QueueRefresh() end)
 
     local scanBtn = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
     scanBtn:SetSize(80, 22)
@@ -375,7 +374,6 @@ local function CreatePanel()
     bt:SetScript("OnLeave", GameTooltip_Hide)
     p.buyTop = bt
     ui.panel = p
-    if BargainBasementDB.hidden then p:Hide() end
 end
 
 -- A small toggle on the AH frame, so a closed window can be reopened without a slash command.
@@ -395,10 +393,12 @@ end
 
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, { "ADDON_LOADED", "AUCTION_HOUSE_SHOW" })
+-- The window opens with the AH every time. Its X (or the toggle, /basement hide) closes it for this visit only;
+-- older builds remembered a close forever (db.hidden), which made the window look missing, so that's cleared.
 ev:SetScript("OnEvent", function(_, event, a1)
     if event == "ADDON_LOADED" and a1 ~= "Blizzard_AuctionHouseUI" and a1 ~= ADDON_NAME then return end
-    if BargainBasementDB then Setup() end
-    if event == "AUCTION_HOUSE_SHOW" and ui.panel then ns.QueueRefresh() end
+    if BargainBasementDB then BargainBasementDB.hidden = nil; Setup() end
+    if event == "AUCTION_HOUSE_SHOW" and ui.panel then ui.panel:Show(); ns.QueueRefresh() end
 end)
 
 ---------------------------------------------------------------------------
