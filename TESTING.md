@@ -97,9 +97,9 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>3 Stage 3: release</b> · 0 / 3</summary>
+<summary><b>3 Stage 3: release</b> · 1 / 3</summary>
 
-- [ ] 3.1 Screenshots in `docs/screenshots/` show no character, player or seller names
+- [x] 3.1 Screenshots in `docs/screenshots/` show no character, player or seller names `auto validated · 5 crops of the Bargain Basement window checked by eye, 2026-11-29`
 - [ ] 3.3 README "What makes Bargain Basement different": every bullet still true against the most-used gear-upgrade addons (re-check, no names, no "the only"); `lint-listing.js docs/listing.md --readme README.md` has no differences warning
 - [ ] 3.2 Tag `v<version>` pushed only on your go-ahead; CurseForge upload checked
 

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Screenshots in the README and listing (`docs/screenshots/`).
 - Results show **AH price**, **Net cost** (AH price minus the vendor price) and **Upgrade %** ("empty slot" for an
   empty slot), best value first: most upgrade % per net cost; bags by net cost per extra slot. With ItemTree, the %
   comes from another installed upgrade addon.

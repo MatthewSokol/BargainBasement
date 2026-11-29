@@ -6,6 +6,8 @@ A WoW **Forever** addon (interface 16001, modern Auction House) that finds **gea
 vendor price**. It scans weapons and armor for your level and every bag, keeps what costs at most your cap,
 checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS** or **ItemTree** (bags by slot count), and lists the upgrades, biggest first. You buy with one click per item.
 
+![Bargain Basement docked beside the Auction House: gear upgrades near vendor price, best value first](docs/screenshots/results.png)
+
 ## What makes Bargain Basement different
 
 - **Priced against vendor value:** each item's cap is a multiple of its own vendor price (plus an optional
@@ -68,6 +70,20 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
 - **Repeat** (continual scanning): scans again a while after the last scan's look-ups finish
   (`/basement repeat <seconds>`, default 60). It only scans, never buys, and stops after 30 minutes without
   mouse movement or a Buy (`/basement repeat idle <minutes>`).
+
+## Screenshots
+
+![Hover a row for the item and what it replaces](docs/screenshots/tooltip.png)
+*Hover a row for the item and what it replaces.*
+
+![The BiS source menu](docs/screenshots/source-menu.png)
+*Pick ItemTree, Pawn, LootOptimizer Forever or Forever Leveling BiS to judge upgrades.*
+
+![The Spec menu](docs/screenshots/spec-menu.png)
+*Auto follows your talents, or pick the spec to shop for.*
+
+![Bags sorted by cost per extra slot](docs/screenshots/bags.png)
+*Bigger bags too, cheapest per extra slot first.*
 
 ## Commands
 

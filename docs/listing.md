@@ -25,6 +25,13 @@ additional: Quests & Leveling
 ## Logo
 docs/logo.png
 
+## Screenshots
+- docs/screenshots/results.png | Gear upgrades priced near vendor value, best value first, with net cost and upgrade %.
+- docs/screenshots/tooltip.png | Hover a row for the item and what it replaces.
+- docs/screenshots/source-menu.png | Pick ItemTree, Pawn, LootOptimizer Forever or Forever Leveling BiS to judge upgrades.
+- docs/screenshots/spec-menu.png | Auto follows your talents, or pick the spec to shop for.
+- docs/screenshots/bags.png | Bigger bags too, cheapest per extra slot first.
+
 ## GitHub topics
 wow-addon, auction-house, wow-forever
 
