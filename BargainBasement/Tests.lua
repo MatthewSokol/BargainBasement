@@ -40,6 +40,22 @@ end
 -- Logic
 ---------------------------------------------------------------------------
 
+Add("logic.spec", "Spec from talents, and every class's specs", "Logic", function()
+    local c, P = Checker(), ns.PickTree
+    c.eq("most points", P({ 0, 5, 3 }), 2)
+    c.eq("tie goes to the first tree", P({ 5, 5, 0 }), 1)
+    c.eq("no points", P({ 0, 0, 0 }), nil)
+    c.eq("no talent data", P(nil), nil)
+    for file, specs in pairs(ns.SPECS) do
+        c.ok(file .. ": three trees", #specs >= 3 and specs[1].tree == 1)
+        c.ok(file .. ": starter spec is one of them", ns.FindSpec(file, ns.STARTER_SPECS[file]) ~= nil)
+    end
+    c.eq("druid Restoration is Pawn spec 4", ns.FindSpec("DRUID", "restoration").pawn, 4)
+    local s, source = ns.CurrentSpec()
+    c.ok("spec in effect: " .. tostring(s and s.label) .. " (" .. tostring(source) .. ")", s ~= nil)
+    return c.result("Specs resolve")
+end)
+
 Add("logic.chatlog", "Chat logging levels and the build default", "Logic", function()
     local c, A = Checker(), ns.LogAllowed
     c.eq("off hides basic", A("off", "basic"), false)
@@ -167,6 +183,8 @@ Add("client.items", "Item, tooltip and list API", "Client", function()
     c.ok("Item:CreateFromItemID", Item and Item.CreateFromItemID)
     c.ok("ITEM_MIN_LEVEL", type(ITEM_MIN_LEVEL) == "string")
     c.ok("FauxScrollFrame_Update", type(FauxScrollFrame_Update) == "function")
+    if not (C_ClassTalents and C_Traits) then c.warn("C_ClassTalents / C_Traits", "missing: Auto spec uses your class's starter spec") end
+    c.ok("UnitGUID (spec saved per character)", type(UnitGUID) == "function")
     c.ok("Key binding labels (Bindings.xml)", type(BINDING_NAME_BARGAINBASEMENT_BUY) == "string")
     c.ok("ChatEdit_InsertLink (Link)", type(ChatEdit_InsertLink) == "function")
     if not (MenuUtil and MenuUtil.CreateContextMenu) then c.warn("MenuUtil.CreateContextMenu", "missing: right-click links instead of a menu") end

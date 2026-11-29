@@ -26,6 +26,12 @@ for every Lua file and `node tools/pipes.js BargainBasement` (a bare `|` in chat
   `API.md`; version >= 2): `GetGain(link)` -> gain over worn gear (nil = can't wear, 2nd result true = loading),
   `ScoreItem(link)`, `OnChanged(func)`. Its terms allow calling the API but not copying its weights or data.
 
+## Spec (Spec.lua, SpecUI.lua)
+
+Auto = the talent tree with the most points (C_ClassTalents / C_Traits, as LOF reads them), else a starter
+spec; a choice is saved per character in `specByChar[UnitGUID]`. Pawn's SpecID isn't always the tree index
+(druids: Balance 1, Feral 2, Guardian 3, Restoration 4), so each spec carries its own `pawn` id.
+
 ## Mechanic (optional, developer-only)
 
 Same rules as VendorFlip: never a dependency (`## OptionalDeps: !Mechanic` only sets load order).

@@ -24,6 +24,13 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
   - With none loaded, the window says so and lists every wearable item under your cap, marked *unchecked*.
   - The **dropdown** at the top right of the window picks one, with each addon's own icon (or
     `/basement provider auto|pawn|lof|flb|none`) (auto = Pawn, else LootOptimizer Forever, else Forever Leveling BiS).
+- **Spec:** the **Spec** dropdown (under the upgrade source) says which spec upgrades are judged for. **Auto**
+  follows your talents (the tree with the most points; your class's usual levelling spec before you have any).
+  Pick a spec to override it; it's saved per character (`/basement spec <name>` works too).
+  - Pawn: only results from a visible Pawn scale made for that spec count (so a tank scale left on doesn't list
+    tank gear). If Pawn shows no such scale, the window says so.
+  - Forever Leveling BiS scores its own main spec, and LootOptimizer Forever follows your talents: the window
+    warns when theirs differs from yours.
 - **Random suffixes** ("of the Bear") change an item's stats, so each candidate's real listing is looked up
   before it's judged. Items still loading are checked again once their data arrives.
 - **Results:** item, slot, price per item, vendor price, price ÷ vendor, upgrade size (`+12.5%`, `+4 slots`, `empty slot`,
@@ -42,7 +49,7 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
 
 `/basement settings` (or `options`) shows your settings and how to change each one.
 `/basement` (also `/bbase`; `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`,
-`provider`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (also a key binding), `log off|basic|verbose` (chat logging; off by default), `test`.
+`provider`, `spec`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (also a key binding), `log off|basic|verbose` (chat logging; off by default), `test`.
 
 ## For developers
 

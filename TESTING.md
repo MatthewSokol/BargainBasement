@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (none yet: the first will be 0.1.0): **1 change, 22 rows** (under 2.2).
+**Waiting since the last release** (none yet: the first will be 0.1.0): **1 change, 27 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -30,7 +30,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 27</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 32</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 4</summary>
@@ -43,10 +43,10 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 0 / 22</summary>
+<summary><b>2.2 Changes since the last release</b> · 0 / 27</summary>
 
 <details open>
-<summary><b>2.2.1 First version: cheap gear upgrades on the AH (#1)</b> · 0 / 22</summary>
+<summary><b>2.2.1 First version: cheap gear upgrades on the AH (#1)</b> · 0 / 27</summary>
 
 - [ ] 2.2.1.1 Opening the AH shows the Bargain Basement window to its right, and the toggle button above the AH
 - [ ] 2.2.1.2 Scan finishes: status shows "Done: N gear groups" (journal `acc-scan`) `auto validated`
@@ -69,6 +69,11 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.1.20 Link, way 2: right-click a row > Link to chat puts the item link in chat (way 1: Shift-click)
 - [ ] 2.2.1.21 Window, way 3: `/basement hide`, `show` and `toggle` work (way 1: the button above the AH)
 - [ ] 2.2.1.22 Window, way 4: a key bound to "Show or hide the window" toggles it
+- [ ] 2.2.1.23 Spec dropdown shows "Spec: Auto: <tree with most points> (talents)" (or "(class default)" with no points) and lists your class's specs
+- [ ] 2.2.1.24 Picking a spec re-judges the rows; it stays after `/reload` on this character and doesn't carry to an alt; `/basement spec auto` goes back
+- [ ] 2.2.1.25 Pawn with two scales showing (e.g. Arms and Protection): with Spec = Arms, only Arms upgrades are listed; hiding Arms in Pawn shows the "Pawn shows no Arms scale" warning
+- [ ] 2.2.1.26 Forever Leveling BiS as source with a different main spec in /bis: the warning names its spec; matching them clears it
+- [ ] 2.2.1.27 LootOptimizer Forever as source with a picked spec unlike your talents: the warning says it follows your talents
 - [ ] 2.2.1.10 Repeat rescans by itself (journal `acc-repeat`); `/basement repeat idle 1` stops it after a minute idle `auto validated`
 
 </details>
