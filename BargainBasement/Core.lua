@@ -43,8 +43,8 @@ function ns.Print(msg) print("|cffd8a657Bargain Basement|r: " .. msg) end
 --   ns.Log("basic", ...)    routine progress (a scan started, a scan finished)
 --   ns.Log("verbose", ...)  detail for chasing a problem (ns.Dbg is this)
 --   ns.Trace(...)           per-page / per-item detail: never in chat, only Mechanic's console
--- Default: basic on a dev build, off on a release build. Only an explicit choice is saved (chatLog), so the
--- default follows the build. Lines never name characters, players or sellers.
+-- Default: off on every build. Only an explicit choice is saved (chatLog), and it's never reset. The level is
+-- also a dropdown at the bottom of the window (Off, Basic, plus Verbose on dev builds or once chosen). Lines never name characters, players or sellers.
 ---------------------------------------------------------------------------
 
 ns.LOG_LEVELS = { off = 0, basic = 1, verbose = 2 }
@@ -64,7 +64,15 @@ function ns.IsDevBuild()
     return ns.IsDevVersion(Get(ADDON_NAME, "Version") or "", Get(ADDON_NAME, "X-Dev-Build"))
 end
 
-function ns.DefaultChatLevel() return ns.IsDevBuild() and "basic" or "off" end
+function ns.DefaultChatLevel() return "off" end
+
+-- One-time upgrade: dev builds used to default to basic. A dev install with no saved choice keeps basic by
+-- saving it once; a flag makes sure it never runs again (so a later "off" or "default" sticks).
+function ns.UpgradeChatLog(db, dev)
+    if not db or db.chatLogUpgraded then return end
+    db.chatLogUpgraded = true
+    if dev and db.chatLog == nil and not db.debug then db.chatLog = "basic" end
+end
 
 function ns.ChatLevel()
     local db = BargainBasementDB

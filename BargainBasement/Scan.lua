@@ -476,7 +476,10 @@ local hooked = false
 ev:SetScript("OnEvent", function(_, event, ...)
     local a1 = ...
     if event == "ADDON_LOADED" then
-        if a1 == ADDON_NAME then BargainBasementDB = BargainBasementDB or {} end
+        if a1 == ADDON_NAME then
+            BargainBasementDB = BargainBasementDB or {}
+            ns.UpgradeChatLog(BargainBasementDB, ns.IsDevBuild())
+        end
         -- FLB's change callback, once its API exists (it may load after us).
         if not ns.providersHooked and _G.ForeverLevelingBiS_API then
             ns.providersHooked = true

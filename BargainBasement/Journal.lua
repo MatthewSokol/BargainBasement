@@ -33,7 +33,7 @@ f:SetScript("OnEvent", function()
         if not ns.tests then return end
         local passed, total = ns.tests.runAll()
         ns.Journal("smoke-selftest", passed == total, passed .. "/" .. total)
-        -- Chat logging: the level in effect, and whether it's the build's default (basic on dev builds).
+        -- Chat logging: the level in effect, and whether it was chosen or is the default (off).
         local level, chosen = ns.ChatLevel()
         ns.Journal("sm-chatlog", chosen or level == ns.DefaultChatLevel(),
             level .. (chosen and " (chosen)" or " (default)") .. (ns.IsDevBuild() and ", dev build" or ", release build"))

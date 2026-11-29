@@ -141,6 +141,7 @@ function ui.Refresh()
     p.status:SetText(StatusLine())
     if p.warn then p.warn:SetText(WarningLine()) end
     if p.spec and ns.UpdateSpecDropdown then ns.UpdateSpecDropdown(p.spec) end
+    if p.chatLog and ui.UpdateChatLog then ui.UpdateChatLog() end
     if p.bagsCheck then p.bagsCheck:SetChecked(ns.DB("scanBags")) end
     if ui.UpdateSource then ui.UpdateSource() end
     local list = ns.Results()
@@ -237,6 +238,49 @@ local function CreateSourceDropdown(p)
     return dd
 end
 
+---------------------------------------------------------------------------
+-- Chat logging dropdown (bottom right): Off, Basic, and Verbose on dev builds or once chosen.
+---------------------------------------------------------------------------
+
+local LOG_LABELS = { off = "Off", basic = "Basic", verbose = "Verbose" }
+
+local function ChatLogSetTo(level)
+    ns.SetChatLevel(level)
+    if ns.Journal then ns.Journal("sm-chatlog", true, "set " .. level) end
+end
+
+function ns.CreateChatLogDropdown(p)
+    local ok, dd = pcall(CreateFrame, "DropdownButton", nil, p, "WowStyle1DropdownTemplate")
+    if not ok or not dd or not dd.SetupMenu then return nil end -- older client: /basement log still works
+    dd:SetWidth(140)
+    dd:SetPoint("BOTTOMRIGHT", -30, 8)
+    dd:SetupMenu(function(_, root)
+        root:CreateTitle("Chat logging")
+        local function IsSelected(level) return (ns.ChatLevel()) == level end
+        local levels = { "off", "basic" }
+        if ns.IsDevBuild() or (ns.ChatLevel()) == "verbose" then levels[3] = "verbose" end
+        for _, level in ipairs(levels) do root:CreateRadio(LOG_LABELS[level], IsSelected, ChatLogSetTo, level) end
+    end)
+    if dd.SetSelectionTranslator then
+        dd:SetSelectionTranslator(function(sel) return "Chat log: " .. (LOG_LABELS[sel.data] or sel.data) end)
+    end
+    dd:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText("Chat logging")
+        GameTooltip:AddLine("Basic: when a scan starts and finishes. Verbose: detail for chasing problems. Purchases and warnings always show. Also /basement log.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    dd:SetScript("OnLeave", GameTooltip_Hide)
+    return dd
+end
+
+function ui.UpdateChatLog()
+    local dd = ui.panel and ui.panel.chatLog
+    if not (dd and dd.GenerateMenu) then return end
+    local level = ns.ChatLevel()
+    if level ~= ui.chatLogShown then ui.chatLogShown = level; dd:GenerateMenu() end
+end
+
 local function CreatePanel()
     local p = CreateFrame("Frame", "BargainBasementFrame", AuctionHouseFrame, "BasicFrameTemplateWithInset")
     p:SetSize(WIDTH, TOP + ROWS * ROW_H + 46)
@@ -312,7 +356,8 @@ local function CreatePanel()
     p.empty:SetPoint("CENTER", 0, -20)
     p.empty:SetText("No bargains under your cap right now.")
     p.count = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    p.count:SetPoint("BOTTOMRIGHT", -30, 16)
+    p.chatLog = ns.CreateChatLogDropdown(p)
+    if p.chatLog then p.count:SetPoint("RIGHT", p.chatLog, "LEFT", -8, 0) else p.count:SetPoint("BOTTOMRIGHT", -30, 16) end
 
     -- Buy top: a named button, so /click BargainBasementBuyButton works in a macro and the key binding
     -- can click it. Each press buys at most one listing (or only re-checks it), like a row's Buy.
@@ -412,8 +457,8 @@ function ns.PrintSettings()
     print("  Repeat: " .. onoff("contScan") .. ", every " .. ns.DB("contScanWait") .. "s, stops after "
         .. ns.DB("contScanIdle") .. " idle min  - Repeat box, /basement repeat [seconds||idle <minutes>]")
     local level, chosen = ns.ChatLevel()
-    print("  Chat logging: " .. level .. (chosen and "" or " (this build's default)")
-        .. "  - /basement log off||basic||verbose, or /basement log default")
+    print("  Chat logging: " .. level .. (chosen and "" or " (default)")
+        .. "  - Chat log dropdown in the window, or /basement log off||basic||verbose")
 end
 
 local SETTINGS_WORDS = { settings = true, options = true, config = true }
@@ -482,18 +527,19 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
     elseif cmd == "log" then
         if rest == "" then
             local level, chosen = ns.ChatLevel()
-            ns.Print("Chat logging: " .. level .. (chosen and "" or " (this build's default)") .. ". Change: /basement log off||basic||verbose||default")
-        elseif ns.LOG_LEVELS[rest] or rest == "default" then
-            ns.SetChatLevel(rest ~= "default" and rest or nil)
+            ns.Print("Chat logging: " .. level .. (chosen and "" or " (default)") .. ". Change: /basement log off||basic||verbose")
+        elseif ns.LOG_LEVELS[rest] then
+            ChatLogSetTo(rest)
             ns.Print("Chat logging: " .. (ns.ChatLevel()) .. ".")
-            if ns.Journal then ns.Journal("sm-chatlog", true, "set " .. rest) end
+            ns.QueueRefresh()
         else
-            ns.Print("Chat logging levels: off, basic, verbose (or default).")
+            ns.Print("Chat logging levels: off, basic, verbose.")
         end
     elseif cmd == "debug" then
-        -- Old switch, kept: verbose on, or back to the build's default.
-        ns.SetChatLevel((ns.ChatLevel()) ~= "verbose" and "verbose" or nil)
+        -- Old switch, kept: verbose on, or back to basic.
+        ChatLogSetTo((ns.ChatLevel()) ~= "verbose" and "verbose" or "basic")
         ns.Print("Chat logging: " .. (ns.ChatLevel()) .. ".")
+        ns.QueueRefresh()
     elseif cmd == "test" then
         if ns.RunTests then ns.RunTests() end
     else
