@@ -306,12 +306,18 @@ end)
 -- What you wear can't be an upgrade over itself: a cheap end-to-end check of the upgrade path.
 Add("integration.equipped", "Your equipped gear isn't called an upgrade", "Integration", function()
     local c, n = Checker(), 0
+    -- Paired slots (rings, trinkets, main and off hand): with the other one empty, a second copy of what you
+    -- wear really is an upgrade (it fills the empty slot), so those warn instead of failing.
+    local PAIR = { [11] = 12, [12] = 11, [13] = 14, [14] = 13, [16] = 17, [17] = 16 }
     for slot = 1, 18 do
         local link = GetInventoryItemLink("player", slot)
         if link and slot ~= 4 then -- 4: shirt
             local v = ns.CheckItem(link)
             n = n + 1
+            local partnerEmpty = PAIR[slot] and not GetInventoryItemLink("player", PAIR[slot])
             if v.status == "pending" then c.warn("slot " .. slot, "data still loading")
+            elseif partnerEmpty and v.status == "upgrade" then
+                c.warn("slot " .. slot, "its pair slot is empty, so another one would fill it")
             else c.ok("slot " .. slot .. " is not an upgrade", v.status ~= "upgrade", "called an upgrade") end
         end
     end
