@@ -311,6 +311,22 @@ function ns.HookProviders(onChange)
     end
 end
 
+-- Upgrade %: when the chosen source says "upgrade" without a size (ItemTree), the first other installed source
+-- that sizes it (Pawn for your spec's scale, Forever Leveling BiS, LootOptimizer Forever) gives the %. The
+-- verdict stays the chosen source's; pctBy names who gave the %.
+local function BorrowPercent(link, v, provider)
+    if v.status ~= "upgrade" or v.pct or v.empty or v.slots then return end
+    for _, p in ipairs({ { "Pawn", PawnReady, AskPawn }, { "FLB", FLBApi, AskFLB }, { "LOF", LOFReady, AskLOF } }) do
+        if p[1] ~= provider and p[2]() then
+            local ok, r = pcall(p[3], link)
+            if ok and r and r.status == "upgrade" and (r.pct or r.empty) then
+                v.pct, v.pctBy = r.pct, p[1]
+                return
+            end
+        end
+    end
+end
+
 function ns.CheckItem(link)
     local name, _, _, _, minLevel = ns.GetItemInfo(link)
     if not name then return { status = "pending", why = "item data loading" } end
@@ -331,6 +347,7 @@ function ns.CheckItem(link)
     elseif provider == "ItemTree" then v = AskItemTree(link)
     else v = { status = "unchecked" } end
     v.by, v.needLevel = provider, later
+    if provider then BorrowPercent(link, v, provider) end
     return v
 end
 
@@ -342,12 +359,12 @@ function ns.UpgradeScore(v)
     return v.pct or 0
 end
 
+-- The Upgrade column: the verdict (upgrade, empty slot, +N slots, no, ...). The size is in the Upgrade % column.
 function ns.UpgradeText(v)
     if not v then return "" end
     if v.status == "upgrade" then
         local t = v.slots and not v.empty and string.format("|cff33ff99+%d slots|r", v.slots)
-            or v.empty and "|cff33ff99empty slot|r" or v.pct and string.format("|cff33ff99+%.1f%%|r", v.pct)
-            or (v.ilvl and string.format("|cff33ff99+%d ilvl|r", v.ilvl)) or "|cff33ff99upgrade|r"
+            or v.empty and "|cff33ff99empty slot|r" or "|cff33ff99upgrade|r"
         if v.needLevel then t = t .. " |cffffcc00(lvl " .. v.needLevel .. ")|r" end
         return t
     elseif v.status == "no" then return "|cff888888no|r"
@@ -355,4 +372,12 @@ function ns.UpgradeText(v)
     elseif v.status == "unchecked" then return "|cffffcc00unchecked|r"
     end
     return "|cff888888" .. tostring(v.why or "can't use") .. "|r"
+end
+
+-- The Upgrade % column: "+12.3%" (greyer when borrowed from another source), "+5 ilvl", or "".
+function ns.PercentText(v)
+    if not v or v.status ~= "upgrade" then return "" end
+    if v.pct then return string.format(v.pctBy and "|cff99ddaa+%.1f%%|r" or "|cff33ff99+%.1f%%|r", v.pct) end
+    if v.ilvl then return string.format("|cff33ff99+%d ilvl|r", v.ilvl) end
+    return ""
 end

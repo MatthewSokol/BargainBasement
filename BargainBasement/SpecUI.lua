@@ -4,13 +4,14 @@ local ADDON_NAME, ns = ...
 
 local function Icon(s) return s and s.icon and ("|T" .. s.icon .. ":16:16|t ") or "" end
 
--- "auto" or a spec key -> the text shown for it, with the spec's icon (noIcon for chat).
-function ns.SpecText(key, noIcon)
+-- "auto" or a spec key -> the text shown for it, with the spec's icon (noIcon for chat). short leaves out
+-- "(talents)", so the closed dropdown isn't cut off; the menu and chat keep it.
+function ns.SpecText(key, noIcon, short)
     local s, suffix
     if key == "auto" then
         local how
         s, how = ns.DetectedSpec()
-        suffix = " (" .. how .. ")"
+        suffix = not short and (" (" .. how .. ")") or nil
     else
         local _, file = ns.ClassSpecs()
         s = ns.FindSpec(file, key)
@@ -33,7 +34,7 @@ function ns.CreateSpecDropdown(p, anchor)
         for _, s in ipairs((ns.ClassSpecs())) do root:CreateRadio(Icon(s) .. s.label, IsSelected, ns.SetSpec, s.key) end
     end)
     if dd.SetSelectionTranslator then
-        dd:SetSelectionTranslator(function(sel) return ns.SpecText(sel.data) end) -- the icon says "spec"
+        dd:SetSelectionTranslator(function(sel) return ns.SpecText(sel.data, false, true) end) -- the icon says "spec"
     end
     dd:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
