@@ -420,21 +420,17 @@ end)
 ---------------------------------------------------------------------------
 
 -- Rows to show: upgrades (or unchecked, without an upgrade addon) at or under the cap; with showAll also
--- the rest. Best upgrade first, then the lowest price for its vendor value.
+-- the rest. Not a slot bought this AH visit. Best value first (Value.lua).
 function ns.Results()
     local out, showAll = {}, ns.DB("showAll")
     for _, e in pairs(items) do
         local s = e.verdict and e.verdict.status
-        if e.cheap and e.listing ~= false and s
+        if e.cheap and e.listing ~= false and s and not ns.SlotBought(e)
             and (s == "upgrade" or s == "unchecked" or (showAll and s ~= "unusable") or (s == "pending" and e.listing)) then
             out[#out + 1] = e
         end
     end
-    table.sort(out, function(a, b)
-        local sa, sb = ns.UpgradeScore(a.verdict), ns.UpgradeScore(b.verdict)
-        if sa ~= sb then return sa > sb end
-        return (a.ratio or 99) < (b.ratio or 99)
-    end)
+    table.sort(out, ns.ValueLess) -- best value first (Value.lua)
     return out
 end
 

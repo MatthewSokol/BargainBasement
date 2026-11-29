@@ -15,15 +15,16 @@ end
 
 -- capMult / capPlus: the most you'll pay is vendor price x capMult + capPlus (copper).
 --   1.5 / 0 = up to 1.5x vendor;  1 / 5000 = vendor + 50s;  1 / 0 = vendor price or less.
--- provider: which addon judges upgrades: auto (Pawn, else LootOptimizer Forever, else Forever Leveling BiS)
+-- provider: which addon judges upgrades: auto (ItemTree, else Pawn, else LootOptimizer Forever, else Forever Leveling BiS)
 --   | pawn | lof | flb | itemtree | none
 -- levelsAhead: also list gear you can wear within this many levels (0 = only what you can wear now)
 -- levelsBelow: scan gear needing at least your level minus this (-1 = any level); bags ignore it
 -- scanBags: also scan bags (any level), judged by slot count (off by default)
+-- hideBoughtSlot: after buying from the basement, leave that slot's rows out until the AH opens again
 -- showAll: also list items that aren't upgrades (greyed), not only upgrades
 -- maxLookups: listings looked up per scan (cheapest-to-vendor ratio first)
 ns.DEFAULTS = {
-    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 0, levelsBelow = 1, scanBags = false, showAll = false, maxLookups = 60,
+    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 0, levelsBelow = 1, scanBags = false, hideBoughtSlot = true, showAll = false, maxLookups = 60,
     contScan = false,  -- continual scanning: scan again contScanWait seconds after a scan finishes
     contScanWait = 60,
     contScanIdle = 30, -- minutes with no mouse movement or Buy press before continual scanning stops

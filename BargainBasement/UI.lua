@@ -135,9 +135,9 @@ end
 
 -- The warning line under the buttons: no upgrade check, or an upgrade addon judging another spec.
 local function WarningLine()
-    local provider, why = ns.Provider()
+    local provider, why, note = ns.Provider()
     if not provider then return "No upgrade check: " .. why end
-    return ns.SpecWarning and ns.SpecWarning(provider) or ""
+    return note or (ns.SpecWarning and ns.SpecWarning(provider)) or ""
 end
 
 function ui.Refresh()
@@ -164,7 +164,9 @@ function ui.Refresh()
             row.slot:SetText(e.equipLoc and _G[e.equipLoc] or "")
             row.price:SetText(Short(price))
             row.vendor:SetText(Short(e.vendor))
-            row.ratio:SetText(e.vendor and e.vendor > 0 and string.format("%.1fx", price / e.vendor) or "")
+            local net = ns.NetCost(e)
+            row.ratio:SetText(not net and "" or net <= 0 and ("|cff33ff99" .. (net < 0 and "-" .. Short(-net) or "free") .. "|r")
+                or Short(net))
             row.up:SetText(ns.UpgradeText(e.verdict))
             row.buy:SetText(ns.IsFresh(e) and "Buy" or "Check")
             row.buy:SetEnabled(not ns.State().buying)
@@ -174,7 +176,7 @@ function ui.Refresh()
         end
     end
     p.empty:SetShown(#list == 0 and ns.State().scanDone and ns.State().lookupsLeft == 0)
-    p.count:SetText(#list > 0 and (#list .. " found") or "")
+    p.count:SetText(#list > 0 and (#list .. " found, best value first") or "")
     UpdateBuyTop()
 end
 
@@ -225,10 +227,11 @@ local function CreateSourceDropdown(p)
         root:CreateTitle("Upgrades judged by")
         root:CreateRadio(SourceText("auto"), IsSelected, ns.SetProvider, "auto")
         for _, s in ipairs(ns.PROVIDERS) do
-            local installed = s.ready() and true or false
-            local text = SourceText(s.key) .. (installed and "" or " |cff888888(not installed)|r")
+            local ok, why = ns.ProviderAvailable(s)
+            local text = ok and SourceText(s.key) or ("|cff888888" .. ns.PROVIDER_NAMES[s.id] .. " (" .. why .. ")|r")
+            -- SetProvider refuses an unavailable source too, in case the menu lets the click through.
             local r = root:CreateRadio(text, IsSelected, ns.SetProvider, s.key)
-            if not installed and r.SetEnabled then r:SetEnabled(false) end
+            if not ok and r.SetEnabled then r:SetEnabled(false) end
         end
         root:CreateRadio(SourceText("none"), IsSelected, ns.SetProvider, "none")
     end)
@@ -236,7 +239,7 @@ local function CreateSourceDropdown(p)
     dd:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:SetText("BiS source")
-        GameTooltip:AddLine("Which addon decides what's an upgrade. Auto uses Pawn, then LootOptimizer Forever, then Forever Leveling BiS, then ItemTree. Bags are judged by slot count either way.", 1, 1, 1, true)
+        GameTooltip:AddLine("Which addon decides what's an upgrade. Auto uses ItemTree, then Pawn, then LootOptimizer Forever, then Forever Leveling BiS. Addons that aren't installed or are disabled can't be picked. Bags are judged by slot count either way.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     dd:SetScript("OnLeave", GameTooltip_Hide)
@@ -356,7 +359,7 @@ local function CreatePanel()
     local header = CreateFrame("Frame", nil, p)
     header:SetSize(WIDTH - 44, 14)
     header:SetPoint("TOPLEFT", 12, -TOP + 16)
-    local names = { item = "Item", slot = "Slot", price = "Price", vendor = "Vendor", ratio = "AH/Vendor", up = "Upgrade %" }
+    local names = { item = "Item", slot = "Slot", price = "AH price", vendor = "Vendor", ratio = "Net cost", up = "Upgrade %" }
     for k, col in pairs(COLS) do Text(header, col, "GameFontNormalSmall"):SetText(names[k]) end
 
     p.scroll = CreateFrame("ScrollFrame", nil, p, "FauxScrollFrameTemplate")
@@ -433,6 +436,7 @@ local HELP = {
     "/basement spec [auto||<spec>] - which spec upgrades are for (now %s)",
     "/basement all - also list items that aren't upgrades (now %s)",
     "/basement bags - also scan bags, any level (now %s)",
+    "/basement hidebought - after buying, hide that slot's other rows until the AH reopens (now %s)",
     "/basement repeat [seconds||idle <minutes>] - continual scanning",
     "/basement show||hide||toggle - the window   /basement test - self-tests",
     "/basement log off||basic||verbose - chat logging (now %s; /basement debug switches verbose on and off)",
@@ -452,9 +456,10 @@ function ns.PrintHelp()
     print(HELP[8]:format(ns.SpecText(ns.ChosenSpecKey() or "auto")))
     print(HELP[9]:format(ns.DB("showAll") and "on" or "off"))
     print(HELP[10]:format(ns.DB("scanBags") and "on" or "off"))
-    print(HELP[11])
+    print(HELP[11]:format(ns.DB("hideBoughtSlot") and "on" or "off"))
     print(HELP[12])
-    print(HELP[13]:format((ns.ChatLevel())))
+    print(HELP[13])
+    print(HELP[14]:format((ns.ChatLevel())))
 end
 
 -- No settings window: /basement settings (or options) prints each setting and the command that changes it.
@@ -471,6 +476,7 @@ function ns.PrintSettings()
     print("  Upgrade source: " .. ns.DB("provider") .. " (now " .. tostring(p and ns.PROVIDER_NAMES[p] or "none")
         .. ")  - BiS source dropdown, or /basement provider auto||pawn||lof||flb||itemtree||none")
     print("  Spec: " .. ns.SpecText(ns.ChosenSpecKey() or "auto") .. "  - Spec dropdown in the window, or /basement spec auto||<spec>")
+    print("  Hide a slot after buying for it: " .. onoff("hideBoughtSlot") .. "  - /basement hidebought")
     print("  Non-upgrades listed: " .. onoff("showAll") .. "  - /basement all")
     print("  Repeat: " .. onoff("contScan") .. ", every " .. ns.DB("contScanWait") .. "s, stops after "
         .. ns.DB("contScanIdle") .. " idle min  - Repeat box, /basement repeat [seconds||idle <minutes>]")
@@ -523,9 +529,10 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
             .. ".")
         Changed()
     elseif cmd == "provider" and (rest == "auto" or rest == "pawn" or rest == "lof" or rest == "flb" or rest == "itemtree" or rest == "none") then
-        ns.SetProvider(rest)
-        local p, why = ns.Provider()
-        ns.Print("Upgrade check: " .. (p or ("none (" .. why .. ")")))
+        if ns.SetProvider(rest) then
+            local p, why = ns.Provider()
+            ns.Print("Upgrade check: " .. (p and ns.PROVIDER_NAMES[p] or ("none (" .. why .. ")")))
+        end
     elseif cmd == "spec" then
         local specs, file = ns.ClassSpecs()
         if rest ~= "" and (rest == "auto" or ns.FindSpec(file, rest)) then
@@ -536,6 +543,10 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
             for _, s in ipairs(specs) do keys[#keys + 1] = s.key end
             ns.Print("Spec: " .. ns.SpecText(ns.ChosenSpecKey() or "auto") .. ". Change: /basement spec auto||" .. table.concat(keys, "||"))
         end
+    elseif cmd == "hidebought" then
+        db.hideBoughtSlot = not ns.DB("hideBoughtSlot")
+        ns.Print("After a purchase, that slot's other rows are " .. (db.hideBoughtSlot and "hidden until the AH opens again" or "kept") .. ".")
+        ns.QueueRefresh()
     elseif cmd == "bags" then
         ns.SetScanBags(not ns.DB("scanBags"))
     elseif cmd == "all" then

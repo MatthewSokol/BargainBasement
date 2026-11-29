@@ -59,6 +59,26 @@ Add("logic.spec", "Spec from talents, and every class's specs", "Logic", functio
     return c.result("Specs resolve")
 end)
 
+Add("logic.value", "Net cost, best-value order and bought slots", "Logic", function()
+    local c = Checker()
+    c.eq("net cost", ns.NetCost({ minPrice = 500, vendor = 300 }), 200)
+    c.eq("net cost from the listing", ns.NetCost({ minPrice = 500, vendor = 300, listing = { per = 350 } }), 50)
+    c.ok("free upgrade beats a paid one", ns.ValueScore(1, 0) > ns.ValueScore(50, 10))
+    c.ok("more % per copper wins", ns.ValueScore(20, 100) > ns.ValueScore(30, 300))
+    local function row(pct, price, vendor, extra)
+        local v = { status = "upgrade", pct = pct }
+        for k, x in pairs(extra or {}) do v[k] = x end
+        return { verdict = v, minPrice = price, vendor = vendor, ratio = price / vendor }
+    end
+    c.ok("cheap +10% before dear +30%", ns.ValueLess(row(10, 120, 100), row(30, 400, 100)))
+    c.ok("gear before bags", ns.ValueLess(row(1, 900, 100), row(nil, 200, 100, { slots = 4 })))
+    c.ok("bags: cheaper per slot first", ns.ValueLess(row(nil, 300, 100, { slots = 4 }), row(nil, 200, 100, { slots = 1 })))
+    c.ok("upgrades before the rest", ns.ValueLess(row(1, 900, 100), { verdict = { status = "no" }, minPrice = 1, vendor = 1, ratio = 1 }))
+    c.eq("robe and chest are one slot", ns.SlotGroup("INVTYPE_ROBE"), ns.SlotGroup("INVTYPE_CHEST"))
+    c.eq("two-hander and one-hander share the main hand", ns.SlotGroup("INVTYPE_2HWEAPON"), ns.SlotGroup("INVTYPE_WEAPON"))
+    return c.result("Best value first")
+end)
+
 Add("logic.chatlog", "Chat logging levels and the build default", "Logic", function()
     local c, A = Checker(), ns.LogAllowed
     c.eq("off hides basic", A("off", "basic"), false)
@@ -188,8 +208,6 @@ Add("logic.text", "Upgrade column text and order", "Logic", function()
     c.ok("empty slot", ns.UpgradeText({ status = "upgrade", empty = true }):find("empty slot", 1, true))
     c.ok("bag slots", ns.UpgradeText({ status = "upgrade", slots = 4 }):find("+4 slots", 1, true))
     c.ok("later level", ns.UpgradeText({ status = "upgrade", pct = 5, needLevel = 30 }):find("lvl 30", 1, true))
-    c.ok("empty slot sorts first", ns.UpgradeScore({ status = "upgrade", empty = true }) > ns.UpgradeScore({ status = "upgrade", pct = 500 }))
-    c.ok("non-upgrades sort last", ns.UpgradeScore({ status = "no" }) < 0)
     c.eq("key string", ns.KeyString({ itemID = 7, itemLevel = 20, itemSuffix = 5 }), "7:20:5:0")
     return c.result("Upgrades read and sort right")
 end)

@@ -57,6 +57,8 @@ local function OnPurchased(auctionID)
     buy.count, buy.spent = buy.count + 1, buy.spent + b.cost
     ns.Print("Bought " .. (b.link or "item") .. " for " .. ns.Money(b.cost) .. ".")
     if ns.Journal then ns.Journal("acc-buy", true) end
+    local e = items[b.key]
+    if e and ns.NoteBoughtSlot then ns.NoteBoughtSlot(e.equipLoc) end
     items[b.key] = nil
     Refresh()
 end

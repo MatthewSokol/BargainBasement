@@ -120,10 +120,10 @@ ns.PROVIDER_NAMES = { Pawn = "Pawn", LOF = "LootOptimizer Forever", FLB = "Forev
 
 -- The upgrade sources in menu order: setting key, provider id, addon folder (for its icon), ready check.
 ns.PROVIDERS = {
+    { key = "itemtree", id = "ItemTree", folder = "ItemTree", ready = ITApi },
     { key = "pawn", id = "Pawn", folder = "Pawn", ready = PawnReady },
     { key = "lof", id = "LOF", folder = "LOF", ready = LOFReady },
     { key = "flb", id = "FLB", folder = "ForeverLevelingBiS", ready = FLBApi },
-    { key = "itemtree", id = "ItemTree", folder = "ItemTree", ready = ITApi },
 }
 
 -- The addon's own icon from its .toc (## IconTexture), or nil.
@@ -134,26 +134,65 @@ function ns.AddonIcon(folder)
     return ok and icon ~= "" and icon or nil
 end
 
--- Change the upgrade source ("auto", "none" or a ns.PROVIDERS key) and judge everything again.
+-- Can this source judge right now? true, or false + why ("not installed", "disabled", "Upgrade Advisor off").
+function ns.ProviderAvailable(s)
+    if s.ready() then
+        if s.id == "LOF" then
+            local ok, on = pcall(LOFUpgrade().IsEnabled)
+            if ok and not on then return false, "Upgrade Advisor off" end
+        end
+        return true
+    end
+    local Info = (C_AddOns and C_AddOns.GetAddOnInfo) or GetAddOnInfo
+    local name, reason
+    if Info then
+        local ok, n, _, _, _, r = pcall(Info, s.folder)
+        if ok then name, reason = n, r end
+    end
+    if not name or reason == "MISSING" then return false, "not installed" end
+    return false, "disabled"
+end
+
+local function FindProvider(key)
+    for _, s in ipairs(ns.PROVIDERS) do if s.key == key then return s end end
+end
+
+-- Change the upgrade source ("auto", "none" or a ns.PROVIDERS key) and judge everything again. A source that
+-- isn't installed, is disabled, or can't judge right now can't be chosen: false.
 function ns.SetProvider(key)
+    local s = FindProvider(key)
+    if s then
+        local ok, why = ns.ProviderAvailable(s)
+        if not ok then
+            ns.Print(ns.PROVIDER_NAMES[s.id] .. " can't be chosen: " .. why .. ".")
+            return false
+        end
+    end
     BargainBasementDB.provider = key
     if ns.Recheck then ns.Recheck(true) end
     if ns.QueueRefresh then ns.QueueRefresh() end
+    return true
 end
 
--- Which addon judges upgrades right now: "Pawn", "LOF", "FLB", "ItemTree" or nil (with the reason when a chosen one is missing).
+-- Which addon judges upgrades right now: "ItemTree", "Pawn", "LOF", "FLB" or nil (with the reason). Auto takes the
+-- first available in ns.PROVIDERS order (ItemTree first). A chosen source that stopped being available falls back
+-- to Auto; the third result says so for the window's warning line.
 function ns.Provider()
     local want = ns.DB("provider")
     if want == "none" then return nil, "upgrade checks are off (/basement provider auto)" end
-    if want == "pawn" then return PawnReady() and "Pawn" or nil, "Pawn isn't loaded" end
-    if want == "lof" then return LOFReady() and "LOF" or nil, "LootOptimizer Forever isn't loaded" end
-    if want == "flb" then return FLBApi() and "FLB" or nil, "Forever Leveling BiS (API version 2) isn't loaded" end
-    if want == "itemtree" then return ITApi() and "ItemTree" or nil, "ItemTree isn't loaded" end
-    if PawnReady() then return "Pawn" end
-    if LOFReady() then return "LOF" end
-    if FLBApi() then return "FLB" end
-    if ITApi() then return "ItemTree" end
-    return nil, "none of Pawn, LootOptimizer Forever, Forever Leveling BiS or ItemTree is loaded"
+    local note
+    local chosen = FindProvider(want)
+    if chosen then
+        local ok, why = ns.ProviderAvailable(chosen)
+        if ok then return chosen.id end
+        note = ns.PROVIDER_NAMES[chosen.id] .. " is " .. why
+    end
+    for _, s in ipairs(ns.PROVIDERS) do
+        if ns.ProviderAvailable(s) then
+            return s.id, nil, note and (note .. ": using " .. ns.PROVIDER_NAMES[s.id] .. ".")
+        end
+    end
+    return nil, (note and (note .. "; ") or "") .. "none of ItemTree, Pawn, LootOptimizer Forever or Forever Leveling BiS is available"
 end
 
 -- Pawn: the same test as its green bag arrow (an upgrade for a visible scale, or an item level upgrade
@@ -349,14 +388,6 @@ function ns.CheckItem(link)
     v.by, v.needLevel = provider, later
     if provider then BorrowPercent(link, v, provider) end
     return v
-end
-
--- Sort weight for a verdict: empty slots first, then the biggest upgrade. A bag slot counts like 5%.
-function ns.UpgradeScore(v)
-    if not v or v.status ~= "upgrade" then return -1 end
-    if v.empty then return 100000 + (v.slots or 0) end
-    if v.slots then return v.slots * 5 end
-    return v.pct or 0
 end
 
 -- The Upgrade % column: "+12.3%" (lighter green when another source sized it), "empty slot", "+4 slots",
