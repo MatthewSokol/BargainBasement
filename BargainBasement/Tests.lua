@@ -131,6 +131,32 @@ end)
 
 -- /basement settings and /basement options (the wow-mod-dev standard), through the real slash handler on
 -- both aliases. PrintSettings is swapped for a counter, so nothing is printed and no setting changes.
+-- Bare /basement, help and an unknown word, through the real slash handler. The actions are swapped for
+-- counters (nothing printed, no window shown).
+Add("logic.help", "Bare command, help and unknown words", "Logic", function()
+    local c, handler = Checker(), SlashCmdList and SlashCmdList.BARGAINBASEMENT
+    if type(handler) ~= "function" then c.ok("slash handler", false) return c.result("") end
+    local realBare, realHelp, realPrint, realJournal = ns.BareCommand, ns.PrintHelp, ns.Print, ns.Journal
+    local n = { bare = 0, help = 0 }
+    local printed
+    ns.BareCommand = function() n.bare = n.bare + 1 end
+    ns.PrintHelp = function() n.help = n.help + 1 end
+    ns.Print = function(msg) printed = msg end
+    ns.Journal = function() end
+    local ok, err = pcall(function()
+        handler(""); handler("  ")
+        handler("help"); handler("?"); handler("HELP")
+        handler("frobnicate")
+    end)
+    ns.BareCommand, ns.PrintHelp, ns.Print, ns.Journal = realBare, realHelp, realPrint, realJournal
+    c.ok("ran without errors", ok, tostring(err))
+    c.eq("bare command does the main thing", n.bare, 2)
+    c.eq("help and ? list the commands", n.help, 3)
+    c.ok("unknown word: one line pointing to help", printed and printed:find("Unknown command 'frobnicate'", 1, true)
+        and printed:find("/basement help", 1, true), tostring(printed))
+    return c.result("Bare command and help work")
+end)
+
 Add("logic.settings", "settings and options open the settings, on every alias", "Logic", function()
     local c, handler = Checker(), SlashCmdList and SlashCmdList.BARGAINBASEMENT
     c.ok("/basement registered", SLASH_BARGAINBASEMENT1 == "/basement")

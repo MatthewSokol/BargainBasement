@@ -421,8 +421,9 @@ local HELP = {
     "/basement log off||basic||verbose - chat logging (now %s; /basement debug switches verbose on and off)",
 }
 
-local function Help()
-    ns.Print("commands:")
+-- /basement help (or ?): every command, one line each.
+function ns.PrintHelp()
+    ns.Print("commands (/basement settings shows your settings):")
     print(HELP[1])
     print(HELP[2])
     print(HELP[3]:format(ns.DB("capMult")))
@@ -461,6 +462,14 @@ function ns.PrintSettings()
         .. "  - Chat log dropdown in the window, or /basement log off||basic||verbose")
 end
 
+-- /basement alone: the main thing. With the AH open, show the window; otherwise a short quick start.
+function ns.BareCommand()
+    if ui.panel and AuctionHouseFrame and AuctionHouseFrame:IsShown() then ui.panel:Show() return end
+    ns.Print("finds gear upgrades on the Auction House at or near vendor price.")
+    print("  Open the Auction House: the Bargain Basement window docks to its right. Click Scan, then Buy (one item per click).")
+    print("  /basement help lists the commands; /basement settings shows your settings.")
+end
+
 local SETTINGS_WORDS = { settings = true, options = true, config = true }
 
 local function Changed()
@@ -479,7 +488,11 @@ SLASH_BARGAINBASEMENT1, SLASH_BARGAINBASEMENT2 = "/basement", "/bbase"
 SlashCmdList.BARGAINBASEMENT = function(msg)
     local cmd, rest = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     local db = BargainBasementDB
-    if SETTINGS_WORDS[cmd] then ns.PrintSettings()
+    if cmd == "" then ns.BareCommand()
+    elseif cmd == "help" or cmd == "?" then
+        ns.PrintHelp()
+        if ns.Journal then ns.Journal("sm-help", true, "help") end
+    elseif SETTINGS_WORDS[cmd] then ns.PrintSettings()
     elseif cmd == "scan" then ns.StartScan()
     elseif cmd == "cap" and tonumber(rest) and tonumber(rest) > 0 then
         db.capMult = tonumber(rest); ns.Print("Cap: " .. ns.CapText()); Changed()
@@ -543,6 +556,6 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
     elseif cmd == "test" then
         if ns.RunTests then ns.RunTests() end
     else
-        Help()
+        ns.Print(("Unknown command '%s': /basement help lists them."):format(((msg or ""):match("^%s*(.-)%s*$"))))
     end
 end

@@ -22,6 +22,7 @@ const ADDON = "BargainBasement";
 const STEPS = {
   "smoke-selftest": { text: "Self-tests pass at login", smoke: true, required: true },
   "sm-chatlog": { text: "Chat logging is at the build's default or a level you chose", smoke: true, required: true },
+  "sm-help": { text: "/basement help listed the commands" },
   "acc-scan": { text: "A scan finished", required: true },
   "acc-lookups": { text: "Listing look-ups finished", required: true },
   "acc-buy": { text: "A purchase went through (one click each)", required: true },
