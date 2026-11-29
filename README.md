@@ -38,7 +38,8 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
     no percentage: Upgrade % borrows one from another installed source, or stays blank.
   - With none loaded, the window says so and lists every wearable item under your cap, marked *unchecked*.
   - The **dropdown** at the top right of the window picks one, with each addon's own icon (or
-    `/basement provider auto|pawn|lof|flb|itemtree|none`) (auto = Pawn, else LootOptimizer Forever, else Forever Leveling BiS, else ItemTree).
+    `/basement provider auto|pawn|lof|flb|itemtree|none`) (auto = ItemTree, else Pawn, else LootOptimizer Forever, else Forever Leveling BiS). Addons that aren't installed
+    or are disabled are greyed out and can't be picked.
 - **Spec:** the **Spec** dropdown (under the upgrade source) says which spec upgrades are judged for. **Auto**
   follows your talents (the tree with the most points; your class's usual levelling spec before you have any).
   Pick a spec to override it; it's saved per character (`/basement spec <name>` works too).
@@ -48,10 +49,15 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
     warns when theirs differs from yours.
 - **Random suffixes** ("of the Bear") change an item's stats, so each candidate's real listing is looked up
   before it's judged. Items still loading are checked again once their data arrives.
-- **Results:** item, slot, price per item, vendor price, **AH/Vendor** (price ÷ vendor price) and **Upgrade %** (`+12.5%`,
+- **Results:** item, slot, **AH price** per item, vendor price, **Net cost** (AH price minus what a vendor pays
+  you back when you replace it; green when it's free or better) and **Upgrade %** (`+12.5%`,
   `empty slot`, `+4 slots` for a bag, and `(lvl 24)` when it's for a later level). ItemTree says *whether* it's an
   upgrade but not by how much, so with ItemTree the % comes from Pawn, Forever Leveling BiS or LootOptimizer Forever
-  when one is installed (the row's tooltip names it), else the column says *upgrade*. Hover a row for the item's tooltip; Shift-click links it, or right-click > **Link to chat**.
+  when one is installed (the row's tooltip names it), else the column says *upgrade* (an upgrade of unknown size).
+- **Best value first:** free upgrades (net cost zero or less) at the top, then the most upgrade % per copper of net
+  cost; an empty slot counts as +100%. Bags come after gear, cheapest per extra slot first.
+- **Bought one?** The other rows for that slot are left out until you open the AH again (`/basement hidebought`
+  turns that off). Hover a row for the item's tooltip; Shift-click links it, or right-click > **Link to chat**.
 - **Buying is manual:** each press buys one listing, from any of these:
   - a row's **Buy** button, or **Buy** on its right-click menu;
   - **Buy top** at the bottom of the window (the first listed upgrade);
@@ -67,7 +73,7 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
 
 `/basement settings` (or `options`) shows your settings and how to change each one.
 `/basement` alone shows the window (or a quick start when the AH is closed); `/basement help` (also `/bbase`;
-`/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`,
+`/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`, `hidebought`,
 `provider`, `spec`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (also a key binding), `log off|basic|verbose` (chat logging, also the Chat log dropdown; off by default), `test`.
 
 ## For developers

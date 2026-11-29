@@ -26,6 +26,12 @@ for every Lua file and `node tools/pipes.js BargainBasement` (a bare `|` in chat
   `API.md`; version >= 2): `GetGain(link)` -> gain over worn gear (nil = can't wear, 2nd result true = loading),
   `ScoreItem(link)`, `OnChanged(func)`. Its terms allow calling the API but not copying its weights or data.
 
+## Value (Value.lua)
+
+Net cost = AH price - vendor price. Sort: gear upgrades by upgrade % per copper of net cost (free first, empty
+slot = 100%), then bags by net cost per extra slot, then the rest. A purchase hides that slot group's rows until
+the AH opens again (`hideBoughtSlot`).
+
 ## Spec (Spec.lua, SpecUI.lua)
 
 Auto = the talent tree with the most points (C_ClassTalents / C_Traits, as LOF reads them), else a starter

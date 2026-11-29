@@ -3,8 +3,11 @@
 ## [Unreleased]
 
 ### Added
-- Results show **AH/Vendor** (price ÷ vendor price) and **Upgrade %** ("empty slot" for an empty slot); with
-  ItemTree, the % comes from another installed upgrade addon.
+- Results show **AH price**, **Net cost** (AH price minus the vendor price) and **Upgrade %** ("empty slot" for an
+  empty slot), best value first: most upgrade % per net cost; bags by net cost per extra slot. With ItemTree, the %
+  comes from another installed upgrade addon.
+- After a purchase, that slot's other rows are hidden until the AH opens again (`/basement hidebought`).
+- ItemTree is the default BiS source; addons that aren't installed or are disabled can't be picked.
 - ItemTree as a BiS source (its gear verdict for your spec; no percentage).
 - A logo, also the addon's icon in the AddOn list (`tools/make-logo.ps1` draws it, `tools/make-icon.ps1` makes the icon).
 - README: "What makes Bargain Basement different", and a listing draft (`docs/listing.md`).
