@@ -49,6 +49,7 @@ Add("logic.spec", "Spec from talents, and every class's specs", "Logic", functio
     for file, specs in pairs(ns.SPECS) do
         c.ok(file .. ": three trees", #specs >= 3 and specs[1].tree == 1)
         c.ok(file .. ": starter spec is one of them", ns.FindSpec(file, ns.STARTER_SPECS[file]) ~= nil)
+        for _, s in ipairs(specs) do c.ok(file .. " " .. s.key .. ": icon", s.icon ~= nil) end
     end
     c.eq("druid Restoration is Pawn spec 4", ns.FindSpec("DRUID", "restoration").pawn, 4)
     local s, source = ns.CurrentSpec()

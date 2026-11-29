@@ -27,6 +27,29 @@ local SPECS = {
 }
 ns.SPECS = SPECS
 
+-- Each spec's icon: the game's own spell icons (the classic talent-tree icons, present on Forever).
+local ICONS = {
+    WARRIOR = { arms = "Ability_Warrior_SavageBlow", fury = "Ability_Warrior_InnerRage", protection = "INV_Shield_06" },
+    PALADIN = { holy = "Spell_Holy_HolyBolt", protection = "Spell_Holy_DevotionAura", retribution = "Spell_Holy_AuraOfLight" },
+    HUNTER = { beastmastery = "Ability_Hunter_BeastTaming", marksmanship = "Ability_Marksmanship",
+        survival = "Ability_Hunter_SwiftStrike", survivalmelee = "Ability_Hunter_SwiftStrike" },
+    ROGUE = { assassination = "Ability_Rogue_Eviscerate", combat = "Ability_BackStab", subtlety = "Ability_Stealth" },
+    PRIEST = { discipline = "Spell_Holy_WordFortitude", holy = "Spell_Holy_HolyBolt", shadow = "Spell_Shadow_ShadowWordPain" },
+    SHAMAN = { elemental = "Spell_Nature_Lightning", enhancement = "Spell_Nature_LightningShield",
+        restoration = "Spell_Nature_MagicImmunity" },
+    MAGE = { arcane = "Spell_Holy_MagicalSentry", fire = "Spell_Fire_FireBolt02", frost = "Spell_Frost_FrostBolt02" },
+    WARLOCK = { affliction = "Spell_Shadow_DeathCoil", demonology = "Spell_Shadow_Metamorphosis",
+        destruction = "Spell_Shadow_RainOfFire" },
+    DRUID = { balance = "Spell_Nature_StarFall", feral = "Ability_Druid_CatForm", bear = "Ability_Racial_BearForm",
+        restoration = "Spell_Nature_HealingTouch" },
+}
+for file, specs in pairs(SPECS) do
+    for _, s in ipairs(specs) do
+        local name = ICONS[file] and ICONS[file][s.key]
+        s.icon = name and ("Interface\\Icons\\" .. name) or nil
+    end
+end
+
 -- Before any talent points: the usual levelling spec.
 local STARTER = {
     WARRIOR = "arms", PALADIN = "retribution", HUNTER = "marksmanship", ROGUE = "combat", PRIEST = "shadow",

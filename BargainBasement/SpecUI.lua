@@ -2,15 +2,21 @@
 -- Saved per character (Spec.lua). /basement spec does the same.
 local ADDON_NAME, ns = ...
 
--- "auto" or a spec key -> the text shown for it.
-function ns.SpecText(key)
+local function Icon(s) return s and s.icon and ("|T" .. s.icon .. ":16:16|t ") or "" end
+
+-- "auto" or a spec key -> the text shown for it, with the spec's icon (noIcon for chat).
+function ns.SpecText(key, noIcon)
+    local s, suffix
     if key == "auto" then
-        local s, how = ns.DetectedSpec()
-        return "Auto: " .. (s and s.label or "?") .. " (" .. how .. ")"
+        local how
+        s, how = ns.DetectedSpec()
+        suffix = " (" .. how .. ")"
+    else
+        local _, file = ns.ClassSpecs()
+        s = ns.FindSpec(file, key)
+        if not s then return key end
     end
-    local _, file = ns.ClassSpecs()
-    local s = ns.FindSpec(file, key)
-    return s and s.label or key
+    return (noIcon and "" or Icon(s)) .. (key == "auto" and "Auto: " or "") .. (s and s.label or "?") .. (suffix or "")
 end
 
 local function Selected() return ns.ChosenSpecKey() or "auto" end
@@ -24,10 +30,10 @@ function ns.CreateSpecDropdown(p, anchor)
         root:CreateTitle("Judge upgrades for")
         local function IsSelected(key) return Selected() == key end
         root:CreateRadio(ns.SpecText("auto"), IsSelected, ns.SetSpec, "auto")
-        for _, s in ipairs((ns.ClassSpecs())) do root:CreateRadio(s.label, IsSelected, ns.SetSpec, s.key) end
+        for _, s in ipairs((ns.ClassSpecs())) do root:CreateRadio(Icon(s) .. s.label, IsSelected, ns.SetSpec, s.key) end
     end)
     if dd.SetSelectionTranslator then
-        dd:SetSelectionTranslator(function(sel) return "Spec: " .. ns.SpecText(sel.data) end)
+        dd:SetSelectionTranslator(function(sel) return ns.SpecText(sel.data) end) -- the icon says "spec"
     end
     dd:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
