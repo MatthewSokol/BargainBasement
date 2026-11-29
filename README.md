@@ -4,13 +4,13 @@
 
 A WoW **Forever** addon (interface 16001, modern Auction House) that finds **gear upgrades listed at or near
 vendor price**. It scans weapons and armor for your level and every bag, keeps what costs at most your cap,
-checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling BiS** (bags by slot count), and lists the upgrades, biggest first. You buy with one click per item.
+checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS** or **ItemTree** (bags by slot count), and lists the upgrades, biggest first. You buy with one click per item.
 
 ## What makes Bargain Basement different
 
 - **Priced against vendor value:** each item's cap is a multiple of its own vendor price (plus an optional
   fixed amount), so you see gear selling for about what a vendor pays, not just anything under one gold limit.
-- **Uses the upgrade addon you already trust:** Pawn, LootOptimizer Forever or Forever Leveling BiS, picked in a
+- **Uses the upgrade addon you already trust:** Pawn, LootOptimizer Forever, Forever Leveling BiS or ItemTree, picked in a
   dropdown, with no stat weights of its own to keep in step.
 - **Spec from your talents, or your pick:** Auto follows the tree with the most points; choose another spec per
   character, and the window warns when your upgrade addon is scoring a different one.
@@ -34,9 +34,11 @@ checks each one with **Pawn**, **LootOptimizer Forever** or **Forever Leveling B
   - **LootOptimizer Forever**: its Upgrade Advisor's verdict for your spec (`LOF.Resolver.Upgrade.GetTooltipInfo`).
   - **Forever Leveling BiS**: the gain on its tooltip for the main spec you picked in it
     (`ForeverLevelingBiS_API.GetGain`), shown as a % of what you wear.
+  - **ItemTree**: its gear verdict (`ItemTreeAPI.GetItemFacts`), counted when it names your spec. It gives
+    no percentage, so the column says *upgrade* or *empty slot*.
   - With none loaded, the window says so and lists every wearable item under your cap, marked *unchecked*.
   - The **dropdown** at the top right of the window picks one, with each addon's own icon (or
-    `/basement provider auto|pawn|lof|flb|none`) (auto = Pawn, else LootOptimizer Forever, else Forever Leveling BiS).
+    `/basement provider auto|pawn|lof|flb|itemtree|none`) (auto = Pawn, else LootOptimizer Forever, else Forever Leveling BiS, else ItemTree).
 - **Spec:** the **Spec** dropdown (under the upgrade source) says which spec upgrades are judged for. **Auto**
   follows your talents (the tree with the most points; your class's usual levelling spec before you have any).
   Pick a spec to override it; it's saved per character (`/basement spec <name>` works too).

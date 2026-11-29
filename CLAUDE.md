@@ -32,6 +32,12 @@ Auto = the talent tree with the most points (C_ClassTalents / C_Traits, as LOF r
 spec; a choice is saved per character in `specByChar[UnitGUID]`. Pawn's SpecID isn't always the tree index
 (druids: Balance 1, Feral 2, Guardian 3, Restoration 4), so each spec carries its own `pawn` id.
 
+- **ItemTree** (folder `ItemTree`): read-only public API `ItemTreeAPI` (version 1, contract in its Core/API.lua):
+  `IsReady()`, `RequestData()` (data is load-on-demand), `GetItemFacts(itemId, link).keep.gear` ->
+  `{ upgrade, basis ("empty" = empty slot), specs = { its spec keys }, off }`; no percentage. Its spec keys differ
+  for some specs (`beast_mastery`, `feral_dps`, `feral_tank`; Spec.lua's `it`). License All Rights Reserved: call
+  the API only, never copy its data or code.
+
 ## Mechanic (optional, developer-only)
 
 Same rules as VendorFlip: never a dependency (`## OptionalDeps: !Mechanic` only sets load order).
