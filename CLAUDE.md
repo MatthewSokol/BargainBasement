@@ -26,6 +26,12 @@ for every Lua file and `node tools/pipes.js BargainBasement` (a bare `|` in chat
   `API.md`; version >= 2): `GetGain(link)` -> gain over worn gear (nil = can't wear, 2nd result true = loading),
   `ScoreItem(link)`, `OnChanged(func)`. Its terms allow calling the API but not copying its weights or data.
 
+## The AH tab (Tab.lua)
+
+The page (`BargainBasementFrame`, UI.lua) lives inside `AuctionHouseFrame` and is shown by its tab
+(`AuctionFrameTabBargainBasement`), the same way VendorFlip's Flipper tab works: Auctioneer's `AucAdvanced.AddTab`
+when it's loaded, otherwise our own tab after `ah.Tabs` with a `SetDisplayMode` hook that hides the page.
+
 ## Value (Value.lua)
 
 Net cost = AH price - vendor price. Sort: gear upgrades by upgrade % per copper of net cost (free first, empty

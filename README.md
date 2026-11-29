@@ -6,7 +6,7 @@ A WoW **Forever** addon (interface 16001, modern Auction House) that finds **gea
 vendor price**. It scans weapons and armor for your level and every bag, keeps what costs at most your cap,
 checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS** or **ItemTree** (bags by slot count), and lists the upgrades, biggest first. You buy with one click per item.
 
-![Bargain Basement docked beside the Auction House: gear upgrades near vendor price, best value first](docs/screenshots/results.png)
+![Bargain Basement as a tab in the Auction House: gear upgrades near vendor price, best value first](docs/screenshots/results.png)
 
 ## What makes Bargain Basement different
 
@@ -21,8 +21,9 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
 
 ## What it does
 
-- **Scan** (button in the Bargain Basement window, docked to the right of the AH), page by page, throttled
-  like the AH wants, in two passes:
+- **The Bargain Basement tab** sits with the Auction House's own tabs (Buy, Sell, Auctions and other addons').
+  Click it to open the page; `/basement autoopen` makes the AH open on it.
+- **Scan** (button on the Bargain Basement tab), page by page, throttled like the AH wants, in two passes:
   - weapons and armor that need **your level or one below** (`/basement below <levels>`, or `below all`);
   - **every bag**, any level, when you tick the **Bags** box in the window (or `/basement bags`); off by default. A bag is an upgrade when it has more slots than your smallest bag, or a bag slot
     is empty. Special bags (soul, herb, enchanting...) are never called upgrades.
@@ -88,9 +89,9 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
 ## Commands
 
 `/basement settings` (or `options`) shows your settings and how to change each one.
-`/basement` alone shows the window (or a quick start when the AH is closed); `/basement help` (also `/bbase`;
+`/basement` alone opens the Bargain Basement tab (or a quick start when the AH is closed); `/basement help` (also `/bbase`;
 `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`, `hidebought`,
-`provider`, `spec`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (also a key binding), `log off|basic|verbose` (chat logging, also the Chat log dropdown; off by default), `test`.
+`provider`, `spec`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (the tab; also a key binding), `autoopen`, `log off|basic|verbose` (chat logging, also the Chat log dropdown; off by default), `test`.
 
 ## For developers
 
