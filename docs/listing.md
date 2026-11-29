@@ -21,6 +21,7 @@ Forever
 ## CurseForge
 main: Auction & Economy
 additional: Quests & Leveling
+project-id: 1840874
 
 ## Logo
 docs/logo.png

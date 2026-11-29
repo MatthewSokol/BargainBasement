@@ -7,6 +7,7 @@
 ## SavedVariables: BargainBasementDB
 ## IconTexture: Interface\AddOns\BargainBasement\Media\Icon
 ## X-License: MIT
+## X-Curse-Project-ID: 1840874
 
 Core.lua
 Spec.lua
