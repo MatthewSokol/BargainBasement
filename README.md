@@ -35,7 +35,7 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
   - **Forever Leveling BiS**: the gain on its tooltip for the main spec you picked in it
     (`ForeverLevelingBiS_API.GetGain`), shown as a % of what you wear.
   - **ItemTree**: its gear verdict (`ItemTreeAPI.GetItemFacts`), counted when it names your spec. It gives
-    no percentage, so the column says *upgrade* or *empty slot*.
+    no percentage: Upgrade % borrows one from another installed source, or stays blank.
   - With none loaded, the window says so and lists every wearable item under your cap, marked *unchecked*.
   - The **dropdown** at the top right of the window picks one, with each addon's own icon (or
     `/basement provider auto|pawn|lof|flb|itemtree|none`) (auto = Pawn, else LootOptimizer Forever, else Forever Leveling BiS, else ItemTree).
@@ -48,8 +48,10 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
     warns when theirs differs from yours.
 - **Random suffixes** ("of the Bear") change an item's stats, so each candidate's real listing is looked up
   before it's judged. Items still loading are checked again once their data arrives.
-- **Results:** item, slot, price per item, vendor price, price ÷ vendor, upgrade size (`+12.5%`, `+4 slots`, `empty slot`,
-  or `(lvl 24)` when it's for a later level). Hover a row for the item's tooltip; Shift-click links it, or right-click > **Link to chat**.
+- **Results:** item, slot, price per item, vendor price, **AH/Vendor** (price ÷ vendor price), **Upgrade** (`upgrade`,
+  `empty slot`, `+4 slots`, or `(lvl 24)` when it's for a later level) and **Upgrade %**. ItemTree says *whether*
+  it's an upgrade but not by how much, so with ItemTree the % comes from Pawn, Forever Leveling BiS or LootOptimizer
+  Forever when one is installed (the row's tooltip names it). Hover a row for the item's tooltip; Shift-click links it, or right-click > **Link to chat**.
 - **Buying is manual:** each press buys one listing, from any of these:
   - a row's **Buy** button, or **Buy** on its right-click menu;
   - **Buy top** at the bottom of the window (the first listed upgrade);

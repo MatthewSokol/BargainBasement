@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (none yet: the first will be 0.1.0): **1 change, 29 rows** (under 2.2).
+**Waiting since the last release** (none yet: the first will be 0.1.0): **1 change, 30 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -30,7 +30,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 35</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 36</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 5</summary>
@@ -44,10 +44,10 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 0 / 29</summary>
+<summary><b>2.2 Changes since the last release</b> · 0 / 30</summary>
 
 <details open>
-<summary><b>2.2.1 First version: cheap gear upgrades on the AH (#1)</b> · 0 / 29</summary>
+<summary><b>2.2.1 First version: cheap gear upgrades on the AH (#1)</b> · 0 / 30</summary>
 
 - [ ] 2.2.1.1 Opening the AH shows the Bargain Basement window to its right, and the toggle button above the AH; after closing it with X, it opens again the next time you open the AH
 - [ ] 2.2.1.2 Scan finishes: status shows "Done: N gear groups" (journal `acc-scan`) `auto validated`
@@ -58,6 +58,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.1.13 With `/basement provider flb`: the status line says "Forever Leveling BiS", and listed upgrades match its green tooltip gain
 - [ ] 2.2.1.14 The source dropdown (top right of the window) shows Auto, Pawn, LootOptimizer Forever, Forever Leveling BiS and None, with each installed addon's icon; missing ones are greyed "(not installed)"; picking one re-judges the rows and `/basement provider` changes it too
 - [ ] 2.2.1.29 With `/basement provider itemtree` (or the BiS source dropdown): ItemTree shows with its icon; after a scan, listed rows say "upgrade" or "empty slot" and match ItemTree's tooltip ("Upgrade for your ..." naming your spec); no row stays at "..."
+- [ ] 2.2.1.30 Columns read AH/Vendor, Upgrade and Upgrade %, none cut off; with ItemTree as source, upgrade rows show a % (lighter green) and their tooltip says which addon sized it; the Spec dropdown reads "[icon] Auto: <spec>" without being cut off
 - [ ] 2.2.1.7 With none (`/basement provider none`): the status line says "No upgrade check" and rows say "unchecked"
 - [ ] 2.2.1.8 Nothing listed you can't wear (level, class, armor or weapon skill)
 - [ ] 2.2.1.9 Buy: "Check" then "Buy" (or one "Buy" when fresh) buys exactly one item per click (journal `acc-buy`) `auto validated`

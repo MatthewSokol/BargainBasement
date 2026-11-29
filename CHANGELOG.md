@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- Results show **AH/Vendor** (price ÷ vendor price) and an **Upgrade %** column; with ItemTree, the % comes from
+  another installed upgrade addon.
 - ItemTree as a BiS source (its gear verdict for your spec; no percentage).
 - A logo, also the addon's icon in the AddOn list (`tools/make-logo.ps1` draws it, `tools/make-icon.ps1` makes the icon).
 - README: "What makes Bargain Basement different", and a listing draft (`docs/listing.md`).
