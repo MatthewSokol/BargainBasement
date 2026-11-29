@@ -58,7 +58,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.1.13 With `/basement provider flb`: the status line says "Forever Leveling BiS", and listed upgrades match its green tooltip gain
 - [ ] 2.2.1.14 The source dropdown (top right of the window) shows Auto, Pawn, LootOptimizer Forever, Forever Leveling BiS and None, with each installed addon's icon; missing ones are greyed "(not installed)"; picking one re-judges the rows and `/basement provider` changes it too
 - [ ] 2.2.1.29 With `/basement provider itemtree` (or the BiS source dropdown): ItemTree shows with its icon; after a scan, listed rows say "upgrade" or "empty slot" and match ItemTree's tooltip ("Upgrade for your ..." naming your spec); no row stays at "..."
-- [ ] 2.2.1.30 Columns read AH/Vendor, Upgrade and Upgrade %, none cut off; with ItemTree as source, upgrade rows show a % (lighter green) and their tooltip says which addon sized it; the Spec dropdown reads "[icon] Auto: <spec>" without being cut off
+- [ ] 2.2.1.30 Columns end with AH/Vendor and Upgrade %, none cut off; empty slots read "empty slot", not a %; with ItemTree as source, upgrade rows show a % (lighter green) and their tooltip says which addon sized it; the Spec dropdown reads "[icon] Auto: <spec>" without being cut off
 - [ ] 2.2.1.7 With none (`/basement provider none`): the status line says "No upgrade check" and rows say "unchecked"
 - [ ] 2.2.1.8 Nothing listed you can't wear (level, class, armor or weapon skill)
 - [ ] 2.2.1.9 Buy: "Check" then "Buy" (or one "Buy" when fresh) buys exactly one item per click (journal `acc-buy`) `auto validated`

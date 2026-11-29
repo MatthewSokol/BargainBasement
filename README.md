@@ -48,10 +48,10 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
     warns when theirs differs from yours.
 - **Random suffixes** ("of the Bear") change an item's stats, so each candidate's real listing is looked up
   before it's judged. Items still loading are checked again once their data arrives.
-- **Results:** item, slot, price per item, vendor price, **AH/Vendor** (price ÷ vendor price), **Upgrade** (`upgrade`,
-  `empty slot`, `+4 slots`, or `(lvl 24)` when it's for a later level) and **Upgrade %**. ItemTree says *whether*
-  it's an upgrade but not by how much, so with ItemTree the % comes from Pawn, Forever Leveling BiS or LootOptimizer
-  Forever when one is installed (the row's tooltip names it). Hover a row for the item's tooltip; Shift-click links it, or right-click > **Link to chat**.
+- **Results:** item, slot, price per item, vendor price, **AH/Vendor** (price ÷ vendor price) and **Upgrade %** (`+12.5%`,
+  `empty slot`, `+4 slots` for a bag, and `(lvl 24)` when it's for a later level). ItemTree says *whether* it's an
+  upgrade but not by how much, so with ItemTree the % comes from Pawn, Forever Leveling BiS or LootOptimizer Forever
+  when one is installed (the row's tooltip names it), else the column says *upgrade*. Hover a row for the item's tooltip; Shift-click links it, or right-click > **Link to chat**.
 - **Buying is manual:** each press buys one listing, from any of these:
   - a row's **Buy** button, or **Buy** on its right-click menu;
   - **Buy top** at the bottom of the window (the first listed upgrade);

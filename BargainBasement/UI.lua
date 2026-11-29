@@ -5,11 +5,10 @@ local ADDON_NAME, ns = ...
 local ui = {}
 ns.ui = ui
 
-local ROWS, ROW_H, WIDTH, TOP = 14, 24, 680, 104
+local ROWS, ROW_H, WIDTH, TOP = 14, 24, 620, 104
 local COLS = { -- x offset, width, justify
     item = { 30, 176, "LEFT" }, slot = { 208, 66, "LEFT" }, price = { 276, 58, "RIGHT" },
-    vendor = { 336, 58, "RIGHT" }, ratio = { 396, 58, "RIGHT" }, up = { 456, 66, "RIGHT" },
-    pct = { 524, 60, "RIGHT" },
+    vendor = { 336, 58, "RIGHT" }, ratio = { 396, 58, "RIGHT" }, up = { 456, 70, "RIGHT" },
 }
 
 local refreshQueued = false
@@ -167,7 +166,6 @@ function ui.Refresh()
             row.vendor:SetText(Short(e.vendor))
             row.ratio:SetText(e.vendor and e.vendor > 0 and string.format("%.1fx", price / e.vendor) or "")
             row.up:SetText(ns.UpgradeText(e.verdict))
-            row.pct:SetText(ns.PercentText(e.verdict))
             row.buy:SetText(ns.IsFresh(e) and "Buy" or "Check")
             row.buy:SetEnabled(not ns.State().buying)
             row:Show()
@@ -358,7 +356,7 @@ local function CreatePanel()
     local header = CreateFrame("Frame", nil, p)
     header:SetSize(WIDTH - 44, 14)
     header:SetPoint("TOPLEFT", 12, -TOP + 16)
-    local names = { item = "Item", slot = "Slot", price = "Price", vendor = "Vendor", ratio = "AH/Vendor", up = "Upgrade", pct = "Upgrade %" }
+    local names = { item = "Item", slot = "Slot", price = "Price", vendor = "Vendor", ratio = "AH/Vendor", up = "Upgrade %" }
     for k, col in pairs(COLS) do Text(header, col, "GameFontNormalSmall"):SetText(names[k]) end
 
     p.scroll = CreateFrame("ScrollFrame", nil, p, "FauxScrollFrameTemplate")
