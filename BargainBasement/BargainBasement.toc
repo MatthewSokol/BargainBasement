@@ -9,10 +9,12 @@
 ## X-License: MIT
 
 Core.lua
+Spec.lua
 Upgrade.lua
 Scan.lua
 Buy.lua
 UI.lua
+SpecUI.lua
 Journal.lua
 Tests.lua
 Mechanic.lua

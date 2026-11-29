@@ -146,7 +146,8 @@ function ns.Provider()
 end
 
 -- Pawn: the same test as its green bag arrow (an upgrade for a visible scale, or an item level upgrade
--- when Pawn shows those), plus how big it is.
+-- when Pawn shows those), plus how big it is. When Pawn shows a scale made for your spec (Spec.lua), only
+-- those scales' results count, so a tank scale left on doesn't list tank gear for a damage spec.
 local function AskPawn(link)
     if not _G.PawnIsInitialized then return { status = "pending", why = "Pawn is starting" } end
     local ok, item = pcall(PawnGetItemData, link)
@@ -155,6 +156,13 @@ local function AskPawn(link)
     if not item.Link then return { status = "pending", why = "item stats loading" } end
     local ok2, info, ilvl = pcall(PawnIsItemAnUpgrade, item)
     if not ok2 then return { status = "pending", why = "Pawn error" } end
+    local only = ns.PawnSpecScales and ns.PawnSpecScales((ns.CurrentSpec()))
+    if only and info then
+        local kept = {}
+        for _, u in ipairs(info) do if only[u.ScaleName] then kept[#kept + 1] = u end end
+        info = #kept > 0 and kept or nil
+        if not info then return { status = "no", why = "not for your spec" } end
+    end
     local showIlvl = _G.PawnCommon and PawnCommon.ShowItemLevelUpgrades
     if not info and not (showIlvl and ilvl) then return { status = "no" } end
     local v = { status = "upgrade" }
