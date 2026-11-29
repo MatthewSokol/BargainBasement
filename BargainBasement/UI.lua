@@ -5,7 +5,7 @@ local ADDON_NAME, ns = ...
 local ui = {}
 ns.ui = ui
 
-local ROWS, ROW_H, WIDTH, TOP = 14, 24, 620, 78
+local ROWS, ROW_H, WIDTH, TOP = 14, 24, 620, 104
 local COLS = { -- x offset, width, justify
     item = { 30, 190, "LEFT" }, slot = { 222, 70, "LEFT" }, price = { 294, 70, "RIGHT" },
     vendor = { 366, 62, "RIGHT" }, ratio = { 430, 34, "RIGHT" }, up = { 466, 60, "RIGHT" },
@@ -120,20 +120,27 @@ end
 local function StatusLine()
     local s = ns.State()
     local provider, why = ns.Provider()
-    -- The dropdown names the source; the status line only warns when there's none.
-    local check = provider and "" or ("\n|cffffcc00No upgrade check: " .. why .. "|r")
     local scanText
     if not s.scanActive then scanText = "Click Scan."
     elseif not s.scanDone then scanText = string.format("Scanning... page %d, %d gear groups", s.pages, s.groups)
     elseif s.lookupsLeft > 0 then scanText = string.format("Checking listings %d/%d", s.lookupsDone, s.lookupsTotal)
     else scanText = string.format("Done: %d gear groups%s", s.groups, s.interrupted and " (interrupted)" or "") end
-    return scanText .. "\nCap: " .. ns.CapText() .. check
+    return scanText .. "\nCap: " .. ns.CapText()
+end
+
+-- The warning line under the buttons: no upgrade check, or an upgrade addon judging another spec.
+local function WarningLine()
+    local provider, why = ns.Provider()
+    if not provider then return "No upgrade check: " .. why end
+    return ns.SpecWarning and ns.SpecWarning(provider) or ""
 end
 
 function ui.Refresh()
     local p = ui.panel
     if not (p and p:IsShown()) then return end
     p.status:SetText(StatusLine())
+    if p.warn then p.warn:SetText(WarningLine()) end
+    if p.spec and ns.UpdateSpecDropdown then ns.UpdateSpecDropdown(p.spec) end
     if p.bagsCheck then p.bagsCheck:SetChecked(ns.DB("scanBags")) end
     if ui.UpdateSource then ui.UpdateSource() end
     local list = ns.Results()
@@ -274,6 +281,12 @@ local function CreatePanel()
     bl:SetText("Bags")
 
     p.source = CreateSourceDropdown(p)
+    p.spec = ns.CreateSpecDropdown and ns.CreateSpecDropdown(p, p.source)
+    p.warn = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    p.warn:SetPoint("TOPLEFT", 14, -60)
+    p.warn:SetPoint("RIGHT", p, "RIGHT", -190, 0)
+    p.warn:SetJustifyH("LEFT")
+    p.warn:SetTextColor(1, 0.8, 0)
 
     p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     p.status:SetPoint("TOPLEFT", bl, "TOPRIGHT", 10, 8)
@@ -355,6 +368,7 @@ local HELP = {
     "/basement ahead <n> - also list gear you can wear within n levels (now %s)",
     "/basement below <n>||all - scan gear needing your level down to n levels lower (now %s)",
     "/basement provider auto||pawn||lof||flb||none - who judges upgrades (now %s)",
+    "/basement spec [auto||<spec>] - which spec upgrades are for (now %s)",
     "/basement all - also list items that aren't upgrades (now %s)",
     "/basement bags - also scan bags, any level (now %s)",
     "/basement repeat [seconds||idle <minutes>] - continual scanning",
@@ -372,11 +386,12 @@ local function Help()
     local below = tonumber(ns.DB("levelsBelow")) or 1
     print(HELP[6]:format(below < 0 and "all" or below))
     print(HELP[7]:format(ns.DB("provider")))
-    print(HELP[8]:format(ns.DB("showAll") and "on" or "off"))
-    print(HELP[9]:format(ns.DB("scanBags") and "on" or "off"))
-    print(HELP[10])
+    print(HELP[8]:format(ns.SpecText(ns.ChosenSpecKey() or "auto")))
+    print(HELP[9]:format(ns.DB("showAll") and "on" or "off"))
+    print(HELP[10]:format(ns.DB("scanBags") and "on" or "off"))
     print(HELP[11])
-    print(HELP[12]:format((ns.ChatLevel())))
+    print(HELP[12])
+    print(HELP[13]:format((ns.ChatLevel())))
 end
 
 -- No settings window: /basement settings (or options) prints each setting and the command that changes it.
@@ -392,6 +407,7 @@ function ns.PrintSettings()
     print("  Bags: " .. onoff("scanBags") .. "  - Bags box in the window, or /basement bags")
     print("  Upgrade source: " .. ns.DB("provider") .. " (now " .. tostring(p and ns.PROVIDER_NAMES[p] or "none")
         .. ")  - dropdown in the window, or /basement provider auto||pawn||lof||flb||none")
+    print("  Spec: " .. ns.SpecText(ns.ChosenSpecKey() or "auto") .. "  - Spec dropdown in the window, or /basement spec auto||<spec>")
     print("  Non-upgrades listed: " .. onoff("showAll") .. "  - /basement all")
     print("  Repeat: " .. onoff("contScan") .. ", every " .. ns.DB("contScanWait") .. "s, stops after "
         .. ns.DB("contScanIdle") .. " idle min  - Repeat box, /basement repeat [seconds||idle <minutes>]")
@@ -435,6 +451,16 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         ns.SetProvider(rest)
         local p, why = ns.Provider()
         ns.Print("Upgrade check: " .. (p or ("none (" .. why .. ")")))
+    elseif cmd == "spec" then
+        local specs, file = ns.ClassSpecs()
+        if rest ~= "" and (rest == "auto" or ns.FindSpec(file, rest)) then
+            ns.SetSpec(rest)
+            ns.Print("Spec: " .. ns.SpecText(ns.ChosenSpecKey() or "auto") .. ".")
+        else
+            local keys = {}
+            for _, s in ipairs(specs) do keys[#keys + 1] = s.key end
+            ns.Print("Spec: " .. ns.SpecText(ns.ChosenSpecKey() or "auto") .. ". Change: /basement spec auto||" .. table.concat(keys, "||"))
+        end
     elseif cmd == "bags" then
         ns.SetScanBags(not ns.DB("scanBags"))
     elseif cmd == "all" then
