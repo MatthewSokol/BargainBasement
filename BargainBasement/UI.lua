@@ -213,7 +213,7 @@ end
 local function CreateSourceDropdown(p)
     local ok, dd = pcall(CreateFrame, "DropdownButton", nil, p, "WowStyle1DropdownTemplate")
     if not ok or not dd or not dd.SetupMenu then return nil end -- older client: /basement provider still works
-    dd:SetWidth(170)
+    dd:SetWidth(160)
     dd:SetPoint("TOPRIGHT", -12, -28)
     local function IsSelected(key) return ns.DB("provider") == key end
     dd:SetupMenu(function(_, root)
@@ -230,7 +230,7 @@ local function CreateSourceDropdown(p)
     if dd.SetSelectionTranslator then dd:SetSelectionTranslator(function(sel) return SourceText(sel.data) end) end
     dd:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:SetText("Upgrade source")
+        GameTooltip:SetText("BiS source")
         GameTooltip:AddLine("Which addon decides what's an upgrade. Auto uses Pawn, then LootOptimizer Forever, then Forever Leveling BiS. Bags are judged by slot count either way.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
@@ -325,15 +325,27 @@ local function CreatePanel()
 
     p.source = CreateSourceDropdown(p)
     p.spec = ns.CreateSpecDropdown and ns.CreateSpecDropdown(p, p.source)
+    -- Labels in a right-aligned column, left of each dropdown.
+    local function Label(dd, text)
+        if not dd then return nil end
+        local l = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        l:SetWidth(64)
+        l:SetJustifyH("RIGHT")
+        l:SetPoint("RIGHT", dd, "LEFT", -4, 0)
+        l:SetText(text)
+        return l
+    end
+    p.sourceLabel = Label(p.source, "BiS source:")
+    p.specLabel = Label(p.spec, "Spec:")
     p.warn = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     p.warn:SetPoint("TOPLEFT", 14, -60)
-    p.warn:SetPoint("RIGHT", p, "RIGHT", -190, 0)
+    p.warn:SetPoint("RIGHT", p, "RIGHT", -250, 0)
     p.warn:SetJustifyH("LEFT")
     p.warn:SetTextColor(1, 0.8, 0)
 
     p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     p.status:SetPoint("TOPLEFT", bl, "TOPRIGHT", 10, 8)
-    if p.source then p.status:SetPoint("RIGHT", p.source, "LEFT", -8, 0) else p.status:SetPoint("RIGHT", -10, 0) end
+    if p.sourceLabel then p.status:SetPoint("RIGHT", p.sourceLabel, "LEFT", -6, 0) else p.status:SetPoint("RIGHT", -10, 0) end
     p.status:SetJustifyH("LEFT")
 
     local header = CreateFrame("Frame", nil, p)

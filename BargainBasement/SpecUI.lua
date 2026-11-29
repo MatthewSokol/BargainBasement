@@ -24,7 +24,7 @@ local function Selected() return ns.ChosenSpecKey() or "auto" end
 function ns.CreateSpecDropdown(p, anchor)
     local ok, dd = pcall(CreateFrame, "DropdownButton", nil, p, "WowStyle1DropdownTemplate")
     if not ok or not dd or not dd.SetupMenu then return nil end -- older client: /basement spec still works
-    dd:SetWidth(170)
+    dd:SetWidth(160)
     if anchor then dd:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 0, -4) else dd:SetPoint("TOPRIGHT", -12, -54) end
     dd:SetupMenu(function(_, root)
         root:CreateTitle("Judge upgrades for")
