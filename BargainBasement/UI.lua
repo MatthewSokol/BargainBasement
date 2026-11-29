@@ -97,7 +97,7 @@ end
 function ui.RowMenu(owner, e)
     if not (MenuUtil and MenuUtil.CreateContextMenu) then return ns.LinkEntry(e) end
     MenuUtil.CreateContextMenu(owner, function(_, root)
-        root:CreateTitle(e.name or "?")
+        root:CreateTitle(ns.RowName(e))
         root:CreateButton("Link to chat", function() ns.LinkEntry(e) end)
         if e.listing ~= false then
             root:CreateButton(ns.IsFresh(e) and ("Buy for " .. ns.Money(e.listing.cost)) or "Check the listing",
@@ -118,7 +118,7 @@ local function UpdateBuyTop()
     local b = ui.panel and ui.panel.buyTop
     if not b then return end
     local e = ns.TopEntry()
-    b:SetText(not e and "Buy top" or (ns.IsFresh(e) and "Buy top: " or "Check top: ") .. (e.name or "?"))
+    b:SetText(not e and "Buy top" or (ns.IsFresh(e) and "Buy top: " or "Check top: ") .. ns.RowName(e))
     b:SetEnabled(e ~= nil and not ns.State().buying)
 end
 
@@ -160,7 +160,7 @@ function ui.Refresh()
             local price = e.listing and e.listing.per or e.minPrice
             local color = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[e.quality or 1]
             row.icon:SetTexture(e.icon)
-            row.item:SetText((color and color.hex or "") .. (e.name or "?") .. "|r")
+            row.item:SetText((color and color.hex or "") .. ns.RowName(e) .. "|r")
             row.slot:SetText(e.equipLoc and _G[e.equipLoc] or "")
             row.price:SetText(Short(price))
             row.vendor:SetText(Short(e.vendor))

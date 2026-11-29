@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (none yet: the first will be 0.1.0): **1 change, 33 rows** (under 2.2).
+**Waiting since the last release** (none yet: the first will be 0.1.0): **1 change, 34 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -30,7 +30,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 39</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 40</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 5</summary>
@@ -44,10 +44,10 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 0 / 33</summary>
+<summary><b>2.2 Changes since the last release</b> · 0 / 34</summary>
 
 <details open>
-<summary><b>2.2.1 First version: cheap gear upgrades on the AH (#1)</b> · 0 / 33</summary>
+<summary><b>2.2.1 First version: cheap gear upgrades on the AH (#1)</b> · 0 / 34</summary>
 
 - [ ] 2.2.1.1 Opening the AH shows the Bargain Basement window to its right, and the toggle button above the AH; after closing it with X, it opens again the next time you open the AH
 - [ ] 2.2.1.2 Scan finishes: status shows "Done: N gear groups" (journal `acc-scan`) `auto validated`
@@ -62,6 +62,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.1.31 "N found, best value first": free upgrades on top, then most upgrade % per net cost; with Bags ticked, bags after gear, cheapest per extra slot first
 - [ ] 2.2.1.32 Buy one piece: the other rows for that slot disappear and stay gone through rescans until the AH is closed and opened again; `/basement hidebought` off keeps them
 - [ ] 2.2.1.33 Auto picks ItemTree; in the BiS source menu an addon that isn't installed or is disabled is greyed with the reason and can't be picked (also `/basement provider <it>`)
+- [ ] 2.2.1.34 Random-suffix rows show their full name once checked ("Willow Pants of the Owl"), "Willow Pants of ..." before; no look-alike duplicate rows
 - [ ] 2.2.1.7 With none (`/basement provider none`): the status line says "No upgrade check" and rows say "unchecked"
 - [ ] 2.2.1.8 Nothing listed you can't wear (level, class, armor or weapon skill)
 - [ ] 2.2.1.9 Buy: "Check" then "Buy" (or one "Buy" when fresh) buys exactly one item per click (journal `acc-buy`) `auto validated`

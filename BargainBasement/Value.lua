@@ -17,6 +17,16 @@ local EMPTY_PCT, UNSIZED_PCT = 100, 1
 
 function ns.RowPrice(e) return e.listing and e.listing.per or e.minPrice end
 
+-- The name to show: the full name from the row's link ("Willow Pants of the Owl") once its listing was looked up;
+-- before that, a random-suffix item reads "Willow Pants of ..." so suffix variants don't look like duplicates.
+function ns.RowName(e)
+    local fromLink = e.link and e.link:match("|h%[(.-)%]|h")
+    if fromLink and fromLink ~= "" then return fromLink end
+    local name = e.name or "?"
+    if e.itemKey and (e.itemKey.itemSuffix or 0) ~= 0 then return name .. " |cff888888of ...|r" end
+    return name
+end
+
 function ns.NetCost(e)
     local price = ns.RowPrice(e)
     if not price or not e.vendor then return nil end
