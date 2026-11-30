@@ -7,6 +7,10 @@
   tab, like All The Things') to open it beside the AH, and again to close it. `/basement`,
   `/basement show|hide|toggle` and the key binding do the same; `/basement autoopen` opens it with the AH.
 
+### Fixed
+- A new install starts with chat logging off, even on a development build.
+- `/basement debug` a second time goes back to the chat logging level you had before, not always to basic.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (0.1.0): **1 change, 6 rows** (under 2.2).
+**Waiting since the last release** (0.1.0): **2 changes, 8 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -30,7 +30,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 12</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 14</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 5</summary>
@@ -44,7 +44,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 0 / 6</summary>
+<summary><b>2.2 Changes since the last release</b> · 0 / 8</summary>
 
 <details open>
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 0 / 6</summary>
@@ -55,6 +55,14 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.1.4 `/basement` (or `show`), `hide`, `toggle` and the "Open or close Bargain Basement" key open and close it; `/basement autoopen` on opens it with the AH, off (the default) doesn't
 - [ ] 2.2.1.5 A scan keeps running while the page is closed; opening it again shows the results; Repeat waits while it's closed
 - [ ] 2.2.1.6 Inside the AH nothing is cut off or overlapping: both dropdowns, the warning line, Buy top, Chat log
+
+</details>
+
+<details open>
+<summary><b>2.2.2 Chat logging: fresh installs, /basement debug (#16)</b> · 0 / 2</summary>
+
+- [ ] 2.2.2.1 `/basement debug` turns verbose on; typing it again goes back to the level you had (basic stays basic, off stays off) · auto validated (self-test logic.chatlog)
+- [ ] 2.2.2.2 Your saved chat logging level is unchanged after installing this build (Chat log dropdown shows it)
 
 </details>
 

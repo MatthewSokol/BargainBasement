@@ -74,6 +74,8 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
 
 ## Screenshots
 
+Every character, player and seller name is hidden or left out of these screenshots.
+
 ![Hover a row for the item and what it replaces](docs/screenshots/tooltip.png)
 *Hover a row for the item and what it replaces.*
 

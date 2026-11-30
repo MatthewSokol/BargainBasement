@@ -112,6 +112,18 @@ Add("logic.chatlog", "Chat logging levels and the build default", "Logic", funct
     c.eq("release install stays at the default", t4.chatLog, nil)
     local t5 = { chatLogUpgraded = true }; U(t5, true)
     c.eq("runs only once", t5.chatLog, nil)
+    local t6 = {}; U(t6, true, true)
+    c.eq("a fresh dev install starts at the default", t6.chatLog, nil)
+    -- /basement debug, on throwaway tables.
+    local D = ns.DebugToggle
+    local d1 = { chatLog = "basic" }
+    c.eq("debug turns verbose on", D(d1), "verbose")
+    d1.chatLog = "verbose"
+    c.eq("debug again returns to the level before", D(d1), "basic")
+    local d2 = {}; D(d2); d2.chatLog = "verbose"
+    c.eq("debug from the default returns to the default", D(d2), "default")
+    local d3 = { chatLog = "off" }; D(d3); d3.chatLog = "verbose"
+    c.eq("debug from off returns to off", D(d3), "off")
     local level, chosen = ns.ChatLevel()
     c.ok("level in effect: " .. level .. (chosen and " (chosen)" or " (default)"), ns.LOG_LEVELS[level] ~= nil)
     return c.result("Chat logging levels work")

@@ -592,8 +592,9 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
             ns.Print("Chat logging levels: off, basic, verbose.")
         end
     elseif cmd == "debug" then
-        -- Old switch, kept: verbose on, or back to basic.
-        ChatLogSetTo((ns.ChatLevel()) ~= "verbose" and "verbose" or "basic")
+        -- Old switch, kept: verbose on, or back to the level you had before.
+        local level = ns.DebugToggle(BargainBasementDB)
+        if level == "default" then ns.SetChatLevel(nil) else ChatLogSetTo(level) end
         ns.Print("Chat logging: " .. (ns.ChatLevel()) .. ".")
         ns.QueueRefresh()
     elseif cmd == "test" then

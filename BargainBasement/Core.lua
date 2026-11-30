@@ -70,10 +70,25 @@ function ns.DefaultChatLevel() return "off" end
 
 -- One-time upgrade: dev builds used to default to basic. A dev install with no saved choice keeps basic by
 -- saving it once; a flag makes sure it never runs again (so a later "off" or "default" sticks).
-function ns.UpgradeChatLog(db, dev)
+-- fresh = no saved data before this load: a new install starts at the default (off), even on a dev build.
+function ns.UpgradeChatLog(db, dev, fresh)
     if not db or db.chatLogUpgraded then return end
     db.chatLogUpgraded = true
+    if fresh then return end
     if dev and db.chatLog == nil and not db.debug then db.chatLog = "basic" end
+end
+
+-- /basement debug: verbose on (remembering the level before), or back to that level.
+-- Returns the new level; "default" means nothing saved (the build's default).
+function ns.DebugToggle(db)
+    local current = db.chatLog or (db.debug and "verbose") or nil
+    if current ~= "verbose" then
+        db.chatLogBefore = current or "default"
+        return "verbose"
+    end
+    local before = db.chatLogBefore or "basic" -- from before chatLogBefore was kept: the old behaviour
+    db.chatLogBefore = nil
+    return before
 end
 
 function ns.ChatLevel()

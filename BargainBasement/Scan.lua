@@ -473,8 +473,9 @@ ev:SetScript("OnEvent", function(_, event, ...)
     local a1 = ...
     if event == "ADDON_LOADED" then
         if a1 == ADDON_NAME then
+            local fresh = BargainBasementDB == nil
             BargainBasementDB = BargainBasementDB or {}
-            ns.UpgradeChatLog(BargainBasementDB, ns.IsDevBuild())
+            ns.UpgradeChatLog(BargainBasementDB, ns.IsDevBuild(), fresh)
         end
         -- FLB's change callback, once its API exists (it may load after us).
         ns.HookProviders(function() if next(items) then QueueRecheck(true, 1) end end)
