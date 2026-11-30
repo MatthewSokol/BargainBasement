@@ -67,6 +67,15 @@ The gate: `node tools/release-check.js`; `node tools/mechanic-report.js` reads M
 Versions come from the tag (the `.toc` says `@project-version@`); changes go under `## [Unreleased]` in
 `CHANGELOG.md`. `TESTING.md` is the standing next-release checklist. `package.ps1` builds
 `dist/BargainBasement-<version>.zip`; `node tools/verify-zip.js` checks it. Tag with a lightweight tag.
+
+**Shipping:** pushing a `vX.Y.Z` tag that's on main runs `.github/workflows/release.yml`: checks, the changelog entry
+(`tools/changelog-section.js`), the zip under pwsh on Linux, `verify-zip.js --version`, then `tools/cf-upload.js` to
+CurseForge as `CF_RELEASE_TYPE` (repo variable, `beta`), with the file ID and what's left (description,
+Images tab) in the run summary. Every candidate ships as a Beta once its `[beta]` rows pass; promoting to Release
+needs the user's go-ahead, and the first Release is 1.0.0. Versions are plain X.Y.Z. A manual run (or a branch push
+that touches the release files) is a dry run. Repo variables `CF_GAME_VERSION=1.60.1`, `CF_RELEASE_TYPE=beta`; the
+`CF_API_KEY` secret is the user's. `.pkgmeta` stays for reference, but CurseForge's GitHub packaging webhook must
+not be connected (one uploader). `.github/workflows/checks.yml` runs the Lua and pipe checks on every push.
 Screenshots must not show character or player names.
 
 ## Notes

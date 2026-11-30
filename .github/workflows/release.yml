@@ -1,0 +1,75 @@
+# Release: a pushed vX.Y.Z tag on main builds the zip with package.ps1, checks it and uploads it to CurseForge as
+# CF_RELEASE_TYPE (a repository variable; beta while the mod is in Beta). Push the tag only after the checklist's
+# [beta] rows pass (TESTING.md). Promoting a Beta to Release is the user's call.
+# Run it by hand (Actions > Release > Run workflow, or gh workflow run release.yml) for a dry run: a test build,
+# checked, and the CurseForge token and game version checked; nothing is uploaded.
+# Only one uploader: CurseForge's GitHub packaging webhook must not be connected to this repo.
+name: Release
+# A branch push that changes the release files is a dry run too (a manual run needs the workflow on main first).
+on:
+  push:
+    tags: ["v[0-9]*"]
+    branches: ["**"]
+    paths: [".github/workflows/release.yml", "tools/cf-upload.js", "tools/verify-zip.js", "tools/changelog-section.js", "package.ps1"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Dry run: the CHANGELOG entry to build (empty = the newest release entry). Nothing is uploaded."
+        required: false
+        default: ""
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      INPUT_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+            v="${GITHUB_REF_NAME#v}"; echo "DRY=" >> "$GITHUB_ENV"
+          else
+            v="$INPUT_VERSION"; [ -n "$v" ] || v=$(grep -m1 -oP '^## \[\K[0-9]+\.[0-9]+\.[0-9]+(?=\])' CHANGELOG.md)
+            echo "DRY=--dry-run" >> "$GITHUB_ENV"
+          fi
+          echo "$v" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::version '$v' is not plain X.Y.Z"; exit 1; }
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - name: Checks
+        run: |
+          for f in BargainBasement/*.lua; do node tools/check.js "$f" || exit 1; done
+          node tools/pipes.js BargainBasement
+      - name: Changelog entry
+        run: mkdir -p dist && node tools/changelog-section.js "$VERSION" > "dist/BargainBasement-$VERSION-changelog.md"
+      - name: Build the zip
+        shell: pwsh
+        run: if ($env:GITHUB_REF_TYPE -eq 'tag') { ./package.ps1 } else { ./package.ps1 -Version $env:VERSION }
+      - run: node tools/verify-zip.js "dist/BargainBasement-$VERSION.zip" --version "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BargainBasement-${{ env.VERSION }}
+          path: dist/BargainBasement-*
+      - name: Upload to CurseForge
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
+          CF_GAME_VERSION: ${{ vars.CF_GAME_VERSION }}
+          CF_GAME_VERSION_ID: ${{ vars.CF_GAME_VERSION_ID }}
+          CF_RELEASE_TYPE: ${{ vars.CF_RELEASE_TYPE }}
+        run: >-
+          node tools/cf-upload.js "dist/BargainBasement-$VERSION.zip" --version "$VERSION"
+          --changelog "dist/BargainBasement-$VERSION-changelog.md" $DRY
+      - name: What's left for you
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+          CF_RELEASE_TYPE: ${{ vars.CF_RELEASE_TYPE }}
+        run: bash tools/release-summary.sh
