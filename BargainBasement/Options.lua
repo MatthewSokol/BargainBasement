@@ -231,7 +231,7 @@ local function BuildContent()
         function(on) ns.SetFlag("autoOpenTab", on) end, "Off: open it from its icon on the AH's right edge. Also /basement autoopen.")
     auto:SetPoint("TOPLEFT", waitL, "BOTTOMLEFT", -4, -12)
 
-    -- Chat logging and self-tests
+    -- Chat logging
     local logL = Label(c, "Chat logging:", "GameFontHighlight")
     logL:SetPoint("TOPLEFT", auto, "BOTTOMLEFT", 4, -18)
     local log = ns.CreateChatLogDropdown and ns.CreateChatLogDropdown(c)
@@ -240,12 +240,6 @@ local function BuildContent()
         log:SetPoint("LEFT", logL, "RIGHT", 10, 0)
         Keep(log, function() return (ns.ChatLevel()) end)
     end
-    local test = CreateFrame("Button", nil, c, "UIPanelButtonTemplate")
-    test:SetSize(140, 22)
-    test:SetPoint("TOPLEFT", logL, "BOTTOMLEFT", 0, -18)
-    test:SetText("Run self-tests")
-    test:SetScript("OnClick", function() if ns.RunTests then ns.RunTests() end end)
-    Tip(test, "Self-tests", "Checks Bargain Basement's logic and the game APIs it uses. Never scans, buys or changes settings. Also /basement test.")
 
     c:SetScript("OnShow", ns.RefreshOptions)
     return c

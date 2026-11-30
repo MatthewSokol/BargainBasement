@@ -74,7 +74,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.3.3 Every option shows your saved value, nothing is cut off or overlapping, and each control's tooltip makes sense
 - [ ] 2.2.3.4 With results showing: a lower price cap or turning Bags off changes the list at once; a wider level range shows up at the next scan
 - [ ] 2.2.3.5 Changing Bags, Repeat, BiS source or Spec in the page shows in the options, and the other way round
-- [ ] 2.2.3.6 "Run self-tests" in the options runs them (same result as `/basement test`), including "Options page registered"
+- [ ] 2.2.3.6 `/basement test` passes, including "Options page registered"
 
 </details>
 
