@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-30
+
 ### Changed
 - Bargain Basement no longer opens by itself with the Auction House: click its icon on the AH's right edge (a side
   tab, like All The Things') to open it beside the AH, and again to close it. `/basement`,
