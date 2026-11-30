@@ -18,13 +18,14 @@ Every row starts with an outline id (`1.2`, `2.2.1.3`).
 - **Untagged:** your rows, done in game (layout, text, matching Pawn's arrows).
 
 **Tiers** (a tag after each row's id):
-- **`[beta]`**: the bar for a CurseForge Beta: clean install, upgrade from the last release, a quick test of the core
-  feature and of each new feature, screenshots when the change shows in them. A Beta ships once these pass with no
+- **`[beta]`** (about 5 rows): the bar for a CurseForge Beta: clean install, upgrade from the last release, one quick
+  test of the core feature, one of a new feature, screenshots when the change shows in them. A Beta ships once these pass with no
   blocking bug.
-- **`[release]`**: the bar for promoting that Beta to Release (your go-ahead): the new features' main rows, and every
-  upgrade row for a major that changes saved data, with no open problem and a few days in Beta without a new bug.
+- **`[release]`** (about 3 to 8 rows): the bar for promoting that Beta to Release (your go-ahead): the new features'
+  main rows, and upgrade rows only for a major that changes saved data, with no open problem and a few days in Beta without a new bug.
 - **`[backlog]`**: everything else (edge cases, long-running behavior). It never blocks; a failure becomes a fix in
-  the next Beta.
+  the next Beta. Rows that need another player, or can't be tested yet, go here too. The automated rows (stage 1,
+  self-tests, Lua errors) still run on every candidate: `pipeline.js loop` and the gate (2.3.1) cover them.
 
 Feature ideas aren't test rows: they live in [BACKLOG.md](BACKLOG.md).
 
@@ -34,9 +35,9 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <details open>
 <summary><b>1 Stage 1: automated</b> · 0 / 3</summary>
 
-- [ ] 1.1 [beta] `pipeline.js loop` passes (bracket and pipe checks, install, installed copy verified) `auto executed · after each change` `auto validated`
-- [ ] 1.2 [beta] Mechanic, if installed: `addon.validate` (TOC), `addon.lint`, `addon.deprecations` are clean `auto executed · before smoke` `auto validated`
-- [ ] 1.3 [beta] `package.ps1 -Version <v>` and `node tools/verify-zip.js` pass `auto executed · release prep` `auto validated`
+- [ ] 1.1 [backlog] `pipeline.js loop` passes (bracket and pipe checks, install, installed copy verified) `auto executed · after each change` `auto validated`
+- [ ] 1.2 [backlog] Mechanic, if installed: `addon.validate` (TOC), `addon.lint`, `addon.deprecations` are clean `auto executed · before smoke` `auto validated`
+- [ ] 1.3 [backlog] `package.ps1 -Version <v>` and `node tools/verify-zip.js` pass `auto executed · release prep` `auto validated`
 
 </details>
 
@@ -46,14 +47,14 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 8</summary>
 
-- [ ] 2.1.1 [beta] Self-tests pass at login (journal `smoke-selftest`) `auto validated`
-- [ ] 2.1.2 [beta] No Lua errors from Bargain Basement in BugGrabber `auto validated`
-- [ ] 2.1.4 [release] Chat logging: the Chat log dropdown (bottom right) shows your saved level (basic, kept from before; a fresh install shows Off) and offers Off, Basic, Verbose (dev build); at Basic a scan prints "Scanning gear for levels ..." and "Scan done: ..."; Off silences those but not purchases or warnings; `/basement log` names the level (journal `sm-chatlog`) `auto validated`
+- [ ] 2.1.1 [backlog] Self-tests pass at login (journal `smoke-selftest`) `auto validated`
+- [ ] 2.1.2 [backlog] No Lua errors from Bargain Basement in BugGrabber `auto validated`
+- [ ] 2.1.4 [backlog] Chat logging: the Chat log dropdown (bottom right) shows your saved level (basic, kept from before; a fresh install shows Off) and offers Off, Basic, Verbose (dev build); at Basic a scan prints "Scanning gear for levels ..." and "Scan done: ..."; Off silences those but not purchases or warnings; `/basement log` names the level (journal `sm-chatlog`) `auto validated`
 - [ ] 2.1.5 [backlog] Bare command and help: `/basement` opens the Bargain Basement page with the AH open, a 3-line quick start with it closed; `/basement help` and `/bbase ?` list the commands; `/basement foo` prints one "Unknown command" line (journal `sm-help`)
 - [ ] 2.1.6 [beta] Clean install (`wow-env.js profile clean --addon BargainBasement`): loads with no errors, defaults shown in the options (chat logging Off, ItemTree or the first installed source, Bags off)
 - [ ] 2.1.7 [beta] Upgrade from 0.1.0 (`wow-env.js profile upgrade --addon BargainBasement --from v0.1.0`): your saved settings, spec choice and chat logging level are kept
 - [ ] 2.1.8 [beta] Core: Scan finds results and one Buy click buys the top row (journal `acc-scan`, `acc-lookups`, `acc-buy`; needs some gold) `auto validated`
-- [ ] 2.1.3 [release] `/basement settings`, `options` and `config` (and `/bbase settings`) open the options window; `/basement settings list` lists every setting with the command that changes it
+- [ ] 2.1.3 [backlog] `/basement settings`, `options` and `config` (and `/bbase settings`) open the options window; `/basement settings list` lists every setting with the command that changes it
 
 </details>
 
@@ -63,20 +64,20 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <details open>
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 0 / 6</summary>
 
-- [ ] 2.2.1.1 [release] Opening the AH doesn't open Bargain Basement; its icon sits on the AH's right edge (below ATT's, when it's installed), with a "Bargain Basement" tooltip
-- [x] 2.2.1.2 [beta] Clicking the icon opens the page docked to the right of the AH, and the side icons move to its right edge; clicking again closes it (you, 2026-11-30)
+- [ ] 2.2.1.1 [backlog] Opening the AH doesn't open Bargain Basement; its icon sits on the AH's right edge (below ATT's, when it's installed), with a "Bargain Basement" tooltip
+- [x] 2.2.1.2 [release] Clicking the icon opens the page docked to the right of the AH, and the side icons move to its right edge; clicking again closes it (you, 2026-11-30)
 - [x] 2.2.1.3 [release] With ATT: opening Bargain Basement closes ATT's list, and opening ATT's closes Bargain Basement (you, 2026-11-30)
-- [ ] 2.2.1.4 [release] `/basement` (or `show`), `hide`, `toggle` and the "Open or close Bargain Basement" key open and close it; `/basement autoopen` on opens it with the AH, off (the default) doesn't
+- [ ] 2.2.1.4 [backlog] `/basement` (or `show`), `hide`, `toggle` and the "Open or close Bargain Basement" key open and close it; `/basement autoopen` on opens it with the AH, off (the default) doesn't
 - [ ] 2.2.1.5 [backlog] A scan keeps running while the page is closed; opening it again shows the results; Repeat waits while it's closed
-- [ ] 2.2.1.6 [release] Inside the AH nothing is cut off or overlapping: both dropdowns, the warning line, Buy top, Chat log
+- [ ] 2.2.1.6 [backlog] Inside the AH nothing is cut off or overlapping: both dropdowns, the warning line, Buy top, Chat log
 
 </details>
 
 <details open>
 <summary><b>2.2.2 Chat logging: fresh installs, /basement debug (#16)</b> · 0 / 2</summary>
 
-- [ ] 2.2.2.1 [release] `/basement debug` turns verbose on; typing it again goes back to the level you had (basic stays basic, off stays off) · auto validated (self-test logic.chatlog)
-- [ ] 2.2.2.2 [beta] Your saved chat logging level is unchanged after installing this build (Chat log dropdown shows it)
+- [ ] 2.2.2.1 [backlog] `/basement debug` turns verbose on; typing it again goes back to the level you had (basic stays basic, off stays off) · auto validated (self-test logic.chatlog)
+- [ ] 2.2.2.2 [backlog] Your saved chat logging level is unchanged after installing this build (Chat log dropdown shows it)
 
 </details>
 
@@ -85,7 +86,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 
 - [ ] 2.2.3.1 [beta] The cog at the top right of the Bargain Basement page opens the options window and the AH stays open; Esc or X closes it
 - [ ] 2.2.3.2 [release] `/basement config`, `settings` and `options` open the same window; Options > AddOns > Bargain Basement shows the same options
-- [ ] 2.2.3.3 [release] Every option shows your saved value, nothing is cut off or overlapping, and each control's tooltip makes sense
+- [ ] 2.2.3.3 [backlog] Every option shows your saved value, nothing is cut off or overlapping, and each control's tooltip makes sense
 - [ ] 2.2.3.4 [release] With results showing: a lower price cap or turning Bags off changes the list at once; a wider level range shows up at the next scan
 - [ ] 2.2.3.5 [backlog] Changing Bags, Repeat, BiS source or Spec in the page shows in the options, and the other way round
 - [ ] 2.2.3.6 [backlog] `/basement test` passes, including "Options page registered"
@@ -97,7 +98,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <details open>
 <summary><b>2.3 Gate</b> · 0 / 1</summary>
 
-- [ ] 2.3.1 [beta] `node tools/release-check.js` is GREEN after the game exits `auto executed · game exit` `auto validated`
+- [ ] 2.3.1 [release] `node tools/release-check.js` is GREEN after the game exits `auto executed · game exit` `auto validated`
 
 </details>
 
@@ -107,7 +108,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <summary><b>3 Stage 3: release</b> · 0 / 3</summary>
 
 - [ ] 3.1 [beta] Screenshots in `docs/screenshots/` show the Bargain Basement side tab (retake: 0.1.1 added it) and no character, player or seller names
-- [ ] 3.3 [release] README "What makes Bargain Basement different": every bullet still true against the most-used gear-upgrade addons (re-check, no names, no "the only"); `lint-listing.js docs/listing.md --readme README.md` has no differences warning
-- [ ] 3.2 [beta] Tag `v<version>` pushed as a CurseForge Beta once the beta rows pass (standing OK); promoting it to Release needs your go-ahead; CurseForge upload checked
+- [ ] 3.3 [backlog] README "What makes Bargain Basement different": every bullet still true against the most-used gear-upgrade addons (re-check, no names, no "the only"); `lint-listing.js docs/listing.md --readme README.md` has no differences warning
+- [ ] 3.2 [release] Tag `v<version>` pushed as a CurseForge Beta once the beta rows pass (standing OK); promoting it to Release needs your go-ahead; CurseForge upload checked
 
 </details>
