@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+- An options window: price cap, gear levels, upgrade source, spec, bags, non-upgrades, hiding a bought slot,
+  Repeat, opening with the AH, chat logging and the self-tests. Open it with the cog on the Bargain Basement page,
+  `/basement config` (also `settings` or `options`), or Options > AddOns > Bargain Basement. Changes apply at once,
+  without reopening the AH. `/basement settings list` prints the settings, as `/basement settings` did before.
+
 ## [1.0.0] - 2026-12-06
 
 ### Changed

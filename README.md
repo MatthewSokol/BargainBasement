@@ -90,7 +90,9 @@ Every character, player and seller name is hidden or left out of these screensho
 
 ## Commands
 
-`/basement settings` (or `options`) shows your settings and how to change each one.
+**Options:** the cog at the top right of the Bargain Basement page, `/basement config` (also `settings` or `options`),
+or the game's Options > AddOns > Bargain Basement. Changes apply at once. `/basement settings list` prints them.
+
 `/basement` alone opens the Bargain Basement page (or a quick start when the AH is closed); `/basement help` (also `/bbase`;
 `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`, `hidebought`,
 `provider`, `spec`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (the page; also a key binding), `autoopen`, `log off|basic|verbose` (chat logging, also the Chat log dropdown; off by default), `test`.

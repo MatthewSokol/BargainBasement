@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (0.1.0): **2 changes, 8 rows** (under 2.2).
+**Waiting since the last release** (0.1.0): **3 changes, 14 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -30,7 +30,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 14</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 20</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 5</summary>
@@ -39,12 +39,12 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.1.2 No Lua errors from Bargain Basement in BugGrabber `auto validated`
 - [ ] 2.1.4 Chat logging: the Chat log dropdown (bottom right) shows your saved level (basic, kept from before; a fresh install shows Off) and offers Off, Basic, Verbose (dev build); at Basic a scan prints "Scanning gear for levels ..." and "Scan done: ..."; Off silences those but not purchases or warnings; `/basement log` names the level (journal `sm-chatlog`) `auto validated`
 - [ ] 2.1.5 Bare command and help: `/basement` opens the Bargain Basement page with the AH open, a 3-line quick start with it closed; `/basement help` and `/bbase ?` list the commands; `/basement foo` prints one "Unknown command" line (journal `sm-help`)
-- [ ] 2.1.3 `/basement settings` and `/basement options` (and `/bbase settings`) list every setting with the command that changes it
+- [ ] 2.1.3 `/basement settings`, `options` and `config` (and `/bbase settings`) open the options window; `/basement settings list` lists every setting with the command that changes it
 
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 0 / 8</summary>
+<summary><b>2.2 Changes since the last release</b> · 0 / 14</summary>
 
 <details open>
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 0 / 6</summary>
@@ -63,6 +63,18 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 
 - [ ] 2.2.2.1 `/basement debug` turns verbose on; typing it again goes back to the level you had (basic stays basic, off stays off) · auto validated (self-test logic.chatlog)
 - [ ] 2.2.2.2 Your saved chat logging level is unchanged after installing this build (Chat log dropdown shows it)
+
+</details>
+
+<details open>
+<summary><b>2.2.3 Options window (#17)</b> · 0 / 6</summary>
+
+- [ ] 2.2.3.1 The cog at the top right of the Bargain Basement page opens the options window and the AH stays open; Esc or X closes it
+- [ ] 2.2.3.2 `/basement config`, `settings` and `options` open the same window; Options > AddOns > Bargain Basement shows the same options
+- [ ] 2.2.3.3 Every option shows your saved value, nothing is cut off or overlapping, and each control's tooltip makes sense
+- [ ] 2.2.3.4 With results showing: a lower price cap or turning Bags off changes the list at once; a wider level range shows up at the next scan
+- [ ] 2.2.3.5 Changing Bags, Repeat, BiS source or Spec in the page shows in the options, and the other way round
+- [ ] 2.2.3.6 "Run self-tests" in the options runs them (same result as `/basement test`), including "Options page registered"
 
 </details>
 

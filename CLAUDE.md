@@ -33,6 +33,13 @@ tab (`BargainBasementSideTab`, `QuestLogTabButtonTemplate`), like All The Things
 `AuctionHouseFrameTabSideBar` (`.Tabs`, `.selTab`): opening ours closes the open one, and the side bar moves to the
 right edge of the open page. The tab is made a frame after the first `AUCTION_HOUSE_SHOW`, after ATT's.
 
+## Options (Options.lua)
+
+One set of controls, built at PLAYER_LOGIN, hosted by the Options > AddOns canvas page or the standalone
+`BargainBasementOptionsFrame` (the cog, `/basement config|settings|options`), whichever shows; the window keeps the
+AH open. Every change goes through the setters there (`ns.SetCapMult`, `SetLevelsBelow`, `SetFlag`, ...), which the
+slash commands use too: they re-judge the cached results at once (`ns.Reconsider`) and refresh the page and options.
+
 ## Value (Value.lua)
 
 Net cost = AH price - vendor price. Sort: gear upgrades by upgrade % per copper of net cost (free first, empty

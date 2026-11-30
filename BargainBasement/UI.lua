@@ -142,6 +142,7 @@ local function WarningLine()
 end
 
 function ui.Refresh()
+    if ns.RefreshOptions then ns.RefreshOptions() end
     local p = ui.panel
     if not (p and p:IsShown()) then return end
     p.status:SetText(StatusLine())
@@ -194,7 +195,7 @@ end
 
 local function Icon(tex) return tex and ("|T" .. tex .. ":16:16|t ") or "" end
 
-local function SourceText(key)
+function ns.SourceText(key)
     if key == "none" then return "No upgrade check" end
     if key == "auto" then
         local p = ns.Provider()
@@ -214,11 +215,11 @@ end
 function ui.UpdateSource()
     local dd = ui.panel and ui.panel.source
     if not (dd and dd.GenerateMenu) then return end
-    local text = SourceText(ns.DB("provider"))
+    local text = ns.SourceText(ns.DB("provider"))
     if text ~= ui.sourceText then ui.sourceText = text; dd:GenerateMenu() end
 end
 
-local function CreateSourceDropdown(p)
+function ns.CreateSourceDropdown(p)
     local ok, dd = pcall(CreateFrame, "DropdownButton", nil, p, "WowStyle1DropdownTemplate")
     if not ok or not dd or not dd.SetupMenu then return nil end -- older client: /basement provider still works
     dd:SetWidth(160)
@@ -226,17 +227,17 @@ local function CreateSourceDropdown(p)
     local function IsSelected(key) return ns.DB("provider") == key end
     dd:SetupMenu(function(_, root)
         root:CreateTitle("Upgrades judged by")
-        root:CreateRadio(SourceText("auto"), IsSelected, ns.SetProvider, "auto")
+        root:CreateRadio(ns.SourceText("auto"), IsSelected, ns.SetProvider, "auto")
         for _, s in ipairs(ns.PROVIDERS) do
             local ok, why = ns.ProviderAvailable(s)
-            local text = ok and SourceText(s.key) or ("|cff888888" .. ns.PROVIDER_NAMES[s.id] .. " (" .. why .. ")|r")
+            local text = ok and ns.SourceText(s.key) or ("|cff888888" .. ns.PROVIDER_NAMES[s.id] .. " (" .. why .. ")|r")
             -- SetProvider refuses an unavailable source too, in case the menu lets the click through.
             local r = root:CreateRadio(text, IsSelected, ns.SetProvider, s.key)
             if not ok and r.SetEnabled then r:SetEnabled(false) end
         end
-        root:CreateRadio(SourceText("none"), IsSelected, ns.SetProvider, "none")
+        root:CreateRadio(ns.SourceText("none"), IsSelected, ns.SetProvider, "none")
     end)
-    if dd.SetSelectionTranslator then dd:SetSelectionTranslator(function(sel) return SourceText(sel.data) end) end
+    if dd.SetSelectionTranslator then dd:SetSelectionTranslator(function(sel) return ns.SourceText(sel.data) end) end
     dd:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:SetText("BiS source")
@@ -312,6 +313,21 @@ local function CreatePanel()
     title:SetText("Bargain Basement")
     p:SetScript("OnShow", function() ns.QueueRefresh() end)
 
+    local cog = CreateFrame("Button", nil, p)
+    cog:SetSize(18, 18)
+    cog:SetPoint("TOPRIGHT", -8, -4)
+    cog:SetNormalTexture("Interface\\Buttons\\UI-OptionsButton")
+    cog:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    cog:SetScript("OnClick", function() ns.OpenOptions() end)
+    cog:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Options")
+        GameTooltip:AddLine("Price cap, gear levels, upgrade source, spec, bags, Repeat, chat logging. Also /basement config and Options > AddOns.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    cog:SetScript("OnLeave", GameTooltip_Hide)
+    p.cog = cog
+
     local scanBtn = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
     scanBtn:SetSize(80, 22)
     scanBtn:SetPoint("TOPLEFT", 10, -28)
@@ -345,7 +361,7 @@ local function CreatePanel()
     bl:SetPoint("LEFT", bc, "RIGHT", 0, 0)
     bl:SetText("Bags")
 
-    p.source = CreateSourceDropdown(p)
+    p.source = ns.CreateSourceDropdown(p)
     p.spec = ns.CreateSpecDropdown and ns.CreateSpecDropdown(p, p.source)
     -- Labels in a right-aligned column, left of each dropdown.
     local function Label(dd, text)
@@ -436,7 +452,7 @@ end)
 ---------------------------------------------------------------------------
 
 local HELP = {
-    "/basement settings - your settings and how to change them (also: options)",
+    "/basement config - the options window (also: settings, options; Options > AddOns)   /basement settings list - print them",
     "/basement scan - scan the AH (the AH must be open)",
     "/basement cap <x> - pay at most x times the vendor price (now %s)",
     "/basement plus <money> - plus this much on top, e.g. 50s or 0 (now %s)",
@@ -454,7 +470,7 @@ local HELP = {
 
 -- /basement help (or ?): every command, one line each.
 function ns.PrintHelp()
-    ns.Print("commands (/basement settings shows your settings):")
+    ns.Print("commands (/basement config opens the options):")
     print(HELP[1])
     print(HELP[2])
     print(HELP[3]:format(ns.DB("capMult")))
@@ -472,7 +488,7 @@ function ns.PrintHelp()
     print(HELP[14]:format((ns.ChatLevel())))
 end
 
--- No settings window: /basement settings (or options) prints each setting and the command that changes it.
+-- /basement settings list: each setting and the command that changes it (the options window is /basement config).
 -- The upgrade source and Bags can also be changed in the window.
 function ns.PrintSettings()
     local onoff = function(k) return ns.DB(k) and "on" or "off" end
@@ -501,21 +517,18 @@ function ns.BareCommand()
     if ui.panel and AuctionHouseFrame and AuctionHouseFrame:IsShown() then ns.ShowTab() return end
     ns.Print("finds gear upgrades on the Auction House at or near vendor price.")
     print("  Open the Auction House and click the Bargain Basement icon on its right edge. Click Scan, then Buy (one item per click).")
-    print("  /basement help lists the commands; /basement settings shows your settings.")
+    print("  /basement help lists the commands; /basement config opens the options.")
 end
 
 local SETTINGS_WORDS = { settings = true, options = true, config = true }
 
-local function Changed()
-    if ns.Reconsider then ns.Reconsider() end
-    ns.Print("Click Scan to look up listings that qualify now.")
-end
 
 -- Bags on/off: hides or shows the bag rows at once; a rescan finds bags that weren't scanned.
 function ns.SetScanBags(on)
     BargainBasementDB.scanBags = on and true or false
     ns.Print("Bags are " .. (on and "scanned (click Scan to find them)" or "not scanned") .. ".")
     if ns.Reconsider then ns.Reconsider() end
+    if ns.RefreshOptions then ns.RefreshOptions() end
 end
 
 SLASH_BARGAINBASEMENT1, SLASH_BARGAINBASEMENT2 = "/basement", "/bbase"
@@ -526,19 +539,18 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
     elseif cmd == "help" or cmd == "?" then
         ns.PrintHelp()
         if ns.Journal then ns.Journal("sm-help", true, "help") end
-    elseif SETTINGS_WORDS[cmd] then ns.PrintSettings()
+    elseif SETTINGS_WORDS[cmd] then if rest == "list" then ns.PrintSettings() else ns.OpenOptions() end
     elseif cmd == "scan" then ns.StartScan()
     elseif cmd == "cap" and tonumber(rest) and tonumber(rest) > 0 then
-        db.capMult = tonumber(rest); ns.Print("Cap: " .. ns.CapText()); Changed()
+        ns.SetCapMult(rest); ns.Print("Cap: " .. ns.CapText())
     elseif cmd == "plus" and ns.ParseMoney(rest) then
-        db.capPlus = ns.ParseMoney(rest); ns.Print("Cap: " .. ns.CapText()); Changed()
+        ns.SetCapPlus(ns.ParseMoney(rest)); ns.Print("Cap: " .. ns.CapText())
     elseif cmd == "ahead" and tonumber(rest) then
-        db.levelsAhead = math.max(0, math.floor(tonumber(rest))); ns.Print("Levels ahead: " .. db.levelsAhead); Changed()
+        ns.SetLevelsAhead(math.max(0, tonumber(rest))); ns.Print("Levels ahead: " .. db.levelsAhead)
     elseif cmd == "below" and (rest == "all" or tonumber(rest)) then
-        db.levelsBelow = rest == "all" and -1 or math.max(0, math.floor(tonumber(rest)))
+        ns.SetLevelsBelow(rest == "all" and -1 or math.max(0, tonumber(rest)))
         ns.Print("Gear scanned: " .. (db.levelsBelow < 0 and "any level" or ("your level down to " .. db.levelsBelow .. " lower"))
             .. ".")
-        Changed()
     elseif cmd == "provider" and (rest == "auto" or rest == "pawn" or rest == "lof" or rest == "flb" or rest == "itemtree" or rest == "none") then
         if ns.SetProvider(rest) then
             local p, why = ns.Provider()
@@ -555,22 +567,21 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
             ns.Print("Spec: " .. ns.SpecText(ns.ChosenSpecKey() or "auto") .. ". Change: /basement spec auto||" .. table.concat(keys, "||"))
         end
     elseif cmd == "hidebought" then
-        db.hideBoughtSlot = not ns.DB("hideBoughtSlot")
+        ns.SetFlag("hideBoughtSlot", not ns.DB("hideBoughtSlot"))
         ns.Print("After a purchase, that slot's other rows are " .. (db.hideBoughtSlot and "hidden until the AH opens again" or "kept") .. ".")
         ns.QueueRefresh()
     elseif cmd == "bags" then
         ns.SetScanBags(not ns.DB("scanBags"))
     elseif cmd == "all" then
-        db.showAll = not ns.DB("showAll"); ns.Print("Non-upgrades are " .. (db.showAll and "listed" or "hidden") .. ".")
-        ns.QueueRefresh()
+        ns.SetFlag("showAll", not ns.DB("showAll")); ns.Print("Non-upgrades are " .. (db.showAll and "listed" or "hidden") .. ".")
     elseif cmd == "repeat" then
         local a, b = rest:match("^(%S*)%s*(%S*)$")
         if a == "idle" and tonumber(b) then
-            db.contScanIdle = math.max(1, math.floor(tonumber(b))); ns.Print("Continual scanning stops after " .. db.contScanIdle .. " idle minutes.")
+            ns.SetRepeatIdle(b); ns.Print("Continual scanning stops after " .. db.contScanIdle .. " idle minutes.")
         elseif tonumber(a) then
-            db.contScanWait = math.max(5, math.floor(tonumber(a))); ns.Print("Continual scanning waits " .. db.contScanWait .. "s between scans.")
+            ns.SetRepeatWait(a); ns.Print("Continual scanning waits " .. db.contScanWait .. "s between scans.")
         else
-            ns.SetRepeat(not ns.DB("contScan")); ns.Print("Continual scanning " .. (db.contScan and "on" or "off") .. ".")
+            ns.SetRepeat(not ns.DB("contScan")); ns.QueueRefresh(); ns.Print("Continual scanning " .. (db.contScan and "on" or "off") .. ".")
         end
     elseif cmd == "show" or cmd == "hide" or cmd == "toggle" then
         if not (ui.panel and AuctionHouseFrame and AuctionHouseFrame:IsShown()) then ns.Print("Open the Auction House first.")
@@ -578,7 +589,7 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         elseif cmd == "show" then ns.ShowTab()
         else ns.HideTab() end
     elseif cmd == "autoopen" then
-        db.autoOpenTab = not ns.DB("autoOpenTab")
+        ns.SetFlag("autoOpenTab", not ns.DB("autoOpenTab"))
         ns.Print("Bargain Basement " .. (db.autoOpenTab and "opens with the AH" or "opens from its side tab only") .. ".")
     elseif cmd == "log" then
         if rest == "" then

@@ -18,6 +18,7 @@ Buy.lua
 UI.lua
 Tab.lua
 SpecUI.lua
+Options.lua
 Journal.lua
 Tests.lua
 Mechanic.lua

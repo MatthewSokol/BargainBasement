@@ -266,6 +266,8 @@ Add("client.items", "Item, tooltip and list API", "Client", function()
     c.ok("UnitGUID (spec saved per character)", type(UnitGUID) == "function")
     local tmpl = C_XMLUtil and C_XMLUtil.GetTemplateInfo and C_XMLUtil.GetTemplateInfo("QuestLogTabButtonTemplate")
     if not tmpl then c.warn("QuestLogTabButtonTemplate", "missing: the side tab is a plain icon button") end
+    if not (Settings and Settings.RegisterCanvasLayoutCategory) then c.warn("Settings.RegisterCanvasLayoutCategory", "missing: no Options > AddOns page; the cog and /basement config still open the options") end
+    c.ok("Options page registered (Options > AddOns)", ns.OptionsCategory and ns.OptionsCategory() ~= nil, "not registered")
     c.ok("Key binding labels (Bindings.xml)", type(BINDING_NAME_BARGAINBASEMENT_BUY) == "string")
     c.ok("ChatEdit_InsertLink (Link)", type(ChatEdit_InsertLink) == "function")
     if not (MenuUtil and MenuUtil.CreateContextMenu) then c.warn("MenuUtil.CreateContextMenu", "missing: right-click links instead of a menu") end
