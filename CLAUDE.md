@@ -76,6 +76,15 @@ needs the user's go-ahead, and the first Release is 1.0.0. Versions are plain X.
 that touches the release files) is a dry run. Repo variables `CF_GAME_VERSION=1.60.1`, `CF_RELEASE_TYPE=beta`; the
 `CF_API_KEY` secret is the user's. `.pkgmeta` stays for reference, but CurseForge's GitHub packaging webhook must
 not be connected (one uploader). `.github/workflows/checks.yml` runs the Lua and pipe checks on every push.
+
+**Beta, then promote:** every candidate ships as a **Beta** (`CF_RELEASE_TYPE` stays `beta`), pushed by Claude once
+its beta rows pass (the user's standing OK, unless the check shows a blocking bug). A Beta reaches only players who
+opt in. After each upload the workflow makes a GitHub prerelease for the tag with the zip and a
+`CurseForge file: <id>` line, since CurseForge's API can't list a project's files. **Promoting** that Beta to Release
+needs the user's go-ahead, and keeps the same file and version:
+`gh workflow run promote.yml -f version=x.y.z -f dry_run=false` finds the id in the GitHub release, switches the
+CurseForge file to Release (`tools/cf-promote.js`, the upload API's `update-file`, not yet verified live) and marks
+the GitHub release as a full release. Its default dry run only finds the id and checks the token.
 Screenshots must not show character or player names.
 
 ## Notes

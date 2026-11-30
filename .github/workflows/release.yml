@@ -1,6 +1,7 @@
 # Release: a pushed vX.Y.Z tag on main builds the zip with package.ps1, checks it and uploads it to CurseForge as
 # CF_RELEASE_TYPE (a repository variable; beta while the mod is in Beta). Push the tag only after the checklist's
-# [beta] rows pass (TESTING.md). Promoting a Beta to Release is the user's call.
+# [beta] rows pass (TESTING.md). On a tag it also makes a GitHub release (a prerelease while it's a Beta) with the
+# zip and a "CurseForge file: <id>" line, which promote.yml reads. Promoting a Beta to Release is the user's call.
 # Run it by hand (Actions > Release > Run workflow, or gh workflow run release.yml) for a dry run: a test build,
 # checked, and the CurseForge token and game version checked; nothing is uploaded.
 # Only one uploader: CurseForge's GitHub packaging webhook must not be connected to this repo.
@@ -18,7 +19,7 @@ on:
         required: false
         default: ""
 permissions:
-  contents: read
+  contents: write # the GitHub release that keeps the CurseForge file id
 concurrency: release
 jobs:
   release:
@@ -58,6 +59,7 @@ jobs:
           name: BargainBasement-${{ env.VERSION }}
           path: dist/BargainBasement-*
       - name: Upload to CurseForge
+        id: upload
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
@@ -67,6 +69,18 @@ jobs:
         run: >-
           node tools/cf-upload.js "dist/BargainBasement-$VERSION.zip" --version "$VERSION"
           --changelog "dist/BargainBasement-$VERSION-changelog.md" $DRY
+      - name: GitHub release with the CurseForge file id
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE_ID: ${{ steps.upload.outputs.file_id }}
+          CF_RELEASE_TYPE: ${{ vars.CF_RELEASE_TYPE }}
+        run: |
+          { cat "dist/BargainBasement-$VERSION-changelog.md"; echo; echo "CurseForge file: $FILE_ID"; } > dist/github-release.md
+          pre=--prerelease; [ "${CF_RELEASE_TYPE:-beta}" = release ] && pre=
+          gh release create "$GITHUB_REF_NAME" "dist/BargainBasement-$VERSION.zip" \
+            --title "Bargain Basement $VERSION" --notes-file dist/github-release.md $pre
+          echo "CurseForge file: $FILE_ID (kept in the $GITHUB_REF_NAME GitHub release for promote.yml)" >> "$GITHUB_STEP_SUMMARY"
       - name: What's left for you
         if: github.ref_type == 'tag'
         env:
