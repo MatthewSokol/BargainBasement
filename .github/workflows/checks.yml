@@ -1,0 +1,21 @@
+# Offline checks on every push: the Lua block and bracket check for every file, and no bare | in chat text,
+# the same as the pipeline's check stage. In-game testing still happens in your game (TESTING.md).
+name: Checks
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Lua blocks and brackets balance
+        run: for f in BargainBasement/*.lua; do node tools/check.js "$f" || exit 1; done
+      - name: No bare pipes in chat text
+        run: node tools/pipes.js BargainBasement
