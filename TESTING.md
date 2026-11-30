@@ -38,7 +38,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.1.1 Self-tests pass at login (journal `smoke-selftest`) `auto validated`
 - [ ] 2.1.2 No Lua errors from Bargain Basement in BugGrabber `auto validated`
 - [ ] 2.1.4 Chat logging: the Chat log dropdown (bottom right) shows your saved level (basic, kept from before; a fresh install shows Off) and offers Off, Basic, Verbose (dev build); at Basic a scan prints "Scanning gear for levels ..." and "Scan done: ..."; Off silences those but not purchases or warnings; `/basement log` names the level (journal `sm-chatlog`) `auto validated`
-- [ ] 2.1.5 Bare command and help: `/basement` opens the Bargain Basement tab with the AH open, a 3-line quick start with it closed; `/basement help` and `/bbase ?` list the commands; `/basement foo` prints one "Unknown command" line (journal `sm-help`)
+- [ ] 2.1.5 Bare command and help: `/basement` opens the Bargain Basement page with the AH open, a 3-line quick start with it closed; `/basement help` and `/bbase ?` list the commands; `/basement foo` prints one "Unknown command" line (journal `sm-help`)
 - [ ] 2.1.3 `/basement settings` and `/basement options` (and `/bbase settings`) list every setting with the command that changes it
 
 </details>
@@ -47,13 +47,13 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <summary><b>2.2 Changes since the last release</b> · 0 / 6</summary>
 
 <details open>
-<summary><b>2.2.1 Bargain Basement as an AH tab (#15)</b> · 0 / 6</summary>
+<summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 0 / 6</summary>
 
-- [ ] 2.2.1.1 Opening the AH shows the Buy tab as usual (Bargain Basement doesn't open by itself); a "Bargain Basement" tab sits with the AH's tabs (after Auctioneer's, when it's installed)
-- [ ] 2.2.1.2 Clicking the tab shows the Bargain Basement page inside the AH; Buy, Sell, Auctions and other addons' tabs hide it again
-- [ ] 2.2.1.3 `/basement` (or `show`), `toggle` and the "Show or hide the window" key open the tab page; `hide` goes back to the Buy tab
-- [ ] 2.2.1.4 `/basement autoopen` on: opening the AH goes straight to the Bargain Basement tab; off again (the default): it doesn't
-- [ ] 2.2.1.5 A scan keeps running while you're on another tab; coming back shows its results; Repeat waits while the tab is hidden
+- [ ] 2.2.1.1 Opening the AH doesn't open Bargain Basement; its icon sits on the AH's right edge (below ATT's, when it's installed), with a "Bargain Basement" tooltip
+- [ ] 2.2.1.2 Clicking the icon opens the page docked to the right of the AH, and the side icons move to its right edge; clicking again closes it
+- [ ] 2.2.1.3 With ATT: opening Bargain Basement closes ATT's list, and opening ATT's closes Bargain Basement
+- [ ] 2.2.1.4 `/basement` (or `show`), `hide`, `toggle` and the "Open or close Bargain Basement" key open and close it; `/basement autoopen` on opens it with the AH, off (the default) doesn't
+- [ ] 2.2.1.5 A scan keeps running while the page is closed; opening it again shows the results; Repeat waits while it's closed
 - [ ] 2.2.1.6 Inside the AH nothing is cut off or overlapping: both dropdowns, the warning line, Buy top, Chat log
 
 </details>
@@ -72,7 +72,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <details open>
 <summary><b>3 Stage 3: release</b> · 0 / 3</summary>
 
-- [ ] 3.1 Screenshots in `docs/screenshots/` show the Bargain Basement tab (retake: 0.1.1 moved the window into the AH) and no character, player or seller names
+- [ ] 3.1 Screenshots in `docs/screenshots/` show the Bargain Basement side tab (retake: 0.1.1 added it) and no character, player or seller names
 - [ ] 3.3 README "What makes Bargain Basement different": every bullet still true against the most-used gear-upgrade addons (re-check, no names, no "the only"); `lint-listing.js docs/listing.md --readme README.md` has no differences warning
 - [ ] 3.2 Tag `v<version>` pushed only on your go-ahead; CurseForge upload checked
 

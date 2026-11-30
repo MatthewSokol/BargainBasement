@@ -21,7 +21,7 @@ end
 -- levelsBelow: scan gear needing at least your level minus this (-1 = any level); bags ignore it
 -- scanBags: also scan bags (any level), judged by slot count (off by default)
 -- hideBoughtSlot: after buying from the basement, leave that slot's rows out until the AH opens again
--- autoOpenTab: open the AH on the Bargain Basement tab (off: it opens on Buy, like the AH does)
+-- autoOpenTab: open the Bargain Basement page with the AH (off: only from its side tab)
 -- showAll: also list items that aren't upgrades (greyed), not only upgrades
 -- maxLookups: listings looked up per scan (cheapest-to-vendor ratio first)
 ns.DEFAULTS = {
@@ -164,4 +164,4 @@ ns.GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoIns
 -- Key Bindings labels (Bindings.xml). The binding system reads these globals by name.
 BINDING_HEADER_BARGAINBASEMENT = "Bargain Basement"
 BINDING_NAME_BARGAINBASEMENT_BUY = "Buy top listing (one per press)"
-BINDING_NAME_BARGAINBASEMENT_TOGGLE = "Open or leave the Bargain Basement tab"
+BINDING_NAME_BARGAINBASEMENT_TOGGLE = "Open or close Bargain Basement (AH side tab)"

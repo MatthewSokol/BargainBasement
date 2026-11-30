@@ -26,11 +26,12 @@ for every Lua file and `node tools/pipes.js BargainBasement` (a bare `|` in chat
   `API.md`; version >= 2): `GetGain(link)` -> gain over worn gear (nil = can't wear, 2nd result true = loading),
   `ScoreItem(link)`, `OnChanged(func)`. Its terms allow calling the API but not copying its weights or data.
 
-## The AH tab (Tab.lua)
+## The AH side tab (Tab.lua)
 
-The page (`BargainBasementFrame`, UI.lua) lives inside `AuctionHouseFrame` and is shown by its tab
-(`AuctionFrameTabBargainBasement`), the same way VendorFlip's Flipper tab works: Auctioneer's `AucAdvanced.AddTab`
-when it's loaded, otherwise our own tab after `ah.Tabs` with a `SetDisplayMode` hook that hides the page.
+The page (`BargainBasementFrame`, UI.lua) docks to the right of `AuctionHouseFrame` and is opened by an icon side
+tab (`BargainBasementSideTab`, `QuestLogTabButtonTemplate`), like All The Things' AH tab. It joins ATT's shared
+`AuctionHouseFrameTabSideBar` (`.Tabs`, `.selTab`): opening ours closes the open one, and the side bar moves to the
+right edge of the open page. The tab is made a frame after the first `AUCTION_HOUSE_SHOW`, after ATT's.
 
 ## Value (Value.lua)
 

@@ -252,7 +252,8 @@ Add("client.items", "Item, tooltip and list API", "Client", function()
     c.ok("FauxScrollFrame_Update", type(FauxScrollFrame_Update) == "function")
     if not (C_ClassTalents and C_Traits) then c.warn("C_ClassTalents / C_Traits", "missing: Auto spec uses your class's starter spec") end
     c.ok("UnitGUID (spec saved per character)", type(UnitGUID) == "function")
-    c.ok("PanelTemplates_DeselectTab (the AH tab)", type(PanelTemplates_DeselectTab) == "function")
+    local tmpl = C_XMLUtil and C_XMLUtil.GetTemplateInfo and C_XMLUtil.GetTemplateInfo("QuestLogTabButtonTemplate")
+    if not tmpl then c.warn("QuestLogTabButtonTemplate", "missing: the side tab is a plain icon button") end
     c.ok("Key binding labels (Bindings.xml)", type(BINDING_NAME_BARGAINBASEMENT_BUY) == "string")
     c.ok("ChatEdit_InsertLink (Link)", type(ChatEdit_InsertLink) == "function")
     if not (MenuUtil and MenuUtil.CreateContextMenu) then c.warn("MenuUtil.CreateContextMenu", "missing: right-click links instead of a menu") end
