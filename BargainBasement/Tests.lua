@@ -195,21 +195,25 @@ Add("logic.help", "Bare command, help and unknown words", "Logic", function()
     return c.result("Bare command and help work")
 end)
 
-Add("logic.settings", "settings and options open the settings, on every alias", "Logic", function()
+Add("logic.settings", "settings, options and config open the options, on every alias", "Logic", function()
     local c, handler = Checker(), SlashCmdList and SlashCmdList.BARGAINBASEMENT
     c.ok("/basement registered", SLASH_BARGAINBASEMENT1 == "/basement")
     c.ok("/bbase registered", SLASH_BARGAINBASEMENT2 == "/bbase")
     c.ok("slash handler", type(handler) == "function")
     if type(handler) ~= "function" then return c.result("") end
-    local real, calls = ns.PrintSettings, 0
-    ns.PrintSettings = function() calls = calls + 1 end
-    for _, word in ipairs({ "settings", "options", "  OPTIONS ", "Settings" }) do
-        local before = calls
+    -- Stubbed, so the test opens no window and prints nothing.
+    local realOpen, realPrint, opened, printed = ns.OpenOptions, ns.PrintSettings, 0, 0
+    ns.OpenOptions = function() opened = opened + 1 end
+    ns.PrintSettings = function() printed = printed + 1 end
+    for _, word in ipairs({ "settings", "options", "config", "  OPTIONS ", "Settings" }) do
+        local before = opened
         local ok, err = pcall(handler, word)
-        c.ok("'" .. word .. "'", ok and calls == before + 1, ok and "didn't show the settings" or tostring(err))
+        c.ok("'" .. word .. "'", ok and opened == before + 1, ok and "didn't open the options" or tostring(err))
     end
-    ns.PrintSettings = real
-    return c.result("Both words show the settings")
+    local ok, err = pcall(handler, "settings list")
+    c.ok("'settings list' prints them", ok and printed == 1, ok and "didn't print the settings" or tostring(err))
+    ns.OpenOptions, ns.PrintSettings = realOpen, realPrint
+    return c.result("Every alias opens the options")
 end)
 
 Add("logic.text", "Upgrade column text and order", "Logic", function()
