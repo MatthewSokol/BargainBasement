@@ -50,9 +50,11 @@ for (const name of fs.readdirSync(inst)) {
   const p = path.join(inst, name);
   if (!fs.statSync(p).isFile()) continue;
   // A release zip dates every file 00:00 UTC, so the modified time says little about when it was installed;
-  // the creation time (set when wow-env or install.js writes the file) does.
+  // the creation time (set when wow-env or install.js writes the file) does. That 00:00 UTC can even be later
+  // than now (a zip built on the next UTC day than yours), so a modified time in the future is ignored.
   const st = fs.statSync(p);
-  installedAt = Math.max(installedAt, st.mtimeMs, st.birthtimeMs || 0);
+  const modified = st.mtimeMs <= Date.now() ? st.mtimeMs : 0;
+  installedAt = Math.max(installedAt, modified, st.birthtimeMs || 0);
   if (argv.includes("--no-match")) continue;
   const r = path.join(repo, name);
   if (!fs.existsSync(r)) console.log(`  note: ${name} is only in the installed copy`);
