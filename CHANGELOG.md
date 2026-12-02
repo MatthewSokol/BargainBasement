@@ -10,6 +10,8 @@
   `/basement show|hide|toggle` and the key binding do the same; `/basement autoopen` opens it with the AH.
 
 ### Fixed
+- The self-test of your equipped gear no longer fails on a ring, trinket or weapon that would beat the weaker
+  of a pair.
 - A new install starts with chat logging off, even on a development build.
 - `/basement debug` a second time goes back to the chat logging level you had before, not always to basic.
 
