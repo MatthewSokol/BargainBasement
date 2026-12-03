@@ -34,7 +34,7 @@ end
 -- Scan floor: gear needing more than levelsBelow levels under yours isn't scanned (bags always are).
 -- levelsBelow < 0 = no floor.
 function ns.LevelFloor(level, below)
-    level, below = level or UnitLevel("player"), below or tonumber(ns.DB("levelsBelow")) or 1
+    level, below = level or UnitLevel("player"), below or tonumber(ns.DB("levelsBelow")) or ns.DEFAULTS.levelsBelow
     if below < 0 then return nil end
     return math.max(0, level - below)
 end
@@ -47,7 +47,7 @@ end
 -- Level check: nil if wearable within levelsAhead, else the level it needs.
 function ns.LevelBlock(minLevel, level, ahead)
     minLevel, level = minLevel or 0, level or UnitLevel("player")
-    ahead = ahead or tonumber(ns.DB("levelsAhead")) or 0
+    ahead = ahead or tonumber(ns.DB("levelsAhead")) or ns.DEFAULTS.levelsAhead
     if minLevel <= level + math.max(0, ahead) then return nil end
     return minLevel
 end

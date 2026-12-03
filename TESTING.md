@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (0.1.0): **9 changes, 35 rows** (under 2.2).
+**Waiting since the last release** (0.1.0): **10 changes, 37 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -42,7 +42,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 44</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 46</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 8</summary>
@@ -59,7 +59,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 0 / 35</summary>
+<summary><b>2.2 Changes since the last release</b> · 0 / 37</summary>
 
 <details open>
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 0 / 6</summary>
@@ -148,6 +148,14 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 
 - [ ] 2.2.31.1 [release] A reagent SkillUp plans only from a vendor shows as a row (tooltip: "SkillUp plans these from a vendor"), capped at the vendor price + your margin: buyable when the AH is about as cheap, "none under your limit" otherwise (Empty Vials)
 - [ ] 2.2.31.2 [backlog] Unticking "Also vendor and gathered reagents" in Options removes those rows at once
+
+</details>
+
+<details open>
+<summary><b>2.2.23 Level range defaults: 1 above, 5 below (#23)</b> · 0 / 2</summary>
+
+- [ ] 2.2.23.1 [release] With no level range saved (a clean install), `/basement settings list` shows "your level down to 5 lower, up to 1 higher", and a scan lists gear in that range; gear you can't wear yet shows "(lvl N)"
+- [ ] 2.2.23.2 [backlog] A range you set before (`/basement below` or `ahead`, or "any level") is kept after installing this build
 
 </details>
 

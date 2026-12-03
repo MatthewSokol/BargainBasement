@@ -29,6 +29,10 @@
   `/basement config` (also `settings` or `options`), or Options > AddOns > Bargain Basement. Changes apply at once,
   without reopening the AH. `/basement settings list` prints the settings, as `/basement settings` did before.
 
+### Changed
+- Scans now cover gear from 5 levels below yours to 1 above by default (was your level or one below). A range
+  you set with `/basement below` or `/basement ahead` is kept.
+
 ## [1.0.0] - 2026-12-06
 
 ### Changed

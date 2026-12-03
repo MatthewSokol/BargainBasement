@@ -24,7 +24,8 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
 - **The Bargain Basement side tab** is an icon on the Auction House's right edge, next to All The Things' when
   you have it. Click it to open the page beside the AH, again to close it; `/basement autoopen` opens it with the AH.
 - **Scan** (button on the Bargain Basement page), page by page, throttled like the AH wants, in two passes:
-  - weapons and armor that need **your level or one below** (`/basement below <levels>`, or `below all`);
+  - weapons and armor from **5 levels below yours to 1 above** (`/basement below <levels>` or `below all`,
+    `/basement ahead <levels>`); gear you can't wear yet shows the level it needs;
   - **every bag**, any level, when you tick the **Bags** box in the window (or `/basement bags`); off by default. A bag is an upgrade when it has more slots than your smallest bag, or a bag slot
     is empty. Special bags (soul, herb, enchanting...) are never called upgrades.
 - **Price cap:** pay at most `vendor price × mult + plus`. Default `1.5×` vendor.

@@ -480,7 +480,7 @@ function ns.PrintHelp()
     print(HELP[3]:format(ns.DB("capMult")))
     print(HELP[4]:format(ns.MoneyShort(ns.DB("capPlus"))))
     print(HELP[5]:format(ns.DB("levelsAhead")))
-    local below = tonumber(ns.DB("levelsBelow")) or 1
+    local below = tonumber(ns.DB("levelsBelow")) or ns.DEFAULTS.levelsBelow
     print(HELP[6]:format(below < 0 and "all" or below))
     print(HELP[7]:format(ns.DB("provider")))
     print(HELP[8]:format(ns.SpecText(ns.ChosenSpecKey() or "auto")))
@@ -496,7 +496,7 @@ end
 -- The upgrade source and Bags can also be changed in the window.
 function ns.PrintSettings()
     local onoff = function(k) return ns.DB(k) and "on" or "off" end
-    local below = tonumber(ns.DB("levelsBelow")) or 1
+    local below = tonumber(ns.DB("levelsBelow")) or ns.DEFAULTS.levelsBelow
     local p = ns.Provider()
     ns.Print("settings (change with the command after each):")
     print("  Price cap: " .. ns.CapText() .. "  - /basement cap <x>, /basement plus <money>")
