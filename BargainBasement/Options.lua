@@ -175,7 +175,7 @@ local function BuildContent()
     end, function(t) return ns.SetLevelsBelow(t == "all" and -1 or tonumber(t)) end, "a number of levels (or all)")
     below:SetPoint("LEFT", belowL, "RIGHT", 10, 0)
     local any = Check(c, "Any level", function() return (tonumber(ns.DB("levelsBelow")) or 1) < 0 end,
-        function(on) ns.SetLevelsBelow(on and -1 or 1) end, "Scan gear of every level up to yours. Slower scans.")
+        function(on) ns.SetLevelsBelow(on and -1 or ns.DEFAULTS.levelsBelow) end, "Scan gear of every level up to yours. Slower scans.")
     any:SetPoint("LEFT", below, "RIGHT", 10, 0)
     local aheadL = Label(c, "Levels above yours:", "GameFontHighlight")
     aheadL:SetPoint("LEFT", any, "RIGHT", 90, 0)
