@@ -43,7 +43,7 @@ jobs:
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
-        run: node tools/cf-promote.js --file-id "$FILE_ID" $([ "$DRY" = true ] && echo --dry-run)
+        run: node tools/cf-promote.js --file-id "$FILE_ID" --version "${TAG#v}" $([ "$DRY" = true ] && echo --dry-run)
       - name: Mark the GitHub release as a full release
         if: ${{ !inputs.dry_run }}
         env:
