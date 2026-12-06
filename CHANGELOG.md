@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Changed
 - First full release. The same features as the 0.1.1 Beta: the side tab on the Auction House, upgrades judged by
   ItemTree, Pawn, LootOptimizer Forever or Forever Leveling BiS, best value first, one click per purchase.
