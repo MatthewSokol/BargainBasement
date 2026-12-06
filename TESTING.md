@@ -50,8 +50,8 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 0 / 6</summary>
 
 - [ ] 2.2.1.1 Opening the AH doesn't open Bargain Basement; its icon sits on the AH's right edge (below ATT's, when it's installed), with a "Bargain Basement" tooltip
-- [ ] 2.2.1.2 Clicking the icon opens the page docked to the right of the AH, and the side icons move to its right edge; clicking again closes it
-- [ ] 2.2.1.3 With ATT: opening Bargain Basement closes ATT's list, and opening ATT's closes Bargain Basement
+- [x] 2.2.1.2 Clicking the icon opens the page docked to the right of the AH, and the side icons move to its right edge; clicking again closes it (you, 2026-11-30)
+- [x] 2.2.1.3 With ATT: opening Bargain Basement closes ATT's list, and opening ATT's closes Bargain Basement (you, 2026-11-30)
 - [ ] 2.2.1.4 `/basement` (or `show`), `hide`, `toggle` and the "Open or close Bargain Basement" key open and close it; `/basement autoopen` on opens it with the AH, off (the default) doesn't
 - [ ] 2.2.1.5 A scan keeps running while the page is closed; opening it again shows the results; Repeat waits while it's closed
 - [ ] 2.2.1.6 Inside the AH nothing is cut off or overlapping: both dropdowns, the warning line, Buy top, Chat log
