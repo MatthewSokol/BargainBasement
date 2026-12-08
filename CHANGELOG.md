@@ -12,8 +12,8 @@
   price, then Confirm; a quote over your cap is cancelled), an auction one click. What you bought shows as "in the
   mail" and isn't asked for again until it reaches your bags. Recipe scrolls your route plans to buy are listed when
   the AH has them.
-  The character you're on is never counted as one of your alts (SkillUp Forever's alt list can include you on
-  Forever, which made reagents look already covered).
+  The character you're on is never counted as one of your alts. SkillUp Forever's alt list compares only your
+  first name, so on Forever (where characters have surnames) it included you, and reagents looked already covered.
   A Professions menu picks All or one tracked profession (saved per character), and Re-check reads SkillUp's list
   and every price again; the list also re-reads by itself when your bags change. Buy next says why when it has
   nothing to buy ("3 items found above your limit, 1 not on the AH", "Nothing on the shopping list"), and when your

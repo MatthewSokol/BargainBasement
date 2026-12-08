@@ -16,13 +16,34 @@ function ns.SkillUpAPI()
 end
 
 -- Alt counts come off what's missing (the countAlts setting); the names stay in the tooltip, never in chat or logs.
--- SkillUp's alt list should leave out the character you're on, but it matches by realm, and Syndicator's realm
--- name doesn't match the one the game gives on Forever: then you'd be counted as your own alt and your bags
--- subtracted twice. So any entry with your name is dropped here.
+-- The names the character you're on can go by in SkillUp's alt list (from Syndicator), lower-cased: on Forever a
+-- character has a surname, which UnitName returns separately, so the stored name is "First Last"; also the first
+-- name alone and Syndicator's own current-character key (without "-realm").
+function ns.SkillUpMyNames()
+    local first, surname = UnitName("player")
+    local names = {}
+    local function add(n) if type(n) == "string" and n ~= "" then names[n:lower()] = true end end
+    add(first)
+    if surname and surname ~= "" then
+        local sep = Constants and Constants.CharacterNameSeparatorConsts
+            and Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR or " "
+        add(first .. sep .. surname)
+        add(first .. " " .. surname)
+    end
+    local syn = _G.Syndicator and Syndicator.API and Syndicator.API.GetCurrentCharacter
+    if type(syn) == "function" then
+        local ok, key = pcall(syn)
+        if ok and type(key) == "string" then add((key:gsub("%-[^%-]*$", ""))) end
+    end
+    return names
+end
+
+-- SkillUp's alt list should leave out the character you're on, but it compares only the first name (and the
+-- realm), so on Forever you'd be counted as your own alt and your bags subtracted twice. Drop every entry that's you.
 local function OtherChars(alt)
-    local me, out = UnitName("player"), {}
+    local me, out = ns.SkillUpMyNames(), {}
     for _, a in ipairs(type(alt) == "table" and alt or {}) do
-        if a.name ~= me then out[#out + 1] = a end
+        if not (type(a.name) == "string" and me[a.name:lower()]) then out[#out + 1] = a end
     end
     return out
 end
