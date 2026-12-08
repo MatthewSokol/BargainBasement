@@ -22,10 +22,12 @@ end
 -- scanBags: also scan bags (any level), judged by slot count (off by default)
 -- hideBoughtSlot: after buying from the basement, leave that slot's rows out until the AH opens again
 -- autoOpenTab: open the Bargain Basement page with the AH (off: only from its side tab)
+-- countAlts: SkillUp list: what your other characters hold comes off what's missing
+-- skillupMargin: SkillUp list: buy units up to SkillUp's price + this many percent
 -- showAll: also list items that aren't upgrades (greyed), not only upgrades
 -- maxLookups: listings looked up per scan (cheapest-to-vendor ratio first)
 ns.DEFAULTS = {
-    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 0, levelsBelow = 1, scanBags = false, hideBoughtSlot = true, autoOpenTab = false, showAll = false, maxLookups = 60,
+    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 0, levelsBelow = 1, scanBags = false, hideBoughtSlot = true, autoOpenTab = false, countAlts = true, skillupMargin = 10, showAll = false, maxLookups = 60,
     contScan = false,  -- continual scanning: scan again contScanWait seconds after a scan finishes
     contScanWait = 60,
     contScanIdle = 30, -- minutes with no mouse movement or Buy press before continual scanning stops
