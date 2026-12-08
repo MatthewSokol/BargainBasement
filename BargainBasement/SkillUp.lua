@@ -16,9 +16,20 @@ function ns.SkillUpAPI()
 end
 
 -- Alt counts come off what's missing (the countAlts setting); the names stay in the tooltip, never in chat or logs.
-local function AltTotal(alt)
+-- SkillUp's alt list should leave out the character you're on, but it matches by realm, and Syndicator's realm
+-- name doesn't match the one the game gives on Forever: then you'd be counted as your own alt and your bags
+-- subtracted twice. So any entry with your name is dropped here.
+local function OtherChars(alt)
+    local me, out = UnitName("player"), {}
+    for _, a in ipairs(type(alt) == "table" and alt or {}) do
+        if a.name ~= me then out[#out + 1] = a end
+    end
+    return out
+end
+
+local function AltTotal(alts)
     local n = 0
-    for _, a in ipairs(type(alt) == "table" and alt or {}) do n = n + (tonumber(a.count) or 0) end
+    for _, a in ipairs(alts) do n = n + (tonumber(a.count) or 0) end
     return n
 end
 
@@ -56,8 +67,9 @@ function ns.SkillUpRows(lists)
                 if item.source == "auction" then r.source = "auction" end
                 if route.profession then r.professions[route.profession] = true end
                 if r.altHeld == 0 then
-                    r.altHeld = AltTotal(item.alt)
-                    for _, a in ipairs(type(item.alt) == "table" and item.alt or {}) do r.alts[#r.alts + 1] = a end
+                    local others = OtherChars(item.alt)
+                    r.altHeld = AltTotal(others)
+                    for _, a in ipairs(others) do r.alts[#r.alts + 1] = a end
                 end
             end
         end

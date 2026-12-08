@@ -12,6 +12,8 @@
   price, then Confirm; a quote over your cap is cancelled), an auction one click. What you bought shows as "in the
   mail" and isn't asked for again until it reaches your bags. Recipe scrolls your route plans to buy are listed when
   the AH has them.
+  The character you're on is never counted as one of your alts (SkillUp Forever's alt list can include you on
+  Forever, which made reagents look already covered).
 - An options window: price cap, gear levels, upgrade source, spec, bags, non-upgrades, hiding a bought slot,
   Repeat, opening with the AH and chat logging. Open it with the cog on the Bargain Basement page,
   `/basement config` (also `settings` or `options`), or Options > AddOns > Bargain Basement. Changes apply at once,

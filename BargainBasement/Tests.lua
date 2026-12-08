@@ -355,7 +355,9 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     local c = Checker()
     -- A made-up list in the shape SkillUp Forever's API returns (never asks SkillUp, never searches).
     local lists = { { profession = "Tailoring", items = {
-        { itemID = 2589, need = 20, have = 5, missing = 15, source = "auction", price = 30, alt = { { name = "Alt", count = 4 } } },
+        -- The second "alt" is you (SkillUp's list can include you on Forever): it must not count.
+        { itemID = 2589, need = 20, have = 5, missing = 15, source = "auction", price = 30,
+            alt = { { name = "Alt", count = 4 }, { name = UnitName("player"), count = 5 } } },
         { itemID = 2589, need = 6, missing = 6, source = "auction", price = 30 },
         { itemID = 2320, need = 10, missing = 10, source = "vendor", price = 10 },
         { itemID = 2321, need = 3, missing = 0, source = "auction", price = 50 },
@@ -365,7 +367,7 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     c.eq("vendor and covered items left out", rows and #rows, 2)
     local cloth = rows and rows[1]
     c.eq("the same item adds up", cloth and cloth.need, 26)
-    c.eq("alts held", cloth and cloth.altHeld, 4)
+    c.eq("alts held (you left out)", cloth and cloth.altHeld, 4)
     c.eq("missing, alts " .. (ns.DB("countAlts") and "counted" or "not counted"), cloth and cloth.missing, ns.DB("countAlts") and 17 or 21)
     c.eq("no price sorts last", rows and rows[2] and rows[2].price, nil)
     c.ok("mail and recipes left out of a made-up list", cloth and cloth.pending == 0)
