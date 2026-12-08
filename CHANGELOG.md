@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
 ### Added
 - SkillUp list (with SkillUp Forever): a second side tab on the Auction House lists the reagents your tracked
   SkillUp Forever routes still need, with SkillUp's price. What your alts hold comes off what's missing (Options:
