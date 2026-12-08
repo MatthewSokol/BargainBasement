@@ -414,7 +414,11 @@ local function CreatePanel()
     bt:SetSize(300, 24)
     bt:SetPoint("BOTTOMLEFT", 12, 10)
     bt:SetText("Buy top")
-    bt:SetScript("OnClick", function() ns.NoteActivity(); ns.BuyEntry(ns.TopEntry()) end)
+    bt:SetScript("OnClick", function()
+        local su = BargainBasementSkillUpFrame
+        if su and su:IsVisible() and ns.SkillUpBuy then return ns.SkillUpBuy(ns.SkillUpNext()) end
+        ns.NoteActivity(); ns.BuyEntry(ns.TopEntry())
+    end)
     bt:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText("Buy the top listing")

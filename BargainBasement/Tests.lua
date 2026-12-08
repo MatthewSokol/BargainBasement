@@ -273,7 +273,8 @@ Add("client.items", "Item, tooltip and list API", "Client", function()
     if not (Settings and Settings.RegisterCanvasLayoutCategory) then c.warn("Settings.RegisterCanvasLayoutCategory", "missing: no Options > AddOns page; the cog and /basement config still open the options") end
     c.ok("Options page registered (Options > AddOns)", ns.OptionsCategory and ns.OptionsCategory() ~= nil, "not registered")
     local AH = C_AuctionHouse or {}
-    for _, f in ipairs({ "MakeItemKey", "GetNumCommoditySearchResults", "GetCommoditySearchResultInfo", "GetItemKeyInfo" }) do
+    for _, f in ipairs({ "MakeItemKey", "GetNumCommoditySearchResults", "GetCommoditySearchResultInfo", "GetItemKeyInfo",
+        "StartCommoditiesPurchase", "ConfirmCommoditiesPurchase", "CancelCommoditiesPurchase" }) do
         c.ok("C_AuctionHouse." .. f .. " (SkillUp list)", type(AH[f]) == "function")
     end
     c.ok("Key binding labels (Bindings.xml)", type(BINDING_NAME_BARGAINBASEMENT_BUY) == "string")

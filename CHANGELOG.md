@@ -7,7 +7,9 @@
   SkillUp Forever routes still need, with SkillUp's price. What your alts hold comes off what's missing (Options:
   "Count what your alts hold"). `/basement skillup` opens it. Each reagent is looked up on the AH (one search
   each): the row shows the AH price and what the missing amount costs, buying only units at or under SkillUp's price
-  + 10% (Options, or `/basement margin <percent>`), and "12 of 40" when the cheap ones run out.
+  + 10% (Options, or `/basement margin <percent>`), and "12 of 40" when the cheap ones run out. Buy from the row,
+  its right-click menu, "Buy next", or the Buy-top key: a reagent sold in any amount takes two clicks (the AH's
+  price, then Confirm; a quote over your cap is cancelled), an auction one click.
 - An options window: price cap, gear levels, upgrade source, spec, bags, non-upgrades, hiding a bought slot,
   Repeat, opening with the AH and chat logging. Open it with the cog on the Bargain Basement page,
   `/basement config` (also `settings` or `options`), or Options > AddOns > Bargain Basement. Changes apply at once,

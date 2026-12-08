@@ -19,6 +19,7 @@ UI.lua
 Tab.lua
 SkillUp.lua
 SkillUpMarket.lua
+SkillUpBuy.lua
 SkillUpUI.lua
 SpecUI.lua
 Options.lua

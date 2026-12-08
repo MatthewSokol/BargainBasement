@@ -2,10 +2,10 @@
 -- Auction House and opened by its own side tab (Tab.lua). Only made when SkillUp Forever is loaded.
 local ADDON_NAME, ns = ...
 
-local ROWS, ROW_H, WIDTH, TOP = 14, 24, 620, 64
+local ROWS, ROW_H, WIDTH, TOP = 14, 24, 680, 64
 local COLS = { -- x offset, width, justify
     name = { 30, 180, "LEFT" }, missing = { 212, 46, "RIGHT" }, price = { 262, 76, "RIGHT" },
-    avg = { 342, 76, "RIGHT" }, total = { 422, 150, "RIGHT" },
+    avg = { 342, 76, "RIGHT" }, total = { 422, 136, "RIGHT" },
 }
 local SKILLUP_ICON = "Interface\\Icons\\INV_Misc_Note_01"
 
@@ -58,7 +58,55 @@ local function CreateRow(parent, i)
     for k, col in pairs(COLS) do row[k] = Text(row, col) end
     row:SetScript("OnEnter", RowTooltip)
     row:SetScript("OnLeave", GameTooltip_Hide)
+    row.buy = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+    row.buy:SetSize(70, 20)
+    row.buy:SetPoint("RIGHT", 0, 0)
+    row.buy:SetText("Buy")
+    -- One click = one AH action: a quote, a confirm, or one auction.
+    row.buy:SetScript("OnClick", function() ns.SkillUpBuy(row.entry) end)
+    row.buy:SetScript("OnEnter", function(b)
+        local r = row.entry
+        if not r then return end
+        GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+        local label = ns.SkillUpBuyLabel(r.itemID)
+        if label == "Confirm" then GameTooltip:SetText("Buy " .. ns.SkillUpConfirmText())
+        else
+            GameTooltip:SetText("Buy what's missing, under your cap")
+            GameTooltip:AddLine("A reagent sold in any amount takes two clicks: the first gets the AH's price, the second (Confirm) buys. An auction takes one click.", 1, 1, 1, true)
+        end
+        GameTooltip:Show()
+    end)
+    row.buy:SetScript("OnLeave", GameTooltip_Hide)
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row:SetScript("OnClick", function(r, button)
+        local e = r.entry
+        if not e then return end
+        local link = select(2, ns.GetItemInfo(e.itemID))
+        if button == "RightButton" and MenuUtil and MenuUtil.CreateContextMenu then
+            MenuUtil.CreateContextMenu(r, function(_, root)
+                root:CreateTitle((ns.GetItemInfo(e.itemID)) or "Reagent")
+                root:CreateButton(ns.SkillUpBuyLabel(e.itemID) == "Confirm" and "Confirm purchase" or "Buy", function() ns.SkillUpBuy(e) end)
+                if link then root:CreateButton("Link in chat", function()
+                    if not ChatEdit_InsertLink(link) then ChatFrame_OpenChat(link) end
+                end) end
+            end)
+        elseif link and IsModifiedClick("CHATLINK") then
+            if not ChatEdit_InsertLink(link) then ChatFrame_OpenChat(link) end
+        end
+    end)
     return row
+end
+
+-- Buy next: the item waiting for Confirm, else the first row with something under the cap.
+function ns.SkillUpNext()
+    local sb = ns.skillupBuy
+    for _, r in ipairs(su.list) do
+        if sb and sb.phase and sb.itemID == r.itemID then return r end
+    end
+    for _, r in ipairs(su.list) do
+        local q = ns.SkillUpQuote(r)
+        if q and q.units > 0 then return r end
+    end
 end
 
 -- Read SkillUp's list again (on show, on its change notice, and while item names are still loading).
@@ -103,10 +151,21 @@ function su.Refresh()
                 row.total:SetText((short and ("|cffff8040" .. q.units .. " of " .. r.missing .. "|r ") or "")
                     .. (stale and "|cffffd200" or "") .. ns.Money(q.cost) .. (stale and "|r" or ""))
             end
+            local label = ns.SkillUpBuyLabel(r.itemID)
+            row.buy:SetText(label)
+            row.buy:SetEnabled(label ~= "..." and (label == "Confirm" or (q and q.units > 0)) and true or false)
             row:Show()
         else
             row:Hide()
         end
+    end
+    local nxt = ns.SkillUpNext()
+    if p.buyNext then
+        local confirm = nxt and ns.SkillUpBuyLabel(nxt.itemID) == "Confirm"
+        p.buyNext:SetText(not nxt and "Nothing to buy under your cap"
+            or ((confirm and "Confirm: " or "Buy next: ") .. ((ns.GetItemInfo(nxt.itemID)) or ("item " .. nxt.itemID))
+                .. (confirm and (" (" .. ns.SkillUpConfirmText() .. ")") or "")))
+        p.buyNext:SetEnabled(nxt ~= nil)
     end
     if waiting and not su.retry then
         su.retry = true
@@ -117,7 +176,7 @@ end
 local function CreatePage()
     local ah = AuctionHouseFrame
     local p = CreateFrame("Frame", "BargainBasementSkillUpFrame", ah, "BackdropTemplate")
-    p:SetSize(WIDTH, TOP + ROWS * ROW_H + 20)
+    p:SetSize(WIDTH, TOP + ROWS * ROW_H + 46)
     p:SetPoint("TOPLEFT", ah, "TOPRIGHT", 0, 0)
     p:SetFrameLevel(ah:GetFrameLevel() + 20)
     p:EnableMouse(true)
@@ -141,7 +200,7 @@ local function CreatePage()
     end
     p.scroll = CreateFrame("ScrollFrame", "BargainBasementSkillUpScroll", p, "FauxScrollFrameTemplate")
     p.scroll:SetPoint("TOPLEFT", 12, -TOP)
-    p.scroll:SetPoint("BOTTOMRIGHT", -30, 20)
+    p.scroll:SetPoint("BOTTOMRIGHT", -30, 46)
     p.scroll:SetScript("OnVerticalScroll", function(s, offset) FauxScrollFrame_OnVerticalScroll(s, offset, ROW_H, su.Refresh) end)
     for i = 1, ROWS do su.rows[i] = CreateRow(p, i) end
     local check = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
@@ -157,6 +216,19 @@ local function CreatePage()
     end)
     check:SetScript("OnLeave", GameTooltip_Hide)
     p.status:SetWidth(WIDTH - 150)
+    -- Buy next: named, so the "Buy top" key binding and /click BargainBasementBuyButton reach it (UI.lua).
+    local bn = CreateFrame("Button", "BargainBasementSkillUpBuyButton", p, "UIPanelButtonTemplate")
+    bn:SetSize(420, 24)
+    bn:SetPoint("BOTTOMLEFT", 12, 10)
+    bn:SetScript("OnClick", function() ns.SkillUpBuy(ns.SkillUpNext()) end)
+    bn:SetScript("OnEnter", function(b)
+        GameTooltip:SetOwner(b, "ANCHOR_TOP")
+        GameTooltip:SetText("Buy the next reagent")
+        GameTooltip:AddLine("One AH action per press (a price quote, a Confirm, or one auction). Also the \"Buy top listing\" key in Key Bindings > AddOns.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    bn:SetScript("OnLeave", GameTooltip_Hide)
+    p.buyNext = bn
     p:SetScript("OnShow", function() su.Reload(); ns.SkillUpCheckPrices(su.list) end)
     su.page = p
 end

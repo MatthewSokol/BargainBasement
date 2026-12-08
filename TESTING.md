@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (0.1.0): **5 changes, 21 rows** (under 2.2).
+**Waiting since the last release** (0.1.0): **6 changes, 25 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -42,7 +42,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 30</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 34</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 8</summary>
@@ -59,7 +59,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 0 / 21</summary>
+<summary><b>2.2 Changes since the last release</b> · 0 / 25</summary>
 
 <details open>
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 0 / 6</summary>
@@ -109,6 +109,16 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.27.1 [release] Opening the SkillUp list looks up each reagent: "checking..." turns into an AH price and the cost of what's missing, matching what the AH's own Buy tab shows for the cheapest units
 - [ ] 2.2.27.2 [release] A reagent listed above SkillUp's price + 10% shows "N of M" or "none under your cap"; `/basement margin 50` (or the Options box) changes that at once; hovering shows the cap and how many are listed
 - [ ] 2.2.27.3 [backlog] A reagent sold as separate auctions (not a commodity) is priced too, by whole auctions; "Check prices" looks everything up again
+
+</details>
+
+<details open>
+<summary><b>2.2.28 SkillUp list: buying (#28)</b> · 0 / 4</summary>
+
+- [ ] 2.2.28.1 [beta] Buy on a commodity reagent: the first click turns the button into Confirm (Buy next shows the quantity and total); the second click buys; chat says "Bought N x ... It comes by mail."; nothing is bought without the second click
+- [ ] 2.2.28.2 [release] A reagent sold as separate auctions: one click buys the cheapest auction under your cap (the whole stack)
+- [ ] 2.2.28.3 [backlog] With `/basement margin 0` and a reagent whose cheapest units cost more than SkillUp's price: Buy is greyed or the quote is cancelled with "over your cap ... Not bought"
+- [ ] 2.2.28.4 [backlog] The "Buy top listing" key and Buy next act on the SkillUp list while it's open (one action per press); leaving a Confirm for 10 seconds or closing the AH cancels it
 
 </details>
 

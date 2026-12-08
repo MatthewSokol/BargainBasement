@@ -83,7 +83,13 @@ hover a row to see who holds it). `/basement skillup` opens it.
 Each reagent is looked up on the AH, one search each (never a full scan). A row shows the AH price and what the
 missing amount costs, counting only units at or under **SkillUp's price + 10%** (Options, or
 `/basement margin <percent>`); when the cheap ones run out it says "12 of 40". A reagent SkillUp has no price for has
-no cap. The vendor-price column is left out here: reagents sell far above vendor price. Bargain Basement only reads SkillUp Forever's public
+no cap. The vendor-price column is left out here: reagents sell far above vendor price.
+
+**Buying** is one Auction House action per click, as everywhere in Bargain Basement: a row's **Buy**, its
+right-click menu, **Buy next** at the bottom, or the "Buy top listing" key (and `/click BargainBasementBuyButton`)
+while the SkillUp list is open. A reagent sold in any amount (a commodity) takes two clicks: the first gets the
+AH's price for the missing units under your cap, the second (**Confirm**) buys; if the AH's price is over your cap,
+the quote is cancelled and the row says why. A reagent sold as separate auctions takes one click per auction. Bargain Basement only reads SkillUp Forever's public
 API; nothing of it is copied.
 
 ## Screenshots
