@@ -99,9 +99,10 @@ The **Professions** menu at the top picks what to shop for: all your tracked pro
 character). **Re-check** reads SkillUp Forever's list and every price again; the list also follows SkillUp's
 changes and your bags (mail taken, reagents crafted) by itself.
 
-When nothing is left under your cap, **Buy next** turns into **Override cap** and names the item, the amount and
-the price; a row's right-click menu has **Buy over your cap** too. It's always your click (the Buy-top key never
-overrides), and a reagent sold in any amount still shows the AH's price before the Confirm click buys. The **cog**
+When Buy next has nothing to buy it says why ("3 items found above your limit, 1 not on the AH", "Nothing on the
+shopping list"). When your limit doesn't cover the whole list, **Rescan without limit** looks every price up again
+and shows (and buys) the rest without your limit; **Back to your limit**, or leaving the page, turns it off. A
+reagent sold in any amount still shows the AH's price before the Confirm click buys. The **cog**
 at the top right opens the options at the SkillUp list settings. Bargain Basement only reads SkillUp Forever's public
 API; nothing of it is copied.
 

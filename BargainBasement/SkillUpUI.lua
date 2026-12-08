@@ -88,10 +88,6 @@ local function CreateRow(parent, i)
             MenuUtil.CreateContextMenu(r, function(_, root)
                 root:CreateTitle((ns.GetItemInfo(e.itemID)) or "Reagent")
                 root:CreateButton(ns.SkillUpBuyLabel(e.itemID) == "Confirm" and "Confirm purchase" or "Buy", function() ns.SkillUpBuy(e) end)
-                local q, all = ns.SkillUpQuote(e), ns.SkillUpQuote(e, true)
-                if q and all and q.units < e.missing and all.units > q.units then
-                    root:CreateButton(("Buy over your cap: %d for %s"):format(all.units, ns.Money(all.cost)), function() ns.SkillUpBuy(e, true) end)
-                end
                 if link then root:CreateButton("Link in chat", function()
                     if not ChatEdit_InsertLink(link) then ChatFrame_OpenChat(link) end
                 end) end
@@ -103,13 +99,19 @@ local function CreateRow(parent, i)
     return row
 end
 
--- Override cap: with nothing left under the cap, the first row still short whose listings above the cap would cover
--- more of it, with what that would cost.
-function ns.SkillUpOverrideNext()
+-- How well your limit covers the shown list: rows still short under it whose AH listings above it would cover
+-- more ("above"), rows the AH doesn't list at all ("unlisted"), rows still being checked.
+local function Coverage()
+    local above, unlisted, checking = 0, 0, 0
     for _, r in ipairs(su.shown or su.list) do
-        local q, all = ns.SkillUpQuote(r), ns.SkillUpQuote(r, true)
-        if q and all and q.units < r.missing and all.units > q.units then return r, all end
+        local q = ns.SkillUpQuote(r, true)
+        if not q then checking = checking + 1
+        elseif q.units < r.missing then
+            local m = ns.skillupMarket.byItem[r.itemID]
+            if (m and m.listed or 0) > q.under then above = above + 1 elseif q.units == 0 then unlisted = unlisted + 1 end
+        end
     end
+    return above, unlisted, checking
 end
 
 -- Buy next: the item waiting for Confirm, else the first row with something under the cap.
@@ -187,7 +189,8 @@ function su.Refresh()
     if su.why == "loading" then p.status:SetText("SkillUp Forever is still planning; this fills in a moment.")
     elseif su.why then p.status:SetText("|cffff8040" .. su.why .. "|r")
     elseif #list == 0 then p.status:SetText("Track a route in SkillUp Forever (Professions window, SkillUp tab, Track) to shop for it here.")
-    else p.status:SetText(#list .. " reagents for your tracked SkillUp routes. Cap: SkillUp's price + " .. (tonumber(ns.DB("skillupMargin")) or 10) .. "%.") end
+    elseif su.noLimit then p.status:SetText(#list .. " reagents for your tracked SkillUp routes. |cffffd200Prices without your limit.|r")
+    else p.status:SetText(#list .. " reagents for your tracked SkillUp routes. Limit: SkillUp's price + " .. (tonumber(ns.DB("skillupMargin")) or 10) .. "%.") end
     FauxScrollFrame_Update(p.scroll, #list, ROWS, ROW_H)
     local offset = FauxScrollFrame_GetOffset(p.scroll)
     for i = 1, ROWS do
@@ -208,7 +211,7 @@ function su.Refresh()
                 row.total:SetText("|cff888888checking...|r")
             elseif q.units == 0 then
                 row.avg:SetText("")
-                row.total:SetText(r.price and "|cffff8040none under your cap|r" or "|cffff8040none listed|r")
+                row.total:SetText(ns.SkillUpCap(r.price) and "|cffff8040none under your limit|r" or "|cffff8040none listed|r")
             else
                 row.avg:SetText(ns.Money(q.avg))
                 local short = q.units < r.missing
@@ -225,23 +228,28 @@ function su.Refresh()
         end
     end
     local nxt = ns.SkillUpNext()
-    local over, overQ
-    if not nxt then over, overQ = ns.SkillUpOverrideNext() end
-    su.override = over
+    local above, unlisted, checking = Coverage()
     if p.buyNext then
         local confirm = nxt and ns.SkillUpBuyLabel(nxt.itemID) == "Confirm"
         local text
         if nxt then
             text = (confirm and "Confirm: " or "Buy next: ") .. ((ns.GetItemInfo(nxt.itemID)) or ("item " .. nxt.itemID))
                 .. (confirm and (" (" .. ns.SkillUpConfirmText() .. ")") or "")
-        elseif over then
-            text = ("|cffffd200Override cap:|r %s (%d for %s)"):format((ns.GetItemInfo(over.itemID)) or ("item " .. over.itemID),
-                overQ.units, ns.Money(overQ.cost))
+        elseif #list == 0 then text = "Nothing on the shopping list"
+        elseif checking > 0 then text = "Checking prices..."
         else
-            text = "Nothing to buy"
+            local parts = {}
+            if above > 0 then parts[#parts + 1] = above .. (above == 1 and " item" or " items") .. " found above your limit" end
+            if unlisted > 0 then parts[#parts + 1] = unlisted .. " not on the AH" end
+            text = #parts > 0 and table.concat(parts, ", ") or "Everything bought"
         end
         p.buyNext:SetText(text)
-        p.buyNext:SetEnabled(nxt ~= nil or over ~= nil)
+        p.buyNext:SetEnabled(nxt ~= nil)
+    end
+    -- Rescan without limit: only when your limit doesn't cover the whole list (and while it's on, to go back).
+    if p.noLimit then
+        p.noLimit:SetShown(su.noLimit or above > 0)
+        p.noLimit:SetText(su.noLimit and "Back to your limit" or "Rescan without limit")
     end
     if waiting and not su.retry then
         su.retry = true
@@ -311,25 +319,33 @@ local function CreatePage()
     local bn = CreateFrame("Button", "BargainBasementSkillUpBuyButton", p, "UIPanelButtonTemplate")
     bn:SetSize(420, 24)
     bn:SetPoint("BOTTOMLEFT", 12, 10)
-    bn:SetScript("OnClick", function()
-        local nxt = ns.SkillUpNext()
-        if nxt then return ns.SkillUpBuy(nxt) end
-        if su.override then return ns.SkillUpBuy(su.override, true) end
-    end)
+    bn:SetScript("OnClick", function() ns.SkillUpBuy(ns.SkillUpNext()) end)
     bn:SetScript("OnEnter", function(b)
         GameTooltip:SetOwner(b, "ANCHOR_TOP")
-        if su.override and not ns.SkillUpNext() then
-            GameTooltip:SetText("Override cap")
-            GameTooltip:AddLine("Nothing is left under your cap. This buys what's missing at the AH's price, above your cap: for a reagent sold in any amount you still see the AH's price before the Confirm click buys. The key binding never overrides.", 1, 1, 1, true)
-            return GameTooltip:Show()
-        end
         GameTooltip:SetText("Buy the next reagent")
         GameTooltip:AddLine("One AH action per press (a price quote, a Confirm, or one auction). Also the \"Buy top listing\" key in Key Bindings > AddOns.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     bn:SetScript("OnLeave", GameTooltip_Hide)
     p.buyNext = bn
+    -- Rescan without limit: shown only when your limit doesn't cover the whole shopping list. It looks every price up
+    -- again and shows (and buys) them without your limit, until you go back or leave the page.
+    local nl = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+    nl:SetSize(170, 24)
+    nl:SetPoint("LEFT", bn, "RIGHT", 8, 0)
+    nl:SetScript("OnClick", function() su.noLimit = not su.noLimit; su.Reload(true) end)
+    nl:SetScript("OnEnter", function(b)
+        GameTooltip:SetOwner(b, "ANCHOR_TOP")
+        GameTooltip:SetText(su.noLimit and "Back to your limit" or "Rescan without limit")
+        GameTooltip:AddLine(su.noLimit and "Prices and purchases use your limit again (SkillUp's price + your margin)."
+            or "Your limit doesn't cover the whole list. This looks every price up again and shows what the rest costs without your limit. Buying still shows the AH's price first (a Confirm click) for reagents sold in any amount. Leaving the page turns it off.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    nl:SetScript("OnLeave", GameTooltip_Hide)
+    nl:Hide()
+    p.noLimit = nl
     p:SetScript("OnShow", function() su.Reload(true) end)
+    p:SetScript("OnHide", function() su.noLimit = false end)
     su.page = p
 end
 

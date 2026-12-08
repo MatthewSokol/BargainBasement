@@ -10,9 +10,11 @@ local WAIT = 8 -- seconds before a look-up that got no answer is given up
 local market = { byItem = {}, queue = {}, current = nil, token = 0 }
 ns.skillupMarket = market
 
--- The most to pay per unit: SkillUp's price plus the margin (skillupMargin, percent). nil: no price, no cap.
+-- The most to pay per unit: SkillUp's price plus the margin (skillupMargin, percent). nil: no price, no cap, or
+-- the page is showing prices without your limit (Rescan without limit). An explicit margin ignores that mode.
 function ns.SkillUpCap(price, margin)
     if not price then return nil end
+    if margin == nil and ns.skillup and ns.skillup.noLimit then return nil end
     margin = tonumber(margin or ns.DB("skillupMargin")) or 10
     return math.floor(price * (1 + math.max(0, margin) / 100) + 0.5)
 end
@@ -117,11 +119,12 @@ function ns.SkillUpCheckNew(rows)
 end
 
 -- What a row's missing amount costs from the live listings, or nil before its look-up answered.
--- overCap: ignore the cap (the Override cap button: you asked to pay more).
-function ns.SkillUpQuote(r, overCap)
+-- atLimit: use your limit even while the page shows prices without it (to tell whether it covers the list).
+function ns.SkillUpQuote(r, atLimit)
     local m = market.byItem[r.itemID]
     if not (m and m.lots) then return nil end
-    local cover = ns.SkillUpCover(m.lots, r.missing, not overCap and ns.SkillUpCap(r.price) or nil, not m.isCommodity)
+    local cover = ns.SkillUpCover(m.lots, r.missing,
+        ns.SkillUpCap(r.price, atLimit and (tonumber(ns.DB("skillupMargin")) or 10) or nil), not m.isCommodity)
     cover.isCommodity, cover.listed, cover.at = m.isCommodity, m.listed, m.at
     return cover
 end

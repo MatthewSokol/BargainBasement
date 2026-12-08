@@ -132,12 +132,12 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2.30 SkillUp list: Professions menu, Re-check, Override cap, settings cog (#30)</b> · 0 / 5</summary>
+<summary><b>2.2.30 SkillUp list: Professions menu, Re-check, without-limit rescan, settings cog (#30)</b> · 0 / 5</summary>
 
 - [ ] 2.2.30.1 [release] With two tracked professions: the Professions menu lists All and each one; picking one shows only its reagents (and recipe scrolls), All shows both; the choice is kept after /reload
 - [ ] 2.2.30.2 [backlog] Re-check reads SkillUp's list again and looks every price up; switching profession prices the new rows without a click
 - [ ] 2.2.30.3 [backlog] Taking reagents from the mail (or crafting with them) updates the open list within a second or two, no Re-check needed
-- [ ] 2.2.30.4 [release] With nothing under your cap (try `/basement margin 0`): Buy next says "Override cap: <item> (N for <price>)"; clicking it gets the AH's price and Confirm buys; the Buy-top key does nothing then; a short row's right-click menu offers "Buy over your cap"
+- [ ] 2.2.30.4 [release] With `/basement margin 0` and reagents listed above SkillUp's price: Buy next says "N items found above your limit" (never just "nothing to buy"); "Rescan without limit" appears, and after it the rows show what the rest costs and Buy works (Confirm still shows the AH's price); "Back to your limit" returns; when your limit covers the whole list the button isn't there
 - [ ] 2.2.30.5 [backlog] The cog on the SkillUp page opens the options window with "SkillUp list" highlighted for a moment
 
 </details>
