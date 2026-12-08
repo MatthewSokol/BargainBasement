@@ -93,7 +93,11 @@ the quote is cancelled and the row says why. A reagent sold as separate auctions
 
 AH purchases arrive by mail, and SkillUp Forever counts only bags and bank, so what you bought shows as "(N in the
 mail)" and comes off what's missing until it reaches your bags. Recipe scrolls your tracked route plans to buy are
-listed too, once the AH has them. Bargain Basement only reads SkillUp Forever's public
+listed too, once the AH has them.
+
+The **Professions** menu at the top picks what to shop for: all your tracked professions, or one (saved per
+character). **Re-check** reads SkillUp Forever's list and every price again; the list also follows SkillUp's
+changes and your bags (mail taken, reagents crafted) by itself. Bargain Basement only reads SkillUp Forever's public
 API; nothing of it is copied.
 
 ## Screenshots

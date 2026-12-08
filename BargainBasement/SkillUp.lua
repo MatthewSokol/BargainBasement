@@ -33,12 +33,27 @@ local function AltTotal(alts)
     return n
 end
 
--- One row per item SkillUp says to buy, over every tracked route:
+-- Which profession to shop for, per character: a skill line, or nil for All. Reads leave the saved data alone.
+function ns.SkillUpChoice()
+    local t = BargainBasementDB and BargainBasementDB.skillupProfession
+    return t and t[UnitGUID("player") or "?"]
+end
+
+function ns.SetSkillUpChoice(skillLine)
+    local db = BargainBasementDB
+    db.skillupProfession = db.skillupProfession or {}
+    db.skillupProfession[UnitGUID("player") or "?"] = skillLine
+    if ns.skillup and ns.skillup.Reload then ns.skillup.Reload(true) end
+end
+
+-- One row per item SkillUp says to buy, over every tracked route (or only the chosen profession's):
 --   { itemID, need, have, missing, altHeld, alts, source, price, priceAge, professions }
--- missing has the alts' items taken off when countAlts is on. Returns rows, or nil + why ("loading", "none").
--- `lists` is for tests: a ShoppingList() result to read instead of asking SkillUp.
-function ns.SkillUpRows(lists)
+-- missing has the alts' items taken off when countAlts is on. Returns rows, nil, routes ({ skillLine, name } for
+-- every tracked route, for the Professions menu), or nil + why ("loading", "none").
+-- `lists` and `only` are for tests: a ShoppingList() result to read instead of asking SkillUp, and a skill line.
+function ns.SkillUpRows(lists, only)
     local testing = lists ~= nil
+    if not testing then only = ns.SkillUpChoice() end
     if not lists then
         local api, why = ns.SkillUpAPI()
         if not api then return nil, why end
@@ -47,10 +62,16 @@ function ns.SkillUpRows(lists)
         if result == nil then return nil, reason or "loading" end
         lists = result
     end
-    local byItem, order = {}, {}
+    local byItem, order, routes = {}, {}, {}
     local countAlts = ns.DB("countAlts")
+    local chosenTracked = false
     for _, route in ipairs(lists) do
-        for _, item in ipairs(route.items or {}) do
+        routes[#routes + 1] = { skillLine = route.skillLine, name = route.profession or "?" }
+        if route.skillLine == only then chosenTracked = true end
+    end
+    if not chosenTracked then only = nil end -- the chosen profession isn't tracked any more: All
+    for _, route in ipairs(lists) do
+        for _, item in ipairs((only == nil or route.skillLine == only) and route.items or {}) do
             local id = tonumber(item.itemID)
             if id and SOURCES[item.source or "unknown"] then
                 local r = byItem[id]
@@ -75,7 +96,7 @@ function ns.SkillUpRows(lists)
         end
     end
     if not testing then
-        for _, r in ipairs(ns.SkillUpRecipeRows()) do
+        for _, r in ipairs(ns.SkillUpRecipeRows(only)) do
             if not byItem[r.itemID] then byItem[r.itemID] = r; order[#order + 1] = r end
         end
     end
@@ -91,7 +112,7 @@ function ns.SkillUpRows(lists)
         if (a.price ~= nil) ~= (b.price ~= nil) then return a.price ~= nil end -- priced first
         return (a.price or 0) * a.missing > (b.price or 0) * b.missing
     end)
-    return rows
+    return rows, nil, routes, only
 end
 
 local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount
@@ -100,7 +121,7 @@ local GetInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
 
 -- Recipe scrolls a tracked route plans to buy (its steps that are recipe items), as one-off rows. The page shows
 -- them only once the AH lists them. Recipes you already hold are left out.
-function ns.SkillUpRecipeRows()
+function ns.SkillUpRecipeRows(only)
     local api, out = ns.SkillUpAPI(), {}
     if not (api and type(api.Professions) == "function") then return out end
     local ok, list = pcall(api.Professions, { steps = 25 })
@@ -112,6 +133,7 @@ function ns.SkillUpRecipeRows()
             local okT, t = pcall(api.IsTracked, prof.skillLineID)
             tracked = okT and t and true or false
         end
+        if only and prof.skillLineID ~= only then tracked = false end
         for _, step in ipairs(tracked and prof.steps or {}) do
             local id = tonumber(step.itemID)
             if id and not seen[id] and select(6, GetInstant(id)) == RECIPE_CLASS and (GetCount(id, true) or 0) == 0 then
@@ -167,7 +189,12 @@ ns.RegisterEvents(ev, { "BAG_UPDATE_DELAYED", "PLAYER_ENTERING_WORLD" })
 ev:SetScript("OnEvent", function()
     if settleQueued then return end
     settleQueued = true
-    C_Timer.After(1, function() settleQueued = false; Settle() end)
+    C_Timer.After(1, function()
+        settleQueued = false
+        Settle()
+        local su = ns.skillup
+        if su and su.page and su.page:IsShown() and su.Reload then su.Reload() end
+    end)
 end)
 
 -- Read again when SkillUp's list changes, at most once a second (ShoppingList re-plans every tracked route).

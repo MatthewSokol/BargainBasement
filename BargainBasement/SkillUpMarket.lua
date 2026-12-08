@@ -97,6 +97,25 @@ function ns.SkillUpCheckPrices(rows)
     SendNext()
 end
 
+-- Look up only the rows that have no listings yet (a new reagent, another profession chosen), after the queue.
+function ns.SkillUpCheckNew(rows)
+    local queued = {}
+    for _, id in ipairs(market.queue) do queued[id] = true end
+    if market.current then queued[market.current] = true end
+    local added = 0
+    for _, r in ipairs(rows or {}) do
+        local m = market.byItem[r.itemID]
+        if not (m and m.lots) and not queued[r.itemID] then
+            market.queue[#market.queue + 1] = r.itemID
+            queued[r.itemID], added = true, added + 1
+        end
+    end
+    if added > 0 then
+        market.active, market.asked = true, (market.asked or 0) + added
+        SendNext()
+    end
+end
+
 -- What a row's missing amount costs from the live listings, or nil before its look-up answered.
 function ns.SkillUpQuote(r)
     local m = market.byItem[r.itemID]

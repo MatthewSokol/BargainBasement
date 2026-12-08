@@ -370,6 +370,13 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     c.eq("alts held (you left out)", cloth and cloth.altHeld, 4)
     c.eq("missing, alts " .. (ns.DB("countAlts") and "counted" or "not counted"), cloth and cloth.missing, ns.DB("countAlts") and 17 or 21)
     c.eq("no price sorts last", rows and rows[2] and rows[2].price, nil)
+    local two = { { profession = "Tailoring", skillLine = 197, items = { { itemID = 2589, need = 2, missing = 2, source = "auction" } } },
+        { profession = "Alchemy", skillLine = 171, items = { { itemID = 785, need = 3, missing = 3, source = "auction" } } } }
+    local onlyAlch, _, routes, used = ns.SkillUpRows(two, 171)
+    c.eq("one profession: only its reagents", onlyAlch and #onlyAlch == 1 and onlyAlch[1].itemID, 785)
+    c.eq("the menu lists every tracked profession", routes and #routes, 2)
+    local _, _, _, fallback = ns.SkillUpRows(two, 164)
+    c.eq("an untracked choice falls back to All", fallback, nil)
     c.ok("mail and recipes left out of a made-up list", cloth and cloth.pending == 0)
     c.ok("SkillUpPending reads", type(ns.SkillUpPending(2589)) == "number")
     -- The cap and the cost of what's missing, on made-up listings.

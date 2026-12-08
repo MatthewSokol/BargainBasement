@@ -112,10 +112,54 @@ function ns.SkillUpNext()
 end
 
 -- Read SkillUp's list again (on show, on its change notice, and while item names are still loading).
-function su.Reload()
-    local rows, why = ns.SkillUpRows()
-    su.list, su.why = rows or {}, why
+-- Read SkillUp's list again; rows without listings yet are looked up (all of them when recheck is set).
+function su.Reload(recheck)
+    local rows, why, routes, only = ns.SkillUpRows()
+    su.list, su.why, su.routes, su.only = rows or {}, why, routes or {}, only
+    if su.page and su.page:IsShown() then
+        if recheck then ns.SkillUpCheckPrices(su.list) else ns.SkillUpCheckNew(su.list) end
+    end
+    su.UpdateProfessions()
     su.Refresh()
+end
+
+-- The Professions menu: All, or one tracked profession (saved per character).
+local function ProfessionText()
+    if not su.only then return "Professions: All" end
+    for _, r in ipairs(su.routes or {}) do
+        if r.skillLine == su.only then return "Profession: " .. r.name end
+    end
+    return "Professions: All"
+end
+
+function su.UpdateProfessions()
+    local dd = su.page and su.page.professions
+    if not (dd and dd.GenerateMenu) then return end
+    local text = ProfessionText() .. "#" .. #(su.routes or {})
+    if text ~= dd.bbText then dd.bbText = text; dd:GenerateMenu() end
+end
+
+local function CreateProfessions(p)
+    local ok, dd = pcall(CreateFrame, "DropdownButton", nil, p, "WowStyle1DropdownTemplate")
+    if not ok or not dd or not dd.SetupMenu then return nil end
+    dd:SetWidth(190)
+    local ALL = 0 -- menu value for All
+    local function IsSelected(v) return (su.only or ALL) == v end
+    local function Choose(v) ns.SetSkillUpChoice(v ~= ALL and v or nil) end
+    dd:SetupMenu(function(_, root)
+        root:CreateTitle("Shop for")
+        root:CreateRadio("All tracked professions", IsSelected, Choose, ALL)
+        for _, r in ipairs(su.routes or {}) do root:CreateRadio(r.name, IsSelected, Choose, r.skillLine) end
+    end)
+    if dd.SetSelectionTranslator then dd:SetSelectionTranslator(function() return ProfessionText() end) end
+    dd:SetScript("OnEnter", function(b)
+        GameTooltip:SetOwner(b, "ANCHOR_BOTTOM")
+        GameTooltip:SetText("Shop for")
+        GameTooltip:AddLine("All your tracked SkillUp routes, or one profession. Saved for this character. Track routes in SkillUp Forever.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    dd:SetScript("OnLeave", GameTooltip_Hide)
+    return dd
 end
 
 function su.Refresh()
@@ -214,16 +258,18 @@ local function CreatePage()
     local check = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
     check:SetSize(110, 20)
     check:SetPoint("TOPRIGHT", -12, -22)
-    check:SetText("Check prices")
-    check:SetScript("OnClick", function() su.Reload(); ns.SkillUpCheckPrices(su.list) end)
+    check:SetText("Re-check")
+    check:SetScript("OnClick", function() su.Reload(true) end)
     check:SetScript("OnEnter", function(b)
         GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Check prices")
-        GameTooltip:AddLine("Looks up each reagent's listings again (one search each). Opening the page does this too.", 1, 1, 1, true)
+        GameTooltip:SetText("Re-check")
+        GameTooltip:AddLine("Reads SkillUp Forever's shopping list again and looks up every reagent's price (one search each). Opening the page does this too; the list also follows SkillUp's changes and your bags by itself.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     check:SetScript("OnLeave", GameTooltip_Hide)
-    p.status:SetWidth(WIDTH - 150)
+    p.professions = CreateProfessions(p)
+    if p.professions then p.professions:SetPoint("RIGHT", check, "LEFT", -8, 0) end
+    p.status:SetWidth(WIDTH - (p.professions and 350 or 150))
     -- Buy next: named, so the "Buy top" key binding and /click BargainBasementBuyButton reach it (UI.lua).
     local bn = CreateFrame("Button", "BargainBasementSkillUpBuyButton", p, "UIPanelButtonTemplate")
     bn:SetSize(420, 24)
@@ -237,7 +283,7 @@ local function CreatePage()
     end)
     bn:SetScript("OnLeave", GameTooltip_Hide)
     p.buyNext = bn
-    p:SetScript("OnShow", function() su.Reload(); ns.SkillUpCheckPrices(su.list) end)
+    p:SetScript("OnShow", function() su.Reload(true) end)
     su.page = p
 end
 
