@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- SkillUp list (with SkillUp Forever): a second side tab on the Auction House lists the reagents your tracked
+  SkillUp Forever routes still need, with SkillUp's price. What your alts hold comes off what's missing (Options:
+  "Count what your alts hold"). `/basement skillup` opens it.
 - An options window: price cap, gear levels, upgrade source, spec, bags, non-upgrades, hiding a bought slot,
   Repeat, opening with the AH and chat logging. Open it with the cog on the Bargain Basement page,
   `/basement config` (also `settings` or `options`), or Options > AddOns > Bargain Basement. Changes apply at once,

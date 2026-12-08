@@ -139,7 +139,7 @@ local function Num(v) return tostring(v) end
 
 local function BuildContent()
     local c = CreateFrame("Frame")
-    c:SetSize(600, 560)
+    c:SetSize(600, 600)
     local x = 16
 
     local title = Label(c, "Bargain Basement", "GameFontNormalLarge")
@@ -231,9 +231,17 @@ local function BuildContent()
         function(on) ns.SetFlag("autoOpenTab", on) end, "Off: open it from its icon on the AH's right edge. Also /basement autoopen.")
     auto:SetPoint("TOPLEFT", waitL, "BOTTOMLEFT", -4, -12)
 
+    -- SkillUp Forever's shopping list
+    local suHead = Label(c, "SkillUp list (with SkillUp Forever)")
+    suHead:SetPoint("TOPLEFT", auto, "BOTTOMLEFT", 4, -14)
+    local alts = Check(c, "Count what your alts hold", function() return ns.DB("countAlts") end,
+        function(on) ns.SetFlag("countAlts", on); if ns.skillup and ns.skillup.Reload then ns.skillup.Reload() end end,
+        "Reagents your other characters hold come off what the SkillUp list says is missing. Hover a row to see who holds them.")
+    alts:SetPoint("TOPLEFT", suHead, "BOTTOMLEFT", -4, -6)
+
     -- Chat logging
     local logL = Label(c, "Chat logging:", "GameFontHighlight")
-    logL:SetPoint("TOPLEFT", auto, "BOTTOMLEFT", 4, -18)
+    logL:SetPoint("TOPLEFT", alts, "BOTTOMLEFT", 4, -18)
     local log = ns.CreateChatLogDropdown and ns.CreateChatLogDropdown(c)
     if log then
         log:ClearAllPoints()
@@ -279,7 +287,7 @@ end
 local function BuildWindow()
     local ok, w = pcall(CreateFrame, "Frame", "BargainBasementOptionsFrame", UIParent, "BasicFrameTemplateWithInset")
     if not ok then w = CreateFrame("Frame", "BargainBasementOptionsFrame", UIParent, "BackdropTemplate") end
-    w:SetSize(620, 600)
+    w:SetSize(620, 640)
     w:SetPoint("CENTER")
     w:SetFrameStrata("DIALOG")
     w:SetMovable(true)

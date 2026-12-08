@@ -346,6 +346,34 @@ Add("integration.equipped", "Your equipped gear isn't called an upgrade", "Integ
     return c.result(n .. " equipped items checked")
 end)
 
+Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", "Logic", function()
+    local c = Checker()
+    -- A made-up list in the shape SkillUp Forever's API returns (never asks SkillUp, never searches).
+    local lists = { { profession = "Tailoring", items = {
+        { itemID = 2589, need = 20, have = 5, missing = 15, source = "auction", price = 30, alt = { { name = "Alt", count = 4 } } },
+        { itemID = 2589, need = 6, missing = 6, source = "auction", price = 30 },
+        { itemID = 2320, need = 10, missing = 10, source = "vendor", price = 10 },
+        { itemID = 2321, need = 3, missing = 0, source = "auction", price = 50 },
+        { itemID = 4306, need = 2, missing = 2, source = "unknown" },
+    } } }
+    local rows = ns.SkillUpRows(lists)
+    c.eq("vendor and covered items left out", rows and #rows, 2)
+    local cloth = rows and rows[1]
+    c.eq("the same item adds up", cloth and cloth.need, 26)
+    c.eq("alts held", cloth and cloth.altHeld, 4)
+    c.eq("missing, alts " .. (ns.DB("countAlts") and "counted" or "not counted"), cloth and cloth.missing, ns.DB("countAlts") and 17 or 21)
+    c.eq("no price sorts last", rows and rows[2] and rows[2].price, nil)
+    local api = ns.SkillUpAPI()
+    if api then
+        c.ok("SkillUp API version 1", api.version == 1)
+        c.ok("SkillUp ShoppingList", type(api.ShoppingList) == "function")
+        if type(api.Subscribe) ~= "function" then c.warn("SkillUp Subscribe", "missing: the list refreshes when the page opens") end
+    else
+        c.warn("SkillUp Forever", "not loaded: no SkillUp list")
+    end
+    return c.result("SkillUp rows add up")
+end)
+
 Add("integration.data", "Saved data loaded", "Integration", function()
     local c = Checker()
     c.ok("BargainBasementDB", type(BargainBasementDB) == "table", "not loaded yet")

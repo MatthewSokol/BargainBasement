@@ -72,6 +72,15 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
   (`/basement repeat <seconds>`, default 60). It only scans, never buys, and stops after 30 minutes without
   mouse movement or a Buy (`/basement repeat idle <minutes>`).
 
+## SkillUp list (with SkillUp Forever)
+
+With [SkillUp Forever](https://www.curseforge.com/wow/addons/skillup-forever) installed, a second side tab on the
+Auction House shows its shopping list: the reagents your **tracked** SkillUp routes still need, merged across
+professions, with SkillUp's planned price. Track a route in SkillUp Forever (Professions window, SkillUp tab, Track)
+to shop for it here. What your other characters hold comes off what's missing (Options: "Count what your alts hold";
+hover a row to see who holds it). `/basement skillup` opens it. Bargain Basement only reads SkillUp Forever's public
+API; nothing of it is copied.
+
 ## Screenshots
 
 Every character, player and seller name is hidden or left out of these screenshots.

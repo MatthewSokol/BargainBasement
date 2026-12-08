@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (0.1.0): **3 changes, 14 rows** (under 2.2).
+**Waiting since the last release** (0.1.0): **4 changes, 18 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -42,7 +42,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 23</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 27</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 8</summary>
@@ -59,7 +59,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 0 / 14</summary>
+<summary><b>2.2 Changes since the last release</b> · 0 / 18</summary>
 
 <details open>
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 0 / 6</summary>
@@ -90,6 +90,16 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.3.4 [release] With results showing: a lower price cap or turning Bags off changes the list at once; a wider level range shows up at the next scan
 - [ ] 2.2.3.5 [backlog] Changing Bags, Repeat, BiS source or Spec in the page shows in the options, and the other way round
 - [ ] 2.2.3.6 [backlog] `/basement test` passes, including "Options page registered"
+
+</details>
+
+<details open>
+<summary><b>2.2.26 SkillUp list: side tab and list (#26)</b> · 0 / 4</summary>
+
+- [ ] 2.2.26.1 [beta] With SkillUp Forever and a tracked route: a second side tab (SkillUp's icon) opens "Bargain Basement: SkillUp list" beside the AH, listing the route's AH reagents with Missing, SkillUp price and Planned cost; opening it closes the gear page and the other way round
+- [ ] 2.2.26.2 [release] Missing matches SkillUp Forever's own shopping list, less what your alts hold; hovering a row shows the item, the professions, your bags and bank count and which alts hold how many; unticking "Count what your alts hold" in Options adds them back at once
+- [ ] 2.2.26.3 [backlog] No tracked route: the page says to track one in SkillUp Forever; without SkillUp Forever there is no second tab and `/basement skillup` says it's needed
+- [ ] 2.2.26.4 [backlog] Tracking or untracking a route in SkillUp Forever updates the open list within a second or two
 
 </details>
 

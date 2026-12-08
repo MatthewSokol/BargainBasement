@@ -3,7 +3,7 @@
 ## Notes: Finds gear upgrades on the Auction House listed at or near vendor price. Upgrade checks by Pawn, LootOptimizer Forever, Forever Leveling BiS or ItemTree.
 ## Author: MatthewSokol
 ## Version: @project-version@
-## OptionalDeps: !Mechanic, Pawn, LOF, ForeverLevelingBiS, ItemTree
+## OptionalDeps: !Mechanic, Pawn, LOF, ForeverLevelingBiS, ItemTree, SkillUpForever
 ## SavedVariables: BargainBasementDB
 ## IconTexture: Interface\AddOns\BargainBasement\Media\Icon
 ## X-License: MIT
@@ -17,6 +17,8 @@ Scan.lua
 Buy.lua
 UI.lua
 Tab.lua
+SkillUp.lua
+SkillUpUI.lua
 SpecUI.lua
 Options.lua
 Journal.lua

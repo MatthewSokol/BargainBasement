@@ -464,7 +464,7 @@ local HELP = {
     "/basement bags - also scan bags, any level (now %s)",
     "/basement hidebought - after buying, hide that slot's other rows until the AH reopens (now %s)",
     "/basement repeat [seconds||idle <minutes>] - continual scanning",
-    "/basement show||hide||toggle - the Bargain Basement page   /basement autoopen - open it with the AH (now %s)   /basement test - self-tests",
+    "/basement show||hide||toggle - the Bargain Basement page   /basement autoopen - open it with the AH (now %s)   /basement skillup - SkillUp Forever's shopping list   /basement test - self-tests",
     "/basement log off||basic||verbose - chat logging (now %s; /basement debug switches verbose on and off)",
 }
 
@@ -588,6 +588,8 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         elseif cmd == "toggle" then ns.ToggleTab()
         elseif cmd == "show" then ns.ShowTab()
         else ns.HideTab() end
+    elseif cmd == "skillup" then
+        ns.ShowSkillUp()
     elseif cmd == "autoopen" then
         ns.SetFlag("autoOpenTab", not ns.DB("autoOpenTab"))
         ns.Print("Bargain Basement " .. (db.autoOpenTab and "opens with the AH" or "opens from its side tab only") .. ".")
