@@ -89,7 +89,11 @@ no cap. The vendor-price column is left out here: reagents sell far above vendor
 right-click menu, **Buy next** at the bottom, or the "Buy top listing" key (and `/click BargainBasementBuyButton`)
 while the SkillUp list is open. A reagent sold in any amount (a commodity) takes two clicks: the first gets the
 AH's price for the missing units under your cap, the second (**Confirm**) buys; if the AH's price is over your cap,
-the quote is cancelled and the row says why. A reagent sold as separate auctions takes one click per auction. Bargain Basement only reads SkillUp Forever's public
+the quote is cancelled and the row says why. A reagent sold as separate auctions takes one click per auction.
+
+AH purchases arrive by mail, and SkillUp Forever counts only bags and bank, so what you bought shows as "(N in the
+mail)" and comes off what's missing until it reaches your bags. Recipe scrolls your tracked route plans to buy are
+listed too, once the AH has them. Bargain Basement only reads SkillUp Forever's public
 API; nothing of it is copied.
 
 ## Screenshots

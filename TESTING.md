@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (0.1.0): **6 changes, 25 rows** (under 2.2).
+**Waiting since the last release** (0.1.0): **7 changes, 28 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -42,7 +42,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 34</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 0 / 37</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 8</summary>
@@ -59,7 +59,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 0 / 25</summary>
+<summary><b>2.2 Changes since the last release</b> · 0 / 28</summary>
 
 <details open>
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 0 / 6</summary>
@@ -119,6 +119,15 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.28.2 [release] A reagent sold as separate auctions: one click buys the cheapest auction under your cap (the whole stack)
 - [ ] 2.2.28.3 [backlog] With `/basement margin 0` and a reagent whose cheapest units cost more than SkillUp's price: Buy is greyed or the quote is cancelled with "over your cap ... Not bought"
 - [ ] 2.2.28.4 [backlog] The "Buy top listing" key and Buy next act on the SkillUp list while it's open (one action per press); leaving a Confirm for 10 seconds or closing the AH cancels it
+
+</details>
+
+<details open>
+<summary><b>2.2.29 SkillUp list: mail delay and recipe scrolls (#29)</b> · 0 / 3</summary>
+
+- [ ] 2.2.29.1 [release] After buying a reagent, its row says "(N in the mail)" and Missing drops by N; once you take the mail, the note goes away and SkillUp's own count takes over (no double counting)
+- [ ] 2.2.29.2 [backlog] A recipe scroll your tracked route plans to buy shows as a row (tooltip: "A recipe your SkillUp route plans to buy") when the AH lists it, and not when it doesn't
+- [ ] 2.2.29.3 [backlog] Relog or /reload with items still in the mail: the "(N in the mail)" notes are still there
 
 </details>
 

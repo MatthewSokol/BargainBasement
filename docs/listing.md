@@ -9,11 +9,11 @@ gear-upgrade addons on 2026-11-29; check them again at each release.
 Bargain Basement
 
 ## Summary
-Finds gear upgrades on the Auction House listed at or near vendor price, judged by Pawn, LootOptimizer Forever, Forever Leveling BiS or ItemTree.
+Finds gear upgrades on the Auction House listed at or near vendor price, judged by Pawn, LootOptimizer Forever, Forever Leveling BiS or ItemTree. Also shops SkillUp Forever's reagent list under a price cap.
 
 ## Keywords
 primary: gear upgrades
-secondary: auction house, vendor price, pawn, cheap
+secondary: auction house, vendor price, pawn, cheap, skillup, profession reagents
 
 ## Game versions
 Forever

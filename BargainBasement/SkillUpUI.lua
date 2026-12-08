@@ -31,7 +31,9 @@ local function RowTooltip(row)
     table.sort(profs)
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine("SkillUp Forever: " .. r.need .. " needed for " .. table.concat(profs, ", "), 0.6, 0.87, 0.67, true)
+    if r.recipe then GameTooltip:AddLine("A recipe your SkillUp route plans to buy.", 0.6, 0.87, 0.67, true) end
     if r.have then GameTooltip:AddDoubleLine("In your bags and bank", r.have, 1, 1, 1, 1, 1, 1) end
+    if (r.pending or 0) > 0 then GameTooltip:AddDoubleLine("Bought, in the mail", r.pending, 0.5, 0.8, 1, 0.5, 0.8, 1) end
     for _, a in ipairs(r.alts) do GameTooltip:AddDoubleLine(tostring(a.name), tostring(a.count), 0.8, 0.8, 0.8, 0.8, 0.8, 0.8) end
     if r.altHeld > 0 then
         GameTooltip:AddLine(ns.DB("countAlts") and "Your alts' items come off what's missing." or "Your alts' items aren't counted (Options).", 0.7, 0.7, 0.7, true)
@@ -100,10 +102,10 @@ end
 -- Buy next: the item waiting for Confirm, else the first row with something under the cap.
 function ns.SkillUpNext()
     local sb = ns.skillupBuy
-    for _, r in ipairs(su.list) do
+    for _, r in ipairs(su.shown or su.list) do
         if sb and sb.phase and sb.itemID == r.itemID then return r end
     end
-    for _, r in ipairs(su.list) do
+    for _, r in ipairs(su.shown or su.list) do
         local q = ns.SkillUpQuote(r)
         if q and q.units > 0 then return r end
     end
@@ -119,7 +121,12 @@ end
 function su.Refresh()
     local p = su.page
     if not (p and p:IsShown()) then return end
-    local list, waiting = su.list, false
+    local list, waiting = {}, false
+    for _, r in ipairs(su.list) do
+        local q = r.recipe and ns.SkillUpQuote(r)
+        if not (r.recipe and q and q.listed == 0) then list[#list + 1] = r end
+    end
+    su.shown = list
     if su.why == "loading" then p.status:SetText("SkillUp Forever is still planning; this fills in a moment.")
     elseif su.why then p.status:SetText("|cffff8040" .. su.why .. "|r")
     elseif #list == 0 then p.status:SetText("Track a route in SkillUp Forever (Professions window, SkillUp tab, Track) to shop for it here.")
@@ -134,7 +141,8 @@ function su.Refresh()
             if not name then waiting = true end
             local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
             row.icon:SetTexture(icon or 134400)
-            row.name:SetText((color and color.hex or "") .. (name or ("item " .. r.itemID)) .. (color and "|r" or ""))
+            row.name:SetText((color and color.hex or "") .. (name or ("item " .. r.itemID)) .. (color and "|r" or "")
+                .. ((r.pending or 0) > 0 and (" |cff80ccff(" .. r.pending .. " in the mail)|r") or ""))
             row.missing:SetText(r.missing)
             row.price:SetText(r.price and ns.Money(r.price) or "|cff888888no price yet|r")
             local q = ns.SkillUpQuote(r)

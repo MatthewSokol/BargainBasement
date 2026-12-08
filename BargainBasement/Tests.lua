@@ -368,6 +368,8 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     c.eq("alts held", cloth and cloth.altHeld, 4)
     c.eq("missing, alts " .. (ns.DB("countAlts") and "counted" or "not counted"), cloth and cloth.missing, ns.DB("countAlts") and 17 or 21)
     c.eq("no price sorts last", rows and rows[2] and rows[2].price, nil)
+    c.ok("mail and recipes left out of a made-up list", cloth and cloth.pending == 0)
+    c.ok("SkillUpPending reads", type(ns.SkillUpPending(2589)) == "number")
     -- The cap and the cost of what's missing, on made-up listings.
     c.eq("cap: price + 10%", ns.SkillUpCap(100, 10), 110)
     c.eq("no price, no cap", ns.SkillUpCap(nil, 10), nil)

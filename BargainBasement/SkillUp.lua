@@ -27,6 +27,7 @@ end
 -- missing has the alts' items taken off when countAlts is on. Returns rows, or nil + why ("loading", "none").
 -- `lists` is for tests: a ShoppingList() result to read instead of asking SkillUp.
 function ns.SkillUpRows(lists)
+    local testing = lists ~= nil
     if not lists then
         local api, why = ns.SkillUpAPI()
         if not api then return nil, why end
@@ -61,9 +62,17 @@ function ns.SkillUpRows(lists)
             end
         end
     end
+    if not testing then
+        for _, r in ipairs(ns.SkillUpRecipeRows()) do
+            if not byItem[r.itemID] then byItem[r.itemID] = r; order[#order + 1] = r end
+        end
+    end
     local rows = {}
     for _, r in ipairs(order) do
         if countAlts then r.missing = math.max(0, r.missing - r.altHeld) end
+        -- Bought but still in the mail: SkillUp only counts bags and bank.
+        r.pending = testing and 0 or ns.SkillUpPending(r.itemID)
+        r.missing = math.max(0, r.missing - r.pending)
         if r.missing > 0 then rows[#rows + 1] = r end
     end
     table.sort(rows, function(a, b)
@@ -72,6 +81,82 @@ function ns.SkillUpRows(lists)
     end)
     return rows
 end
+
+local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+local RECIPE_CLASS = (Enum and Enum.ItemClass and Enum.ItemClass.Recipe) or 9
+local GetInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+
+-- Recipe scrolls a tracked route plans to buy (its steps that are recipe items), as one-off rows. The page shows
+-- them only once the AH lists them. Recipes you already hold are left out.
+function ns.SkillUpRecipeRows()
+    local api, out = ns.SkillUpAPI(), {}
+    if not (api and type(api.Professions) == "function") then return out end
+    local ok, list = pcall(api.Professions, { steps = 25 })
+    if not ok or type(list) ~= "table" then return out end
+    local seen = {}
+    for _, prof in ipairs(list) do
+        local tracked = true
+        if type(api.IsTracked) == "function" and prof.skillLineID then
+            local okT, t = pcall(api.IsTracked, prof.skillLineID)
+            tracked = okT and t and true or false
+        end
+        for _, step in ipairs(tracked and prof.steps or {}) do
+            local id = tonumber(step.itemID)
+            if id and not seen[id] and select(6, GetInstant(id)) == RECIPE_CLASS and (GetCount(id, true) or 0) == 0 then
+                seen[id] = true
+                out[#out + 1] = { itemID = id, need = 1, missing = 1, altHeld = 0, alts = {}, source = "auction",
+                    price = step.kind == "buy" and tonumber(step.cost) or nil, professions = { [prof.name or "?"] = true },
+                    recipe = true }
+            end
+        end
+    end
+    return out
+end
+
+-- Bought on the AH but still in the mail, per character: { [itemID] = { n = count, base = bags+bank when bought } }.
+-- Cleared as the bag count goes up (the mail taken) or after a week.
+-- create: make the tables (only when noting a purchase); reads leave the saved data alone.
+local function Pending(create)
+    local db = BargainBasementDB
+    local me = UnitGUID("player") or "?"
+    if not create then return db and db.skillupPending and db.skillupPending[me] or {} end
+    db.skillupPending = db.skillupPending or {}
+    db.skillupPending[me] = db.skillupPending[me] or {}
+    return db.skillupPending[me]
+end
+
+function ns.SkillUpNoteBought(itemID, qty)
+    local p = Pending(true)
+    local e = p[itemID] or { n = 0, base = GetCount(itemID, true) or 0 }
+    e.n, e.at = e.n + qty, time()
+    p[itemID] = e
+    if ns.skillup and ns.skillup.Reload then ns.skillup.Reload() end
+end
+
+function ns.SkillUpPending(itemID)
+    local e = Pending()[itemID]
+    return e and e.n or 0
+end
+
+local function Settle()
+    local changed, p = false, Pending()
+    for itemID, e in pairs(p) do
+        local now = GetCount(itemID, true) or 0
+        local got = now - e.base
+        if got > 0 then e.n, e.base, changed = e.n - got, now, true end
+        if e.n <= 0 or time() - (e.at or 0) > 7 * 86400 then p[itemID] = nil; changed = true end
+    end
+    if changed and ns.skillup and ns.skillup.Reload then ns.skillup.Reload() end
+end
+
+local settleQueued = false
+local ev = CreateFrame("Frame")
+ns.RegisterEvents(ev, { "BAG_UPDATE_DELAYED", "PLAYER_ENTERING_WORLD" })
+ev:SetScript("OnEvent", function()
+    if settleQueued then return end
+    settleQueued = true
+    C_Timer.After(1, function() settleQueued = false; Settle() end)
+end)
 
 -- Read again when SkillUp's list changes, at most once a second (ShoppingList re-plans every tracked route).
 local subscribed, queued = false, false
