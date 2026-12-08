@@ -1,0 +1,156 @@
+-- SkillUp list: live AH prices for each reagent. One search per item, one at a time, throttled like the gear
+-- look-ups; never a browse scan. Most reagents are commodities (priced per unit, bought in any amount); the rest
+-- are item auctions (a whole stack per auction, and on Forever buyoutAmount is the price per item).
+local ADDON_NAME, ns = ...
+
+local SORT_PRICE  = { { sortOrder = 0, reverseSort = false } } -- Enum.AuctionHouseSortOrder.Price
+local SORT_BUYOUT = { { sortOrder = 4, reverseSort = false } } -- Enum.AuctionHouseSortOrder.Buyout
+local WAIT = 8 -- seconds before a look-up that got no answer is given up
+
+local market = { byItem = {}, queue = {}, current = nil, token = 0 }
+ns.skillupMarket = market
+
+-- The most to pay per unit: SkillUp's price plus the margin (skillupMargin, percent). nil: no price, no cap.
+function ns.SkillUpCap(price, margin)
+    if not price then return nil end
+    margin = tonumber(margin or ns.DB("skillupMargin")) or 10
+    return math.floor(price * (1 + math.max(0, margin) / 100) + 0.5)
+end
+
+-- Walk the listings from the cheapest: how many units of `missing` the ones at or under `cap` cover, and what
+-- they cost. `lots` = { { per, qty }, ... } sorted by per; `whole` = an item auction is bought as a whole stack.
+-- Returns { units, cost, avg, under } where under = every unit listed at or under the cap.
+function ns.SkillUpCover(lots, missing, cap, whole)
+    local units, cost, under = 0, 0, 0
+    for _, lot in ipairs(lots) do
+        if cap and lot.per > cap then break end
+        under = under + lot.qty
+        if units < missing then
+            local take = whole and lot.qty or math.min(lot.qty, missing - units)
+            units, cost = units + take, cost + take * lot.per
+        end
+    end
+    return { units = units, cost = cost, avg = units > 0 and math.floor(cost / units + 0.5) or nil, under = under }
+end
+
+local function IsCommodity(itemID, key)
+    local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(key)
+    if info and info.isCommodity ~= nil then return info.isCommodity end
+    local stack = select(8, ns.GetItemInfo(itemID))
+    return (tonumber(stack) or 1) > 1 -- a guess until the AH answers; the kind of result corrects it
+end
+
+local function Refresh() if ns.skillup and ns.skillup.Refresh then ns.skillup.Refresh() end end
+local SendNext
+
+local function Done(itemID)
+    if market.current == itemID then market.current = nil end
+    Refresh()
+    SendNext()
+end
+
+local function Send(itemID)
+    local key = C_AuctionHouse.MakeItemKey(itemID)
+    local m = market.byItem[itemID] or {}
+    market.byItem[itemID] = m
+    if m.isCommodity == nil then m.isCommodity = IsCommodity(itemID, key) end
+    market.current, market.token = itemID, market.token + 1
+    if m.isCommodity then
+        C_AuctionHouse.SendSearchQuery(key, SORT_PRICE, false)
+    else
+        C_AuctionHouse.SendSearchQuery(key, SORT_BUYOUT, true)
+    end
+    local token = market.token
+    C_Timer.After(WAIT, function()
+        if market.token == token and market.current == itemID then
+            -- No answer: the commodity guess may have been wrong. Ask once more as the other kind.
+            if not m.switched then
+                m.switched, m.isCommodity = true, not m.isCommodity
+                ns.Dbg("SkillUp list: no answer for item %d, asking as the other kind", itemID)
+                return Send(itemID)
+            end
+            ns.Dbg("SkillUp list: no answer for item %d", itemID)
+            Done(itemID)
+        end
+    end)
+end
+
+function SendNext()
+    if market.current or not (AuctionHouseFrame and AuctionHouseFrame:IsShown()) then return end
+    if not C_AuctionHouse.IsThrottledMessageSystemReady() then
+        market.waiting = true -- resumed on AUCTION_HOUSE_THROTTLED_SYSTEM_READY
+        return
+    end
+    local itemID = table.remove(market.queue, 1)
+    if itemID then Send(itemID)
+    elseif market.active then
+        market.active = false
+        ns.Log("basic", "SkillUp list: %d reagents priced.", market.asked or 0)
+    end
+end
+
+-- Look up every row's listings (the page opened, or "Check prices").
+function ns.SkillUpCheckPrices(rows)
+    wipe(market.queue)
+    for _, r in ipairs(rows or {}) do market.queue[#market.queue + 1] = r.itemID end
+    market.active, market.asked = #market.queue > 0, #market.queue
+    SendNext()
+end
+
+-- What a row's missing amount costs from the live listings, or nil before its look-up answered.
+function ns.SkillUpQuote(r)
+    local m = market.byItem[r.itemID]
+    if not (m and m.lots) then return nil end
+    local cover = ns.SkillUpCover(m.lots, r.missing, ns.SkillUpCap(r.price), not m.isCommodity)
+    cover.isCommodity, cover.listed, cover.at = m.isCommodity, m.listed, m.at
+    return cover
+end
+
+local function OnCommodity(itemID)
+    if itemID ~= market.current then return end
+    local m = market.byItem[itemID]
+    m.isCommodity = true
+    local lots, listed = {}, 0
+    for i = 1, C_AuctionHouse.GetNumCommoditySearchResults(itemID) do
+        local r = C_AuctionHouse.GetCommoditySearchResultInfo(itemID, i)
+        local qty = r and (r.quantity - (r.numOwnerItems or 0)) or 0
+        if qty > 0 then
+            lots[#lots + 1] = { per = r.unitPrice, qty = qty }
+            listed = listed + qty
+        end
+    end
+    m.lots, m.listed, m.at = lots, listed, GetTime()
+    Done(itemID)
+end
+
+local function OnItem(itemKey)
+    local itemID = itemKey and itemKey.itemID
+    if not itemID or itemID ~= market.current then return end
+    local m = market.byItem[itemID]
+    m.isCommodity = false
+    local lots, listed = {}, 0
+    for i = 1, C_AuctionHouse.GetNumItemSearchResults(itemKey) do
+        local r = C_AuctionHouse.GetItemSearchResultInfo(itemKey, i)
+        if r and r.buyoutAmount and r.buyoutAmount > 0 and not r.containsOwnerItem and not r.containsAccountItem then
+            lots[#lots + 1] = { per = r.buyoutAmount, qty = r.quantity or 1, auctionID = r.auctionID }
+            listed = listed + (r.quantity or 1)
+        end
+    end
+    table.sort(lots, function(a, b) return a.per < b.per end)
+    m.lots, m.listed, m.at = lots, listed, GetTime()
+    Done(itemID)
+end
+
+local ev = CreateFrame("Frame")
+ns.RegisterEvents(ev, { "COMMODITY_SEARCH_RESULTS_UPDATED", "ITEM_SEARCH_RESULTS_UPDATED",
+    "AUCTION_HOUSE_THROTTLED_SYSTEM_READY", "AUCTION_HOUSE_CLOSED" })
+ev:SetScript("OnEvent", function(_, event, a1)
+    if event == "COMMODITY_SEARCH_RESULTS_UPDATED" then OnCommodity(a1)
+    elseif event == "ITEM_SEARCH_RESULTS_UPDATED" then OnItem(a1)
+    elseif event == "AUCTION_HOUSE_THROTTLED_SYSTEM_READY" then
+        if market.waiting then market.waiting = false; SendNext() end
+    elseif event == "AUCTION_HOUSE_CLOSED" then
+        wipe(market.queue)
+        market.current, market.active = nil, false
+    end
+end)
