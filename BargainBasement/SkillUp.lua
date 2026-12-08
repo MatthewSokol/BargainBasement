@@ -121,11 +121,16 @@ function ns.SkillUpRows(lists, only)
             if not byItem[r.itemID] then byItem[r.itemID] = r; order[#order + 1] = r end
         end
     end
-    local rows = {}
+    local rows, covered = {}, { alts = 0, mail = 0 }
     for _, r in ipairs(order) do
-        if countAlts then r.missing = math.max(0, r.missing - r.altHeld) end
+        if countAlts then
+            local before = r.missing
+            r.missing = math.max(0, r.missing - r.altHeld)
+            if before > 0 and r.missing == 0 then covered.alts = covered.alts + 1 end
+        end
         -- Bought but still in the mail: SkillUp only counts bags and bank.
         r.pending = testing and 0 or ns.SkillUpPending(r.itemID)
+        if r.missing > 0 and r.missing <= r.pending then covered.mail = covered.mail + 1 end
         r.missing = math.max(0, r.missing - r.pending)
         if r.missing > 0 then rows[#rows + 1] = r end
     end
@@ -133,7 +138,7 @@ function ns.SkillUpRows(lists, only)
         if (a.price ~= nil) ~= (b.price ~= nil) then return a.price ~= nil end -- priced first
         return (a.price or 0) * a.missing > (b.price or 0) * b.missing
     end)
-    return rows, nil, routes, only
+    return rows, nil, routes, only, covered
 end
 
 local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount

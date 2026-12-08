@@ -129,8 +129,8 @@ end
 -- Read SkillUp's list again (on show, on its change notice, and while item names are still loading).
 -- Read SkillUp's list again; rows without listings yet are looked up (all of them when recheck is set).
 function su.Reload(recheck)
-    local rows, why, routes, only = ns.SkillUpRows()
-    su.list, su.why, su.routes, su.only = rows or {}, why, routes or {}, only
+    local rows, why, routes, only, covered = ns.SkillUpRows()
+    su.list, su.why, su.routes, su.only, su.covered = rows or {}, why, routes or {}, only, covered
     if su.page and su.page:IsShown() then
         if recheck then ns.SkillUpCheckPrices(su.list) else ns.SkillUpCheckNew(su.list) end
     end
@@ -188,7 +188,14 @@ function su.Refresh()
     su.shown = list
     if su.why == "loading" then p.status:SetText("SkillUp Forever is still planning; this fills in a moment.")
     elseif su.why then p.status:SetText("|cffff8040" .. su.why .. "|r")
-    elseif #list == 0 then p.status:SetText("Track a route in SkillUp Forever (Professions window, SkillUp tab, Track) to shop for it here.")
+    elseif #list == 0 and #(su.routes or {}) == 0 then
+        p.status:SetText("Track a route in SkillUp Forever (Professions window, SkillUp tab, Track) to shop for it here.")
+    elseif #list == 0 then
+        local c, parts = su.covered or {}, {}
+        if (c.alts or 0) > 0 then parts[#parts + 1] = c.alts .. " held by your alts (Options: Count what your alts hold)" end
+        if (c.mail or 0) > 0 then parts[#parts + 1] = c.mail .. " bought and in the mail" end
+        p.status:SetText(#parts > 0 and ("Nothing left to buy: " .. table.concat(parts, "; ") .. ".")
+            or "Nothing left to buy: your bags and bank hold the rest, or it comes from a vendor or gathering.")
     elseif su.noLimit then p.status:SetText(#list .. " reagents for your tracked SkillUp routes. |cffffd200Prices without your limit.|r")
     else p.status:SetText(#list .. " reagents for your tracked SkillUp routes. Limit: SkillUp's price + " .. (tonumber(ns.DB("skillupMargin")) or 10) .. "%.") end
     FauxScrollFrame_Update(p.scroll, #list, ROWS, ROW_H)
