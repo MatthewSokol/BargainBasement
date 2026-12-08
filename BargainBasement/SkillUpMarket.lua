@@ -99,6 +99,14 @@ function ns.SkillUpCheckPrices(rows)
     SendNext()
 end
 
+-- Live cost against SkillUp's plan for the same units: diff (copper, + = dearer than planned) and pct, or nil
+-- when SkillUp has no price or nothing's buyable.
+function ns.SkillUpVsPlan(price, units, cost)
+    if not price or price <= 0 or not units or units <= 0 then return nil end
+    local planned = price * units
+    return cost - planned, (cost - planned) * 100 / planned
+end
+
 -- Look up only the rows that have no listings yet (a new reagent, another profession chosen), after the queue.
 function ns.SkillUpCheckNew(rows)
     local queued = {}

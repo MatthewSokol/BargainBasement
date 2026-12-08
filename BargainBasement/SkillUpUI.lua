@@ -2,10 +2,10 @@
 -- Auction House and opened by its own side tab (Tab.lua). Only made when SkillUp Forever is loaded.
 local ADDON_NAME, ns = ...
 
-local ROWS, ROW_H, WIDTH, TOP = 14, 24, 680, 64
+local ROWS, ROW_H, WIDTH, TOP = 14, 24, 760, 64
 local COLS = { -- x offset, width, justify
     name = { 30, 180, "LEFT" }, missing = { 212, 46, "RIGHT" }, price = { 262, 76, "RIGHT" },
-    avg = { 342, 76, "RIGHT" }, total = { 422, 136, "RIGHT" },
+    avg = { 342, 76, "RIGHT" }, total = { 422, 136, "RIGHT" }, vs = { 562, 74, "RIGHT" },
 }
 local SKILLUP_ICON = "Interface\\Icons\\INV_Misc_Note_01"
 
@@ -45,6 +45,13 @@ local function RowTooltip(row)
     local cap, q = ns.SkillUpCap(r.price), ns.SkillUpQuote(r)
     if cap then GameTooltip:AddDoubleLine("Your cap per unit", ns.Money(cap), 1, 1, 1, 1, 1, 1)
     else GameTooltip:AddLine("SkillUp has no price for it, so there's no cap.", 1, 0.5, 0.25, true) end
+    if q and q.units > 0 then
+        local diff, pct = ns.SkillUpVsPlan(r.price, q.units, q.cost)
+        if diff then
+            GameTooltip:AddDoubleLine(("vs SkillUp's plan for %d"):format(q.units),
+                (diff >= 0 and "+" or "-") .. ns.Money(math.abs(diff)) .. (" (%+d%%)"):format(math.floor(pct + 0.5)), 1, 1, 1, 1, 1, 1)
+        end
+    end
     if q then
         GameTooltip:AddDoubleLine("On the AH now", q.listed .. (q.isCommodity and " units" or " in auctions"), 1, 1, 1, 1, 1, 1)
         if cap then GameTooltip:AddDoubleLine("At or under your cap", q.under, 1, 1, 1, 1, 1, 1) end
@@ -218,12 +225,23 @@ function su.Refresh()
             local q = ns.SkillUpQuote(r)
             if not q then
                 row.avg:SetText("")
+                row.vs:SetText("")
                 row.total:SetText("|cff888888checking...|r")
             elseif q.units == 0 then
                 row.avg:SetText("")
+                row.vs:SetText("")
                 row.total:SetText(ns.SkillUpCap(r.price) and "|cffff8040none under your limit|r" or "|cffff8040none listed|r")
             else
                 row.avg:SetText(ns.Money(q.avg))
+                local diff, pct = ns.SkillUpVsPlan(r.price, q.units, q.cost)
+                if not diff then row.vs:SetText("")
+                elseif math.abs(pct) < 1 then row.vs:SetText("|cff888888same|r")
+                else
+                    -- red: dearer than SkillUp planned; green: cheaper. Way off (25%+) is bold-coloured.
+                    local far = math.abs(pct) >= 25
+                    local color = diff > 0 and (far and "|cffff4040" or "|cffff9080") or (far and "|cff40ff40" or "|cff90e090")
+                    row.vs:SetText(color .. (diff > 0 and "+" or "-") .. ns.MoneyShort(math.abs(diff)) .. "|r")
+                end
                 local short = q.units < r.missing
                 local stale = r.price and q.avg > r.price
                 row.total:SetText((short and ("|cffff8040" .. q.units .. " of " .. r.missing .. "|r ") or "")
@@ -302,7 +320,7 @@ local function CreatePage()
     local header = CreateFrame("Frame", nil, p)
     header:SetSize(WIDTH - 44, 14)
     header:SetPoint("TOPLEFT", 12, -TOP + 16)
-    for k, label in pairs({ name = "Item", missing = "Missing", price = "SkillUp price", avg = "AH price", total = "Cost of what's missing" }) do
+    for k, label in pairs({ name = "Item", missing = "Missing", price = "SkillUp price", avg = "AH price", total = "Cost of what's missing", vs = "vs plan" }) do
         Text(header, COLS[k], "GameFontNormalSmall"):SetText(label)
     end
     p.scroll = CreateFrame("ScrollFrame", "BargainBasementSkillUpScroll", p, "FauxScrollFrameTemplate")

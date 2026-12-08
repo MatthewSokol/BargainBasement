@@ -392,6 +392,10 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     c.ok("SkillUpPending reads", type(ns.SkillUpPending(2589)) == "number")
     -- The cap and the cost of what's missing, on made-up listings.
     c.eq("cap: price + 10%", ns.SkillUpCap(100, 10), 110)
+    local d, p = ns.SkillUpVsPlan(100, 10, 1250)
+    c.eq("vs plan: dearer", d, 250)
+    c.eq("vs plan: percent", p, 25)
+    c.eq("vs plan: no SkillUp price", ns.SkillUpVsPlan(nil, 10, 1250), nil)
     c.eq("no price, no cap", ns.SkillUpCap(nil, 10), nil)
     local lots = { { per = 90, qty = 5 }, { per = 105, qty = 10 }, { per = 150, qty = 50 } }
     local q = ns.SkillUpCover(lots, 12, 110, false)
