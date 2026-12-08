@@ -46,7 +46,9 @@ end
 local function Name(itemID) return (ns.GetItemInfo(itemID)) or ("item " .. itemID) end
 
 -- One click on a row's Buy (or Buy next, the key binding, /click BargainBasementBuyButton).
-function ns.SkillUpBuy(r)
+-- overCap: the Override cap button or menu entry: pay above the cap for what's missing. Still one AH action per
+-- click, and a commodity still shows the AH's price before the Confirm click buys.
+function ns.SkillUpBuy(r, overCap)
     if not r then return ns.Print("Nothing on the SkillUp list to buy right now.") end
     if sb.phase == "confirm" and sb.itemID == r.itemID then
         sb.phase = "buying"
@@ -57,10 +59,12 @@ function ns.SkillUpBuy(r)
     end
     if sb.phase == "quoting" or sb.phase == "buying" then return ns.Print("Still waiting for the Auction House.") end
     if sb.phase == "confirm" then pcall(C_AuctionHouse.CancelCommoditiesPurchase); Reset() end
-    local q = ns.SkillUpQuote(r)
+    local q = ns.SkillUpQuote(r, overCap)
     if not q then return ns.Print("Still checking that price; try again in a moment.") end
-    if q.units == 0 then return ns.Print(Name(r.itemID) .. ": nothing listed under your cap.") end
-    local cap = ns.SkillUpCap(r.price)
+    if q.units == 0 then
+        return ns.Print(Name(r.itemID) .. (overCap and ": none listed." or ": nothing listed under your cap."))
+    end
+    local cap = not overCap and ns.SkillUpCap(r.price) or nil
     sb.itemID, sb.cap, sb.isCommodity = r.itemID, cap, q.isCommodity
     if q.isCommodity then
         sb.phase, sb.qty = "quoting", q.units

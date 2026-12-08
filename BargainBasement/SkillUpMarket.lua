@@ -117,10 +117,11 @@ function ns.SkillUpCheckNew(rows)
 end
 
 -- What a row's missing amount costs from the live listings, or nil before its look-up answered.
-function ns.SkillUpQuote(r)
+-- overCap: ignore the cap (the Override cap button: you asked to pay more).
+function ns.SkillUpQuote(r, overCap)
     local m = market.byItem[r.itemID]
     if not (m and m.lots) then return nil end
-    local cover = ns.SkillUpCover(m.lots, r.missing, ns.SkillUpCap(r.price), not m.isCommodity)
+    local cover = ns.SkillUpCover(m.lots, r.missing, not overCap and ns.SkillUpCap(r.price) or nil, not m.isCommodity)
     cover.isCommodity, cover.listed, cover.at = m.isCommodity, m.listed, m.at
     return cover
 end

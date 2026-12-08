@@ -97,7 +97,12 @@ listed too, once the AH has them.
 
 The **Professions** menu at the top picks what to shop for: all your tracked professions, or one (saved per
 character). **Re-check** reads SkillUp Forever's list and every price again; the list also follows SkillUp's
-changes and your bags (mail taken, reagents crafted) by itself. Bargain Basement only reads SkillUp Forever's public
+changes and your bags (mail taken, reagents crafted) by itself.
+
+When nothing is left under your cap, **Buy next** turns into **Override cap** and names the item, the amount and
+the price; a row's right-click menu has **Buy over your cap** too. It's always your click (the Buy-top key never
+overrides), and a reagent sold in any amount still shows the AH's price before the Confirm click buys. The **cog**
+at the top right opens the options at the SkillUp list settings. Bargain Basement only reads SkillUp Forever's public
 API; nothing of it is copied.
 
 ## Screenshots

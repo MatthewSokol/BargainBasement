@@ -15,7 +15,9 @@
   The character you're on is never counted as one of your alts (SkillUp Forever's alt list can include you on
   Forever, which made reagents look already covered).
   A Professions menu picks All or one tracked profession (saved per character), and Re-check reads SkillUp's list
-  and every price again; the list also re-reads by itself when your bags change.
+  and every price again; the list also re-reads by itself when your bags change. When nothing is left under your
+  cap, Buy next offers "Override cap" (with the price), and a row's right-click menu has "Buy over your cap". A cog
+  on the page opens the options at the SkillUp list settings.
 - An options window: price cap, gear levels, upgrade source, spec, bags, non-upgrades, hiding a bought slot,
   Repeat, opening with the AH and chat logging. Open it with the cog on the Bargain Basement page,
   `/basement config` (also `settings` or `options`), or Options > AddOns > Bargain Basement. Changes apply at once,

@@ -88,6 +88,10 @@ local function CreateRow(parent, i)
             MenuUtil.CreateContextMenu(r, function(_, root)
                 root:CreateTitle((ns.GetItemInfo(e.itemID)) or "Reagent")
                 root:CreateButton(ns.SkillUpBuyLabel(e.itemID) == "Confirm" and "Confirm purchase" or "Buy", function() ns.SkillUpBuy(e) end)
+                local q, all = ns.SkillUpQuote(e), ns.SkillUpQuote(e, true)
+                if q and all and q.units < e.missing and all.units > q.units then
+                    root:CreateButton(("Buy over your cap: %d for %s"):format(all.units, ns.Money(all.cost)), function() ns.SkillUpBuy(e, true) end)
+                end
                 if link then root:CreateButton("Link in chat", function()
                     if not ChatEdit_InsertLink(link) then ChatFrame_OpenChat(link) end
                 end) end
@@ -97,6 +101,15 @@ local function CreateRow(parent, i)
         end
     end)
     return row
+end
+
+-- Override cap: with nothing left under the cap, the first row still short whose listings above the cap would cover
+-- more of it, with what that would cost.
+function ns.SkillUpOverrideNext()
+    for _, r in ipairs(su.shown or su.list) do
+        local q, all = ns.SkillUpQuote(r), ns.SkillUpQuote(r, true)
+        if q and all and q.units < r.missing and all.units > q.units then return r, all end
+    end
 end
 
 -- Buy next: the item waiting for Confirm, else the first row with something under the cap.
@@ -212,12 +225,23 @@ function su.Refresh()
         end
     end
     local nxt = ns.SkillUpNext()
+    local over, overQ
+    if not nxt then over, overQ = ns.SkillUpOverrideNext() end
+    su.override = over
     if p.buyNext then
         local confirm = nxt and ns.SkillUpBuyLabel(nxt.itemID) == "Confirm"
-        p.buyNext:SetText(not nxt and "Nothing to buy under your cap"
-            or ((confirm and "Confirm: " or "Buy next: ") .. ((ns.GetItemInfo(nxt.itemID)) or ("item " .. nxt.itemID))
-                .. (confirm and (" (" .. ns.SkillUpConfirmText() .. ")") or "")))
-        p.buyNext:SetEnabled(nxt ~= nil)
+        local text
+        if nxt then
+            text = (confirm and "Confirm: " or "Buy next: ") .. ((ns.GetItemInfo(nxt.itemID)) or ("item " .. nxt.itemID))
+                .. (confirm and (" (" .. ns.SkillUpConfirmText() .. ")") or "")
+        elseif over then
+            text = ("|cffffd200Override cap:|r %s (%d for %s)"):format((ns.GetItemInfo(over.itemID)) or ("item " .. over.itemID),
+                overQ.units, ns.Money(overQ.cost))
+        else
+            text = "Nothing to buy"
+        end
+        p.buyNext:SetText(text)
+        p.buyNext:SetEnabled(nxt ~= nil or over ~= nil)
     end
     if waiting and not su.retry then
         su.retry = true
@@ -240,6 +264,19 @@ local function CreatePage()
     local title = p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOP", 0, -7)
     title:SetText("Bargain Basement: SkillUp list")
+    local cog = CreateFrame("Button", nil, p)
+    cog:SetSize(18, 18)
+    cog:SetPoint("TOPRIGHT", -8, -4)
+    cog:SetNormalTexture("Interface\\Buttons\\UI-OptionsButton")
+    cog:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    cog:SetScript("OnClick", function() if ns.OpenOptions then ns.OpenOptions("skillup") end end)
+    cog:SetScript("OnEnter", function(b)
+        GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+        GameTooltip:SetText("SkillUp list settings")
+        GameTooltip:AddLine("Your price cap above SkillUp's price, and whether your alts' reagents count.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    cog:SetScript("OnLeave", GameTooltip_Hide)
     p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     p.status:SetPoint("TOPLEFT", 14, -26)
     p.status:SetWidth(WIDTH - 28)
@@ -274,9 +311,18 @@ local function CreatePage()
     local bn = CreateFrame("Button", "BargainBasementSkillUpBuyButton", p, "UIPanelButtonTemplate")
     bn:SetSize(420, 24)
     bn:SetPoint("BOTTOMLEFT", 12, 10)
-    bn:SetScript("OnClick", function() ns.SkillUpBuy(ns.SkillUpNext()) end)
+    bn:SetScript("OnClick", function()
+        local nxt = ns.SkillUpNext()
+        if nxt then return ns.SkillUpBuy(nxt) end
+        if su.override then return ns.SkillUpBuy(su.override, true) end
+    end)
     bn:SetScript("OnEnter", function(b)
         GameTooltip:SetOwner(b, "ANCHOR_TOP")
+        if su.override and not ns.SkillUpNext() then
+            GameTooltip:SetText("Override cap")
+            GameTooltip:AddLine("Nothing is left under your cap. This buys what's missing at the AH's price, above your cap: for a reagent sold in any amount you still see the AH's price before the Confirm click buys. The key binding never overrides.", 1, 1, 1, true)
+            return GameTooltip:Show()
+        end
         GameTooltip:SetText("Buy the next reagent")
         GameTooltip:AddLine("One AH action per press (a price quote, a Confirm, or one auction). Also the \"Buy top listing\" key in Key Bindings > AddOns.", 1, 1, 1, true)
         GameTooltip:Show()

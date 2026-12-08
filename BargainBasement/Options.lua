@@ -243,6 +243,7 @@ local function BuildContent()
 
     -- SkillUp Forever's shopping list
     local suHead = Label(c, "SkillUp list (with SkillUp Forever)")
+    ns.optionsSkillUpHead = suHead -- highlighted when the SkillUp page's cog opens the options
     suHead:SetPoint("TOPLEFT", auto, "BOTTOMLEFT", 4, -14)
     local alts = Check(c, "Count what your alts hold", function() return ns.DB("countAlts") end,
         function(on) ns.SetFlag("countAlts", on); if ns.skillup and ns.skillup.Reload then ns.skillup.Reload() end end,
@@ -321,9 +322,19 @@ local function BuildWindow()
 end
 
 -- The cog, /basement config, settings and options.
-function ns.OpenOptions()
+-- section "skillup": open (never close) and point at the SkillUp list settings.
+function ns.OpenOptions(section)
     if not content then return ns.PrintSettings() end
     window = window or BuildWindow()
+    if section then
+        window:Show()
+        local head = section == "skillup" and ns.optionsSkillUpHead
+        if head then
+            head:SetTextColor(0.3, 1, 0.45)
+            C_Timer.After(2, function() head:SetTextColor(1, 0.82, 0) end) -- back to GameFontNormal's gold
+        end
+        return
+    end
     if window:IsShown() then window:Hide() else window:Show() end
 end
 
