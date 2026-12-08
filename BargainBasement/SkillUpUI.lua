@@ -32,7 +32,10 @@ local function RowTooltip(row)
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine("SkillUp Forever: " .. r.need .. " needed for " .. table.concat(profs, ", "), 0.6, 0.87, 0.67, true)
     if r.recipe then GameTooltip:AddLine("A recipe your SkillUp route plans to buy.", 0.6, 0.87, 0.67, true) end
-    if (r.vendorMissing or 0) > 0 then
+    if r.otherOnly then
+        GameTooltip:AddLine((r.gatherMissing or 0) > 0 and "SkillUp plans to gather these; listed in case the AH is as cheap."
+            or "SkillUp plans these from a vendor; listed in case the AH is as cheap (no travel, no limited stock).", 0.7, 0.7, 0.7, true)
+    elseif (r.vendorMissing or 0) > 0 then
         GameTooltip:AddLine("SkillUp plans " .. r.vendorMissing .. " of these from a vendor with limited stock; they're counted here so the AH can cover them too.", 0.7, 0.7, 0.7, true)
     end
     if r.have then GameTooltip:AddDoubleLine("In your bags and bank", r.have, 1, 1, 1, 1, 1, 1) end

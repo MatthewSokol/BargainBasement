@@ -72,7 +72,7 @@ end
 -- missing has the alts' items taken off when countAlts is on. Returns rows, nil, routes ({ skillLine, name } for
 -- every tracked route, for the Professions menu), or nil + why ("loading", "none").
 -- `lists` and `only` are for tests: a ShoppingList() result to read instead of asking SkillUp, and a skill line.
-function ns.SkillUpRows(lists, only)
+function ns.SkillUpRows(lists, only, allSources)
     local testing = lists ~= nil
     if not testing then only = ns.SkillUpChoice() end
     if not lists then
@@ -116,8 +116,12 @@ function ns.SkillUpRows(lists, only)
                     -- SkillUp's price for the AH line (a vendor line's price is the vendor's)
                     if not r.price and item.price then r.price, r.priceAge = item.price, item.priceAge end
                     if item.have then r.have = math.max(r.have or 0, item.have) end
-                elseif source == "vendor" then
-                    r.vendorMissing = r.vendorMissing + miss
+                else
+                    if source == "vendor" then r.vendorMissing = r.vendorMissing + miss
+                    elseif source == "gather" then r.gatherMissing = (r.gatherMissing or 0) + miss end
+                    -- kept for an item with no AH line at all (the skillupAllSources setting)
+                    if not r.otherPrice and item.price then r.otherPrice, r.otherAge = item.price, item.priceAge end
+                    if item.have then r.otherHave = math.max(r.otherHave or 0, item.have) end
                 end
                 if route.profession then r.professions[route.profession] = true end
                 if r.altHeld == 0 then
@@ -133,9 +137,18 @@ function ns.SkillUpRows(lists, only)
             if not byItem[r.itemID] then byItem[r.itemID] = r; order[#order + 1] = r end
         end
     end
+    -- An item SkillUp plans only from a vendor or from gathering: listed too unless skillupAllSources is off, priced
+    -- (and capped) at SkillUp's vendor or gathering price, so the AH only wins when it's within your margin of that.
+    if allSources == nil then allSources = ns.DB("skillupAllSources") end
+    for _, r in ipairs(order) do
+        if not (r.ahItem or r.recipe) and allSources then
+            r.otherOnly = true
+            r.price, r.priceAge, r.have = r.otherPrice, r.otherAge, r.otherHave
+        end
+    end
     local rows, covered = {}, { alts = 0, mail = 0 }
     for _, r in ipairs(order) do
-      if r.ahItem or r.recipe then -- an item with no AH line (vendor only, gathered) isn't shopped for here
+      if r.ahItem or r.recipe or r.otherOnly then
         if countAlts then
             local before = r.missing
             r.missing = math.max(0, r.missing - r.altHeld)

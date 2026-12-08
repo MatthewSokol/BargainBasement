@@ -149,7 +149,7 @@ local function Num(v) return tostring(v) end
 
 local function BuildContent()
     local c = CreateFrame("Frame")
-    c:SetSize(600, 600)
+    c:SetSize(600, 630)
     local x = 16
 
     local title = Label(c, "Bargain Basement", "GameFontNormalLarge")
@@ -249,6 +249,10 @@ local function BuildContent()
         function(on) ns.SetFlag("countAlts", on); if ns.skillup and ns.skillup.Reload then ns.skillup.Reload() end end,
         "Reagents your other characters hold come off what the SkillUp list says is missing. Hover a row to see who holds them.")
     alts:SetPoint("TOPLEFT", suHead, "BOTTOMLEFT", -4, -6)
+    local allSrc = Check(c, "Also vendor and gathered reagents", function() return ns.DB("skillupAllSources") end,
+        function(on) ns.SetFlag("skillupAllSources", on); if ns.skillup and ns.skillup.Reload then ns.skillup.Reload() end end,
+        "Reagents SkillUp plans only from a vendor (maybe far away, with limited stock) or from gathering are listed too. They're capped at SkillUp's vendor or gathering price plus your margin, so the AH only wins when it's about as cheap.")
+    allSrc:SetPoint("TOPLEFT", alts, "BOTTOMLEFT", 0, -2)
     local marginL = Label(c, "Pay up to SkillUp's price +", "GameFontHighlight")
     marginL:SetPoint("LEFT", alts, "RIGHT", 190, 0)
     local margin = Box(c, 40, function() return Num(ns.DB("skillupMargin")) end, ns.SetSkillUpMargin, "a percentage (0 to 1000)")
@@ -259,7 +263,7 @@ local function BuildContent()
 
     -- Chat logging
     local logL = Label(c, "Chat logging:", "GameFontHighlight")
-    logL:SetPoint("TOPLEFT", alts, "BOTTOMLEFT", 4, -18)
+    logL:SetPoint("TOPLEFT", allSrc, "BOTTOMLEFT", 4, -18)
     local log = ns.CreateChatLogDropdown and ns.CreateChatLogDropdown(c)
     if log then
         log:ClearAllPoints()
@@ -305,7 +309,7 @@ end
 local function BuildWindow()
     local ok, w = pcall(CreateFrame, "Frame", "BargainBasementOptionsFrame", UIParent, "BasicFrameTemplateWithInset")
     if not ok then w = CreateFrame("Frame", "BargainBasementOptionsFrame", UIParent, "BackdropTemplate") end
-    w:SetSize(620, 640)
+    w:SetSize(620, 670)
     w:SetPoint("CENTER")
     w:SetFrameStrata("DIALOG")
     w:SetMovable(true)

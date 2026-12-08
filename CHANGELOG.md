@@ -16,7 +16,9 @@
   first name, so on Forever (where characters have surnames) it included you, and reagents looked already covered.
   An item SkillUp plans partly from a limited vendor is bought whole on the AH (its vendor share was left out).
   A "vs plan" column shows how much more (red) or less (green) the live AH cost is than SkillUp planned for the same
-  units, bold when 25% or more off; the tooltip gives the percentage.
+  units, bold when 25% or more off; the tooltip gives the percentage. Reagents SkillUp plans only from a vendor
+  (perhaps far away, with limited stock) or from gathering are listed too, capped at that price (Options: "Also
+  vendor and gathered reagents").
   A Professions menu picks All or one tracked profession (saved per character), and Re-check reads SkillUp's list
   and every price again; the list also re-reads by itself when your bags change. Buy next says why when it has
   nothing to buy ("3 items found above your limit, 1 not on the AH", "Nothing on the shopping list"), and when your

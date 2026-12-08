@@ -366,8 +366,13 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
         { itemID = 2321, need = 3, missing = 0, source = "auction", price = 50 },
         { itemID = 4306, need = 2, missing = 2, source = "unknown" },
     } } }
-    local rows = ns.SkillUpRows(lists)
-    c.eq("vendor and covered items left out", rows and #rows, 2)
+    local rows = ns.SkillUpRows(lists, nil, false)
+    c.eq("vendor-only and covered items left out (option off)", rows and #rows, 2)
+    local withVendor = ns.SkillUpRows(lists, nil, true)
+    c.eq("vendor-only items listed (option on)", withVendor and #withVendor, 3)
+    local vendorRow
+    for _, r in ipairs(withVendor or {}) do if r.itemID == 2320 then vendorRow = r end end
+    c.eq("vendor-only item capped at the vendor price", vendorRow and vendorRow.price, 10)
     local cloth = rows and rows[1]
     c.eq("the same item adds up", cloth and cloth.need, 26)
     c.eq("alts held (you left out)", cloth and cloth.altHeld, 4)
