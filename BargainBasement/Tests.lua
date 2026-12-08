@@ -373,6 +373,14 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     c.eq("alts held (you left out)", cloth and cloth.altHeld, 4)
     c.eq("missing, alts " .. (ns.DB("countAlts") and "counted" or "not counted"), cloth and cloth.missing, ns.DB("countAlts") and 17 or 21)
     c.eq("no price sorts last", rows and rows[2] and rows[2].price, nil)
+    -- An item SkillUp plans partly from a limited vendor: its vendor share is bought on the AH too.
+    local split = ns.SkillUpRows({ { profession = "Alchemy", items = {
+        { itemID = 785, need = 1, have = 0, missing = 1, source = "vendor", price = 5 },
+        { itemID = 785, need = 9, have = 9, missing = 0, source = "auction", price = 30 },
+    } } })
+    local mr = split and split[1]
+    c.eq("vendor share of an AH item: missing", mr and mr.missing, 1)
+    c.eq("vendor share of an AH item: SkillUp's AH price", mr and mr.price, 30)
     local two = { { profession = "Tailoring", skillLine = 197, items = { { itemID = 2589, need = 2, missing = 2, source = "auction" } } },
         { profession = "Alchemy", skillLine = 171, items = { { itemID = 785, need = 3, missing = 3, source = "auction" } } } }
     local onlyAlch, _, routes, used = ns.SkillUpRows(two, 171)

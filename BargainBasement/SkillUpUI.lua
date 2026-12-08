@@ -32,6 +32,9 @@ local function RowTooltip(row)
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine("SkillUp Forever: " .. r.need .. " needed for " .. table.concat(profs, ", "), 0.6, 0.87, 0.67, true)
     if r.recipe then GameTooltip:AddLine("A recipe your SkillUp route plans to buy.", 0.6, 0.87, 0.67, true) end
+    if (r.vendorMissing or 0) > 0 then
+        GameTooltip:AddLine("SkillUp plans " .. r.vendorMissing .. " of these from a vendor with limited stock; they're counted here so the AH can cover them too.", 0.7, 0.7, 0.7, true)
+    end
     if r.have then GameTooltip:AddDoubleLine("In your bags and bank", r.have, 1, 1, 1, 1, 1, 1) end
     if (r.pending or 0) > 0 then GameTooltip:AddDoubleLine("Bought, in the mail", r.pending, 0.5, 0.8, 1, 0.5, 0.8, 1) end
     for _, a in ipairs(r.alts) do GameTooltip:AddDoubleLine(tostring(a.name), tostring(a.count), 0.8, 0.8, 0.8, 0.8, 0.8, 0.8) end

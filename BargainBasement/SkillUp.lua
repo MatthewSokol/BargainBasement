@@ -94,19 +94,31 @@ function ns.SkillUpRows(lists, only)
     for _, route in ipairs(lists) do
         for _, item in ipairs((only == nil or route.skillLine == only) and route.items or {}) do
             local id = tonumber(item.itemID)
-            if id and SOURCES[item.source or "unknown"] then
+            -- Every source is read: an item SkillUp plans partly from a limited vendor (one "vendor" line next to its
+            -- "auction" line) is bought whole on the AH. Items with no AH line at all (vials, gathered herbs) are
+            -- left out below.
+            if id then
+                local source = item.source or "unknown"
+                local ah = SOURCES[source] and true or false
                 local r = byItem[id]
                 if not r then
-                    r = { itemID = id, need = 0, have = item.have, missing = 0, altHeld = 0, alts = {},
-                        source = item.source or "unknown", price = item.price, priceAge = item.priceAge, professions = {} }
+                    r = { itemID = id, need = 0, missing = 0, altHeld = 0, alts = {}, source = source,
+                        professions = {}, vendorMissing = 0 }
                     byItem[id] = r
                     order[#order + 1] = r
                 end
-                -- The same item can appear twice (a limited vendor covers part of it): add the rows together.
+                local miss = tonumber(item.missing) or tonumber(item.need) or 0
                 r.need = r.need + (tonumber(item.need) or 0)
-                r.missing = r.missing + (tonumber(item.missing) or tonumber(item.need) or 0)
-                if not r.price and item.price then r.price, r.priceAge = item.price, item.priceAge end
-                if item.source == "auction" then r.source = "auction" end
+                r.missing = r.missing + miss
+                if ah then
+                    r.ahItem = true
+                    if source == "auction" then r.source = "auction" end
+                    -- SkillUp's price for the AH line (a vendor line's price is the vendor's)
+                    if not r.price and item.price then r.price, r.priceAge = item.price, item.priceAge end
+                    if item.have then r.have = math.max(r.have or 0, item.have) end
+                elseif source == "vendor" then
+                    r.vendorMissing = r.vendorMissing + miss
+                end
                 if route.profession then r.professions[route.profession] = true end
                 if r.altHeld == 0 then
                     local others = OtherChars(item.alt)
@@ -123,6 +135,7 @@ function ns.SkillUpRows(lists, only)
     end
     local rows, covered = {}, { alts = 0, mail = 0 }
     for _, r in ipairs(order) do
+      if r.ahItem or r.recipe then -- an item with no AH line (vendor only, gathered) isn't shopped for here
         if countAlts then
             local before = r.missing
             r.missing = math.max(0, r.missing - r.altHeld)
@@ -133,6 +146,7 @@ function ns.SkillUpRows(lists, only)
         if r.missing > 0 and r.missing <= r.pending then covered.mail = covered.mail + 1 end
         r.missing = math.max(0, r.missing - r.pending)
         if r.missing > 0 then rows[#rows + 1] = r end
+      end
     end
     table.sort(rows, function(a, b)
         if (a.price ~= nil) ~= (b.price ~= nil) then return a.price ~= nil end -- priced first
