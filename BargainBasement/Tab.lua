@@ -1,8 +1,8 @@
--- The Bargain Basement side tab: an icon on the Auction House's right edge, like All The Things' tab.
--- Clicking it opens the Bargain Basement page docked to the right of the AH (and the side tabs move to the
--- page's right edge); clicking it again closes the page. The side bar is shared with other addons:
--- AuctionHouseFrameTabSideBar, its .Tabs list and .selTab (the open tab's index, 0 = none), the same
--- convention ATT uses, so opening one addon's tab closes the other's.
+-- Bargain Basement's side tabs: icons on the Auction House's right edge, like All The Things' tab. Each opens
+-- its page docked to the right of the AH (and the side tabs move to the page's right edge); clicking it again
+-- closes the page. Two pages use it: gear upgrades (ns.ui.panel) and, with SkillUp Forever, its shopping list.
+-- The side bar is shared with other addons: AuctionHouseFrameTabSideBar, its .Tabs list and .selTab (the open
+-- tab's index, 0 = none), the same convention ATT uses, so opening one tab closes whichever other one is open.
 local ADDON_NAME, ns = ...
 
 local ICON = "Interface\\AddOns\\BargainBasement\\Media\\Icon"
@@ -24,13 +24,13 @@ local function SideBar(ah)
 end
 
 -- QuestLogTabButtonTemplate is what ATT uses; without it, a plain icon button that looks close enough.
-local function MakeButton(bar)
-    local ok, tab = pcall(CreateFrame, "Frame", "BargainBasementSideTab", bar, "QuestLogTabButtonTemplate")
+local function MakeButton(bar, name, tooltip)
+    local ok, tab = pcall(CreateFrame, "Frame", name, bar, "QuestLogTabButtonTemplate")
     if ok and tab and tab.SetChecked then
-        tab.tooltipText = "Bargain Basement"
+        tab.tooltipText = tooltip
         return tab, true
     end
-    tab = CreateFrame("Button", "BargainBasementSideTab", bar)
+    tab = CreateFrame("Button", name, bar)
     tab:SetSize(32, 32)
     tab.Icon = tab:CreateTexture(nil, "ARTWORK")
     tab.Icon:SetPoint("CENTER")
@@ -43,70 +43,73 @@ local function MakeButton(bar)
     function tab:SetChecked(on) glow:SetShown(on) end
     tab:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Bargain Basement")
+        GameTooltip:SetText(tooltip)
         GameTooltip:Show()
     end)
     tab:SetScript("OnLeave", GameTooltip_Hide)
     return tab, false
 end
 
-local function SetIcon(tab, checked)
-    tab:SetChecked(checked)
-    if tab.Icon then -- the template swaps its own art on SetChecked; put ours back
-        tab.Icon:SetTexture(ICON)
-        tab.Icon:SetSize(24, 24)
+local slots = {} -- every side tab of ours: { page, tab, icon }
+local closingOther = false
+
+local function SetIcon(slot, checked)
+    slot.tab:SetChecked(checked)
+    if slot.tab.Icon then -- the template swaps its own art on SetChecked; put ours back
+        slot.tab.Icon:SetTexture(slot.icon)
+        slot.tab.Icon:SetSize(24, 24)
     end
 end
 
--- Open or close the page; opening closes whichever other side tab is open.
-local function SetOpen(open)
-    local ui, ah = ns.ui, AuctionHouseFrame
-    local p, tab, bar = ui.panel, ui.tab, ui.sideBar
-    if not (p and tab and bar) then return end
+-- Open or close a slot's page; opening closes whichever other side tab is open (ours or another addon's).
+local function SetOpen(slot, open)
+    local ah, bar = AuctionHouseFrame, slot.bar
     bar:ClearAllPoints()
     if open then
         for i, other in ipairs(bar.Tabs) do
-            if i ~= tab.bbIndex and bar.selTab == i then
+            if i ~= slot.tab.bbIndex and bar.selTab == i then
                 local close = other.GetScript and other:GetScript("OnMouseUp")
-                ui.closingOther = true
+                closingOther = true
                 if close then pcall(close, other, "LeftButton", true) end
-                ui.closingOther = nil
+                closingOther = false
             end
         end
-        bar.selTab = tab.bbIndex
-        p:Show()
-        bar:SetPoint("TOPLEFT", p, "TOPRIGHT")
-        bar:SetPoint("BOTTOMLEFT", p, "BOTTOMRIGHT")
+        bar:ClearAllPoints()
+        bar.selTab = slot.tab.bbIndex
+        slot.page:Show()
+        bar:SetPoint("TOPLEFT", slot.page, "TOPRIGHT")
+        bar:SetPoint("BOTTOMLEFT", slot.page, "BOTTOMRIGHT")
     else
-        if bar.selTab == tab.bbIndex then bar.selTab = 0 end
-        p:Hide()
+        if bar.selTab == slot.tab.bbIndex then bar.selTab = 0 end
+        slot.page:Hide()
         bar:SetPoint("TOPLEFT", ah, "TOPRIGHT")
         bar:SetPoint("BOTTOMLEFT", ah, "BOTTOMRIGHT")
     end
-    SetIcon(tab, open)
+    SetIcon(slot, open)
 end
 
--- Another addon's side tab opened: close ours.
-local function WatchOthers()
-    local ui = ns.ui
-    for _, other in ipairs(ui.sideBar.Tabs) do
-        if other ~= ui.tab and not other.bbWatched and other.HookScript then
-            other.bbWatched = true
+-- Another side tab opened (another addon's, or our other one): close this slot's page.
+local function WatchOthers(slot)
+    for _, other in ipairs(slot.bar.Tabs) do
+        if other ~= slot.tab and other.HookScript and not (other.bbWatchedBy and other.bbWatchedBy[slot]) then
+            other.bbWatchedBy = other.bbWatchedBy or {}
+            other.bbWatchedBy[slot] = true
             other:HookScript("OnMouseUp", function()
-                if ui.closingOther or not (ui.panel and ui.panel:IsShown()) then return end
-                if ui.sideBar.selTab ~= ui.tab.bbIndex then SetOpen(false) end
+                if closingOther or not slot.page:IsShown() then return end
+                if slot.bar.selTab ~= slot.tab.bbIndex then SetOpen(slot, false) end
             end)
         end
     end
 end
 
--- Made once, the first time the AH shows (a frame later, so ATT's tab is already first in the list).
-function ns.CreateTab()
-    local ui, ah = ns.ui, AuctionHouseFrame
-    local p = ui and ui.panel
-    if ui.tab or not (ah and p) then return end
+-- Adds a side tab for a page (once). Returns the slot, or nil before the AH exists.
+-- opts: name (frame name), tooltip, icon.
+function ns.AddSideTab(page, opts)
+    local ah = AuctionHouseFrame
+    if not (ah and page) then return nil end
+    if page.bbSlot then return page.bbSlot end
     local bar = SideBar(ah)
-    local tab, templated = MakeButton(bar)
+    local tab, templated = MakeButton(bar, opts.name, opts.tooltip)
     local index = #bar.Tabs + 1
     bar.Tabs[index] = tab
     tab.bbIndex = index
@@ -116,32 +119,49 @@ function ns.CreateTab()
     else
         tab:SetPoint("TOPLEFT", bar, "TOPRIGHT", -2, TOP_Y)
     end
-    ui.tab, ui.sideBar = tab, bar
-    local function Toggle() SetOpen(not p:IsShown()) end
+    local slot = { page = page, tab = tab, bar = bar, icon = opts.icon or ICON }
+    page.bbSlot = slot
+    slots[#slots + 1] = slot
+    local function Toggle() SetOpen(slot, not page:IsShown()) end
     if templated and tab.SetCustomOnMouseUpHandler then
         tab:SetCustomOnMouseUpHandler(Toggle)
     else
         tab:SetScript(templated and "OnMouseUp" or "OnClick", Toggle)
     end
-    SetIcon(tab, false)
+    SetIcon(slot, false)
     tab:Show()
-    p:ClearAllPoints()
-    p:SetPoint("TOPLEFT", ah, "TOPRIGHT", 0, 0)
-    WatchOthers()
-    ah:HookScript("OnHide", function() SetOpen(false) end)
+    page:ClearAllPoints()
+    page:SetPoint("TOPLEFT", ah, "TOPRIGHT", 0, 0)
+    for _, s in ipairs(slots) do WatchOthers(s) end
+    ah:HookScript("OnHide", function() SetOpen(slot, false) end)
+    return slot
 end
 
-function ns.ShowTab()
-    local ui = ns.ui
-    if ui.panel and not ui.panel:IsShown() and ui.tab then WatchOthers() SetOpen(true) end
+function ns.OpenSideTab(page)
+    local slot = page and page.bbSlot
+    if slot and not page:IsShown() then
+        for _, s in ipairs(slots) do WatchOthers(s) end
+        SetOpen(slot, true)
+    end
 end
 
-function ns.HideTab()
-    local ui = ns.ui
-    if ui.panel and ui.panel:IsShown() then SetOpen(false) end
+function ns.CloseSideTab(page)
+    local slot = page and page.bbSlot
+    if slot and page:IsShown() then SetOpen(slot, false) end
 end
+
+-- The gear page: made a frame after the first AUCTION_HOUSE_SHOW, so ATT's tab is already first in the list.
+function ns.CreateTab()
+    local ui = ns.ui
+    if not (ui and ui.panel) or ui.panel.bbSlot then return end
+    local slot = ns.AddSideTab(ui.panel, { name = "BargainBasementSideTab", tooltip = "Bargain Basement" })
+    if slot then ui.tab, ui.sideBar = slot.tab, slot.bar end
+end
+
+function ns.ShowTab() ns.OpenSideTab(ns.ui.panel) end
+function ns.HideTab() ns.CloseSideTab(ns.ui.panel) end
 
 function ns.ToggleTab()
-    local ui = ns.ui
-    if ui.panel and ui.panel:IsShown() then ns.HideTab() else ns.ShowTab() end
+    local p = ns.ui.panel
+    if p and p:IsShown() then ns.HideTab() else ns.ShowTab() end
 end
