@@ -78,7 +78,12 @@ With [SkillUp Forever](https://www.curseforge.com/wow/addons/skillup-forever) in
 Auction House shows its shopping list: the reagents your **tracked** SkillUp routes still need, merged across
 professions, with SkillUp's planned price. Track a route in SkillUp Forever (Professions window, SkillUp tab, Track)
 to shop for it here. What your other characters hold comes off what's missing (Options: "Count what your alts hold";
-hover a row to see who holds it). `/basement skillup` opens it. Bargain Basement only reads SkillUp Forever's public
+hover a row to see who holds it). `/basement skillup` opens it.
+
+Each reagent is looked up on the AH, one search each (never a full scan). A row shows the AH price and what the
+missing amount costs, counting only units at or under **SkillUp's price + 10%** (Options, or
+`/basement margin <percent>`); when the cheap ones run out it says "12 of 40". A reagent SkillUp has no price for has
+no cap. The vendor-price column is left out here: reagents sell far above vendor price. Bargain Basement only reads SkillUp Forever's public
 API; nothing of it is copied.
 
 ## Screenshots

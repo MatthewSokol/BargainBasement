@@ -272,6 +272,10 @@ Add("client.items", "Item, tooltip and list API", "Client", function()
     if not tmpl then c.warn("QuestLogTabButtonTemplate", "missing: the side tab is a plain icon button") end
     if not (Settings and Settings.RegisterCanvasLayoutCategory) then c.warn("Settings.RegisterCanvasLayoutCategory", "missing: no Options > AddOns page; the cog and /basement config still open the options") end
     c.ok("Options page registered (Options > AddOns)", ns.OptionsCategory and ns.OptionsCategory() ~= nil, "not registered")
+    local AH = C_AuctionHouse or {}
+    for _, f in ipairs({ "MakeItemKey", "GetNumCommoditySearchResults", "GetCommoditySearchResultInfo", "GetItemKeyInfo" }) do
+        c.ok("C_AuctionHouse." .. f .. " (SkillUp list)", type(AH[f]) == "function")
+    end
     c.ok("Key binding labels (Bindings.xml)", type(BINDING_NAME_BARGAINBASEMENT_BUY) == "string")
     c.ok("ChatEdit_InsertLink (Link)", type(ChatEdit_InsertLink) == "function")
     if not (MenuUtil and MenuUtil.CreateContextMenu) then c.warn("MenuUtil.CreateContextMenu", "missing: right-click links instead of a menu") end
@@ -363,6 +367,19 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     c.eq("alts held", cloth and cloth.altHeld, 4)
     c.eq("missing, alts " .. (ns.DB("countAlts") and "counted" or "not counted"), cloth and cloth.missing, ns.DB("countAlts") and 17 or 21)
     c.eq("no price sorts last", rows and rows[2] and rows[2].price, nil)
+    -- The cap and the cost of what's missing, on made-up listings.
+    c.eq("cap: price + 10%", ns.SkillUpCap(100, 10), 110)
+    c.eq("no price, no cap", ns.SkillUpCap(nil, 10), nil)
+    local lots = { { per = 90, qty = 5 }, { per = 105, qty = 10 }, { per = 150, qty = 50 } }
+    local q = ns.SkillUpCover(lots, 12, 110, false)
+    c.eq("commodity: units under the cap", q.units, 12)
+    c.eq("commodity: cost", q.cost, 5 * 90 + 7 * 105)
+    c.eq("commodity: listed under the cap", q.under, 15)
+    local short = ns.SkillUpCover(lots, 40, 110, false)
+    c.eq("short: only what's under the cap", short.units, 15)
+    local whole = ns.SkillUpCover(lots, 7, 110, true)
+    c.eq("item auctions: whole stacks", whole.units, 15)
+    c.eq("no cap: cheapest first", ns.SkillUpCover(lots, 60, nil, false).units, 60)
     local api = ns.SkillUpAPI()
     if api then
         c.ok("SkillUp API version 1", api.version == 1)

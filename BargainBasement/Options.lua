@@ -69,6 +69,16 @@ function ns.SetRepeatWait(sec)
     return true
 end
 
+-- SkillUp list: buy units up to SkillUp's price + this many percent.
+function ns.SetSkillUpMargin(pct)
+    pct = tonumber(pct)
+    if not pct or pct < 0 or pct > 1000 then return false end
+    BargainBasementDB.skillupMargin = math.floor(pct + 0.5)
+    if ns.skillup and ns.skillup.Refresh then ns.skillup.Refresh() end
+    Applied(false)
+    return true
+end
+
 function ns.SetRepeatIdle(min)
     min = tonumber(min)
     if not min then return false end
@@ -238,6 +248,13 @@ local function BuildContent()
         function(on) ns.SetFlag("countAlts", on); if ns.skillup and ns.skillup.Reload then ns.skillup.Reload() end end,
         "Reagents your other characters hold come off what the SkillUp list says is missing. Hover a row to see who holds them.")
     alts:SetPoint("TOPLEFT", suHead, "BOTTOMLEFT", -4, -6)
+    local marginL = Label(c, "Pay up to SkillUp's price +", "GameFontHighlight")
+    marginL:SetPoint("LEFT", alts, "RIGHT", 190, 0)
+    local margin = Box(c, 40, function() return Num(ns.DB("skillupMargin")) end, ns.SetSkillUpMargin, "a percentage (0 to 1000)")
+    margin:SetPoint("LEFT", marginL, "RIGHT", 10, 0)
+    local pctL = Label(c, "%", "GameFontHighlight")
+    pctL:SetPoint("LEFT", margin, "RIGHT", 4, 0)
+    Tip(margin, "SkillUp list: price cap", "Units listed above SkillUp's planned price plus this are left alone, and the row says how many are under your cap. Also /basement margin <percent>.")
 
     -- Chat logging
     local logL = Label(c, "Chat logging:", "GameFontHighlight")

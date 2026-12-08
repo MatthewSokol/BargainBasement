@@ -2,9 +2,10 @@
 -- Auction House and opened by its own side tab (Tab.lua). Only made when SkillUp Forever is loaded.
 local ADDON_NAME, ns = ...
 
-local ROWS, ROW_H, WIDTH, TOP = 14, 24, 560, 64
+local ROWS, ROW_H, WIDTH, TOP = 14, 24, 620, 64
 local COLS = { -- x offset, width, justify
-    name = { 30, 220, "LEFT" }, missing = { 254, 60, "RIGHT" }, price = { 318, 90, "RIGHT" }, total = { 412, 100, "RIGHT" },
+    name = { 30, 180, "LEFT" }, missing = { 212, 46, "RIGHT" }, price = { 262, 76, "RIGHT" },
+    avg = { 342, 76, "RIGHT" }, total = { 422, 150, "RIGHT" },
 }
 local SKILLUP_ICON = "Interface\\Icons\\INV_Misc_Note_01"
 
@@ -36,6 +37,13 @@ local function RowTooltip(row)
         GameTooltip:AddLine(ns.DB("countAlts") and "Your alts' items come off what's missing." or "Your alts' items aren't counted (Options).", 0.7, 0.7, 0.7, true)
     end
     if r.price and r.priceAge then GameTooltip:AddLine(("SkillUp's price is %d days old."):format(r.priceAge), 0.7, 0.7, 0.7) end
+    local cap, q = ns.SkillUpCap(r.price), ns.SkillUpQuote(r)
+    if cap then GameTooltip:AddDoubleLine("Your cap per unit", ns.Money(cap), 1, 1, 1, 1, 1, 1)
+    else GameTooltip:AddLine("SkillUp has no price for it, so there's no cap.", 1, 0.5, 0.25, true) end
+    if q then
+        GameTooltip:AddDoubleLine("On the AH now", q.listed .. (q.isCommodity and " units" or " in auctions"), 1, 1, 1, 1, 1, 1)
+        if cap then GameTooltip:AddDoubleLine("At or under your cap", q.under, 1, 1, 1, 1, 1, 1) end
+    end
     GameTooltip:Show()
 end
 
@@ -67,7 +75,7 @@ function su.Refresh()
     if su.why == "loading" then p.status:SetText("SkillUp Forever is still planning; this fills in a moment.")
     elseif su.why then p.status:SetText("|cffff8040" .. su.why .. "|r")
     elseif #list == 0 then p.status:SetText("Track a route in SkillUp Forever (Professions window, SkillUp tab, Track) to shop for it here.")
-    else p.status:SetText(#list .. " reagents to buy for your tracked SkillUp routes, the most expensive first.") end
+    else p.status:SetText(#list .. " reagents for your tracked SkillUp routes. Cap: SkillUp's price + " .. (tonumber(ns.DB("skillupMargin")) or 10) .. "%.") end
     FauxScrollFrame_Update(p.scroll, #list, ROWS, ROW_H)
     local offset = FauxScrollFrame_GetOffset(p.scroll)
     for i = 1, ROWS do
@@ -81,7 +89,20 @@ function su.Refresh()
             row.name:SetText((color and color.hex or "") .. (name or ("item " .. r.itemID)) .. (color and "|r" or ""))
             row.missing:SetText(r.missing)
             row.price:SetText(r.price and ns.Money(r.price) or "|cff888888no price yet|r")
-            row.total:SetText(r.price and ns.Money(r.price * r.missing) or "")
+            local q = ns.SkillUpQuote(r)
+            if not q then
+                row.avg:SetText("")
+                row.total:SetText("|cff888888checking...|r")
+            elseif q.units == 0 then
+                row.avg:SetText("")
+                row.total:SetText(r.price and "|cffff8040none under your cap|r" or "|cffff8040none listed|r")
+            else
+                row.avg:SetText(ns.Money(q.avg))
+                local short = q.units < r.missing
+                local stale = r.price and q.avg > r.price
+                row.total:SetText((short and ("|cffff8040" .. q.units .. " of " .. r.missing .. "|r ") or "")
+                    .. (stale and "|cffffd200" or "") .. ns.Money(q.cost) .. (stale and "|r" or ""))
+            end
             row:Show()
         else
             row:Hide()
@@ -115,7 +136,7 @@ local function CreatePage()
     local header = CreateFrame("Frame", nil, p)
     header:SetSize(WIDTH - 44, 14)
     header:SetPoint("TOPLEFT", 12, -TOP + 16)
-    for k, label in pairs({ name = "Item", missing = "Missing", price = "SkillUp price", total = "Planned cost" }) do
+    for k, label in pairs({ name = "Item", missing = "Missing", price = "SkillUp price", avg = "AH price", total = "Cost of what's missing" }) do
         Text(header, COLS[k], "GameFontNormalSmall"):SetText(label)
     end
     p.scroll = CreateFrame("ScrollFrame", "BargainBasementSkillUpScroll", p, "FauxScrollFrameTemplate")
@@ -123,7 +144,20 @@ local function CreatePage()
     p.scroll:SetPoint("BOTTOMRIGHT", -30, 20)
     p.scroll:SetScript("OnVerticalScroll", function(s, offset) FauxScrollFrame_OnVerticalScroll(s, offset, ROW_H, su.Refresh) end)
     for i = 1, ROWS do su.rows[i] = CreateRow(p, i) end
-    p:SetScript("OnShow", su.Reload)
+    local check = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+    check:SetSize(110, 20)
+    check:SetPoint("TOPRIGHT", -12, -22)
+    check:SetText("Check prices")
+    check:SetScript("OnClick", function() su.Reload(); ns.SkillUpCheckPrices(su.list) end)
+    check:SetScript("OnEnter", function(b)
+        GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Check prices")
+        GameTooltip:AddLine("Looks up each reagent's listings again (one search each). Opening the page does this too.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    check:SetScript("OnLeave", GameTooltip_Hide)
+    p.status:SetWidth(WIDTH - 150)
+    p:SetScript("OnShow", function() su.Reload(); ns.SkillUpCheckPrices(su.list) end)
     su.page = p
 end
 
