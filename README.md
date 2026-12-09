@@ -88,7 +88,9 @@ missing amount costs, counting only units at or under **SkillUp's price + 10%** 
 `/basement margin <percent>`); when the cheap ones run out it says "12 of 40". A reagent SkillUp has no price for has
 no cap. The vendor-price column is left out here: reagents sell far above vendor price. **vs plan** shows how much
 more (red) or less (green) the live cost is than SkillUp planned for the same units, so you can judge when its plan
-is off. Reagents SkillUp plans only from a vendor or from gathering are listed too, capped at its vendor or
+is off. With a SkillUp Forever new enough (API 1.19), the live prices are handed to it once the list is priced
+(this session only), and **Re-plan** re-plans with them; it turns gold when a reagent is 25% or more off plan.
+Reagents SkillUp plans only from a vendor or from gathering are listed too, capped at its vendor or
 gathering price plus your margin, so the AH only wins when it's about as cheap (Options: "Also vendor and gathered
 reagents").
 

@@ -291,6 +291,18 @@ function su.Refresh()
         p.buyNext:SetText(text)
         p.buyNext:SetEnabled(nxt ~= nil)
     end
+    -- Re-plan: only when SkillUp Forever can take live prices; gold when the plan is far off.
+    if p.replan then
+        local far = 0
+        for _, r in ipairs(list) do
+            local q = ns.SkillUpQuote(r, true)
+            local _, pct = q and ns.SkillUpVsPlan(r.price, q.units, q.cost)
+            if pct and math.abs(pct) >= 25 then far = far + 1 end
+        end
+        su.farOff = far > 0 and far or nil
+        p.replan:SetShown(ns.SkillUpFeedAPI() ~= nil and #list > 0)
+        p.replan:SetText(far > 0 and "|cffffd200Re-plan|r" or "Re-plan")
+    end
     -- Rescan without limit: only when your limit doesn't cover the whole list (and while it's on, to go back).
     if p.noLimit then
         p.noLimit:SetShown(su.noLimit or above > 0)
@@ -397,6 +409,23 @@ local function CreatePage()
     nl:SetScript("OnLeave", GameTooltip_Hide)
     nl:Hide()
     p.noLimit = nl
+    -- Re-plan in SkillUp (SkillUp Forever's API 1.19+): its plan with these live prices.
+    local rp = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+    rp:SetSize(110, 24)
+    rp:SetPoint("BOTTOMRIGHT", -12, 10)
+    rp:SetText("Re-plan")
+    rp:SetScript("OnClick", function() ns.SkillUpReplan() end)
+    rp:SetScript("OnEnter", function(b)
+        GameTooltip:SetOwner(b, "ANCHOR_TOP")
+        GameTooltip:SetText("Re-plan in SkillUp Forever")
+        GameTooltip:AddLine("Hands SkillUp Forever the live AH prices found here and re-plans " .. (su.only and "this profession" or "your tracked professions")
+            .. " with them, like its own Replan button. The list follows the new plan. Prices are for this session only.", 1, 1, 1, true)
+        if su.farOff then GameTooltip:AddLine(su.farOff .. " reagents are 25% or more off SkillUp's plan.", 1, 0.82, 0, true) end
+        GameTooltip:Show()
+    end)
+    rp:SetScript("OnLeave", GameTooltip_Hide)
+    rp:Hide()
+    p.replan = rp
     p:SetScript("OnShow", function() su.Reload(true) end)
     p:SetScript("OnHide", function() su.noLimit = false end)
     su.page = p

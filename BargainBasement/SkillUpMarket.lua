@@ -94,6 +94,7 @@ function SendNext()
     elseif market.active then
         market.active = false
         ns.Log("basic", "SkillUp list: %d reagents priced.", market.asked or 0)
+        if ns.SkillUpSharePrices then ns.SkillUpSharePrices() end
     end
 end
 

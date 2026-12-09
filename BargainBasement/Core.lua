@@ -25,10 +25,11 @@ end
 -- countAlts: SkillUp list: what your other characters hold comes off what's missing
 -- skillupMargin: SkillUp list: buy units up to SkillUp's price + this many percent
 -- skillupAllSources: SkillUp list: also list what SkillUp plans only from a vendor or gathering (capped at that price)
+-- skillupSharePrices: SkillUp list: hand live AH prices to SkillUp Forever (its API 1.19+) once the list is priced
 -- showAll: also list items that aren't upgrades (greyed), not only upgrades
 -- maxLookups: listings looked up per scan (cheapest-to-vendor ratio first)
 ns.DEFAULTS = {
-    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 1, levelsBelow = 5, scanBags = false, hideBoughtSlot = true, autoOpenTab = false, countAlts = true, skillupMargin = 10, skillupAllSources = true, showAll = false, maxLookups = 60,
+    capMult = 1.5, capPlus = 0, provider = "auto", levelsAhead = 1, levelsBelow = 5, scanBags = false, hideBoughtSlot = true, autoOpenTab = false, countAlts = true, skillupMargin = 10, skillupAllSources = true, skillupSharePrices = true, showAll = false, maxLookups = 60,
     contScan = false,  -- continual scanning: scan again contScanWait seconds after a scan finishes
     contScanWait = 60,
     contScanIdle = 30, -- minutes with no mouse movement or Buy press before continual scanning stops

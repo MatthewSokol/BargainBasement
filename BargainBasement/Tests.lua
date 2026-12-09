@@ -523,8 +523,16 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     local stacks = ns.SkillUpCover({ { per = 10, qty = 15, stack = 5 } }, 7, nil, true)
     c.eq("grouped stacks: two stacks of 5", stacks.units, 10)
     c.eq("no cap: cheapest first", ns.SkillUpCover(lots, 60, nil, false).units, 60)
+    -- Live prices for SkillUp: the average of the missing units from the cheapest listings, without the limit.
+    -- A made-up item, removed again (never searches, never sends anything).
+    local fakeID, market = 999999001, ns.skillupMarket
+    market.byItem[fakeID] = { isCommodity = true, lots = { { per = 100, qty = 2 }, { per = 300, qty = 10 } } }
+    local live = ns.SkillUpLivePrices({ { itemID = fakeID, missing = 4, price = 100 } })
+    market.byItem[fakeID] = nil
+    c.eq("live price for SkillUp: average of the missing units", live[fakeID], 200)
     local api = ns.SkillUpAPI()
     if api then
+        if not ns.SkillUpFeedAPI() then c.warn("SkillUp live prices and Re-plan", "this SkillUp Forever is older than API 1.19: not used") end
         c.ok("SkillUp API version 1", api.version == 1)
         c.ok("SkillUp ShoppingList", type(api.ShoppingList) == "function")
         if type(api.Subscribe) ~= "function" then c.warn("SkillUp Subscribe", "missing: the list refreshes when the page opens") end

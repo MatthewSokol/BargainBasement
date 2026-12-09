@@ -179,6 +179,15 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
+<summary><b>2.2.32 SkillUp list: live prices to SkillUp Forever, Re-plan (#32)</b> · 0 / 3</summary>
+
+- [ ] 2.2.32.1 [release] With a SkillUp Forever that has API 1.19+: once the SkillUp list is priced, SkillUp's own costs for those reagents move to the live AH prices; the Re-plan button appears, turns gold when a row is 25%+ off plan, and re-plans the chosen profession (chat: "re-planned with N live prices"), the list following
+- [ ] 2.2.32.2 [backlog] With SkillUp Forever 1.21.1 (API 1.18): no Re-plan button, nothing shared, no errors; /basement test warns "older than API 1.19"
+- [ ] 2.2.32.3 [backlog] Unticking "Share live prices with SkillUp Forever" stops the automatic sharing; Re-plan still shares and re-plans when clicked
+
+</details>
+
+<details open>
 <summary><b>2.3 Gate</b> · 0 / 1</summary>
 
 - [ ] 2.3.1 [release] `node tools/release-check.js` is GREEN after the game exits `auto executed · game exit` `auto validated`

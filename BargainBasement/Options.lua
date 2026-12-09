@@ -149,7 +149,7 @@ local function Num(v) return tostring(v) end
 
 local function BuildContent()
     local c = CreateFrame("Frame")
-    c:SetSize(600, 630)
+    c:SetSize(600, 660)
     local x = 16
 
     local title = Label(c, "Bargain Basement", "GameFontNormalLarge")
@@ -253,6 +253,10 @@ local function BuildContent()
         function(on) ns.SetFlag("skillupAllSources", on); if ns.skillup and ns.skillup.Reload then ns.skillup.Reload() end end,
         "Reagents SkillUp plans only from a vendor (maybe far away, with limited stock) or from gathering are listed too. They're capped at SkillUp's vendor or gathering price plus your margin, so the AH only wins when it's about as cheap.")
     allSrc:SetPoint("TOPLEFT", alts, "BOTTOMLEFT", 0, -2)
+    local share = Check(c, "Share live prices with SkillUp Forever", function() return ns.DB("skillupSharePrices") end,
+        function(on) ns.SetFlag("skillupSharePrices", on) end,
+        "Once the SkillUp list is priced, SkillUp Forever gets the live AH prices found (for this session only), so its plan and costs use them. Needs a SkillUp Forever with API 1.19 or later; older versions are left alone. The page's Re-plan button re-plans with them.")
+    share:SetPoint("TOPLEFT", allSrc, "BOTTOMLEFT", 0, -2)
     local marginL = Label(c, "Pay up to SkillUp's price +", "GameFontHighlight")
     marginL:SetPoint("LEFT", alts, "RIGHT", 190, 0)
     local margin = Box(c, 40, function() return Num(ns.DB("skillupMargin")) end, ns.SetSkillUpMargin, "a percentage (0 to 1000)")
@@ -263,7 +267,7 @@ local function BuildContent()
 
     -- Chat logging
     local logL = Label(c, "Chat logging:", "GameFontHighlight")
-    logL:SetPoint("TOPLEFT", allSrc, "BOTTOMLEFT", 4, -18)
+    logL:SetPoint("TOPLEFT", share, "BOTTOMLEFT", 4, -18)
     local log = ns.CreateChatLogDropdown and ns.CreateChatLogDropdown(c)
     if log then
         log:ClearAllPoints()
@@ -309,7 +313,7 @@ end
 local function BuildWindow()
     local ok, w = pcall(CreateFrame, "Frame", "BargainBasementOptionsFrame", UIParent, "BasicFrameTemplateWithInset")
     if not ok then w = CreateFrame("Frame", "BargainBasementOptionsFrame", UIParent, "BackdropTemplate") end
-    w:SetSize(620, 670)
+    w:SetSize(620, 700)
     w:SetPoint("CENTER")
     w:SetFrameStrata("DIALOG")
     w:SetMovable(true)
