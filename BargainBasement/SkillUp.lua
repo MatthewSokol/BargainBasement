@@ -67,6 +67,51 @@ function ns.SetSkillUpChoice(skillLine)
     if ns.skillup and ns.skillup.Reload then ns.skillup.Reload(true) end
 end
 
+-- Every profession SkillUp Forever knows for this character, with icons and whether it's tracked:
+-- { { skillLine, name, icon, tracked } }, tracked ones first. Falls back to the tracked routes (no icons).
+function ns.SkillUpProfessions(routes)
+    local api, out, seen = ns.SkillUpAPI(), {}, {}
+    local trackedSet = {}
+    for _, r in ipairs(routes or {}) do trackedSet[r.skillLine] = true end
+    if api and type(api.Professions) == "function" then
+        local ok, list = pcall(api.Professions, { steps = 1 })
+        for _, p in ipairs(ok and type(list) == "table" and list or {}) do
+            if p.skillLineID and not seen[p.skillLineID] then
+                seen[p.skillLineID] = true
+                local tracked = trackedSet[p.skillLineID]
+                if tracked == nil and type(api.IsTracked) == "function" then
+                    local okT, t = pcall(api.IsTracked, p.skillLineID)
+                    tracked = okT and t or false
+                end
+                out[#out + 1] = { skillLine = p.skillLineID, name = p.name or "?", icon = p.icon, tracked = tracked and true or false }
+            end
+        end
+    end
+    for _, r in ipairs(routes or {}) do
+        if not seen[r.skillLine] then out[#out + 1] = { skillLine = r.skillLine, name = r.name, tracked = true } end
+    end
+    table.sort(out, function(a, b)
+        if a.tracked ~= b.tracked then return a.tracked end
+        return a.name < b.name
+    end)
+    return out
+end
+
+-- Track a profession in SkillUp Forever (the Professions menu: you picked one that isn't tracked).
+function ns.SkillUpTrack(skillLine)
+    local api = ns.SkillUpAPI()
+    if not (api and type(api.SetTracked) == "function") then
+        ns.Print("Track it in SkillUp Forever (Professions window, SkillUp tab, Track).")
+        return false
+    end
+    local ok, changed, why = pcall(api.SetTracked, skillLine, true)
+    if not ok or (changed == nil and why) then
+        ns.Print("SkillUp Forever couldn't track it right now.")
+        return false
+    end
+    return true
+end
+
 -- One row per item SkillUp says to buy, over every tracked route (or only the chosen profession's):
 --   { itemID, need, have, missing, altHeld, alts, source, price, priceAge, professions }
 -- missing has the alts' items taken off when countAlts is on. Returns rows, nil, routes ({ skillLine, name } for
@@ -144,6 +189,8 @@ function ns.SkillUpRows(lists, only, allSources)
         if not (r.ahItem or r.recipe) and allSources then
             r.otherOnly = true
             r.price, r.priceAge, r.have = r.otherPrice, r.otherAge, r.otherHave
+            -- A vendor sells it anyway (threads, vials): only worth it when the AH is cheaper than the vendor.
+            r.vendorOnly = (r.gatherMissing or 0) == 0 and r.vendorMissing > 0
         end
     end
     local rows, covered = {}, { alts = 0, mail = 0 }

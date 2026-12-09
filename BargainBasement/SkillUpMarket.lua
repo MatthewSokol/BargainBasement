@@ -19,6 +19,16 @@ function ns.SkillUpCap(price, margin)
     return math.floor(price * (1 + math.max(0, margin) / 100) + 0.5)
 end
 
+-- A row's limit per unit (nil = none): SkillUp's price + your margin; for an item SkillUp plans only from a vendor,
+-- just under the vendor price (the AH must beat the vendor). atLimit: your limit even while the page shows prices
+-- without it.
+function ns.SkillUpRowCap(r, atLimit)
+    if not r.price then return nil end
+    if not atLimit and ns.skillup and ns.skillup.noLimit then return nil end
+    if r.vendorOnly then return math.max(0, r.price - 1) end
+    return ns.SkillUpCap(r.price, atLimit and (tonumber(ns.DB("skillupMargin")) or 10) or nil)
+end
+
 -- Walk the listings from the cheapest: how many units of `missing` the ones at or under `cap` cover, and what
 -- they cost. `lots` = { { per, qty, stack }, ... } sorted by per; `whole` = an item auction is bought as a whole
 -- stack. One item result can group several identical auctions (18 single patterns at one price: qty 18, stack 1),
@@ -140,8 +150,7 @@ end
 function ns.SkillUpQuote(r, atLimit)
     local m = market.byItem[r.itemID]
     if not (m and m.lots) then return nil end
-    local cover = ns.SkillUpCover(m.lots, r.missing,
-        ns.SkillUpCap(r.price, atLimit and (tonumber(ns.DB("skillupMargin")) or 10) or nil), not m.isCommodity)
+    local cover = ns.SkillUpCover(m.lots, r.missing, ns.SkillUpRowCap(r, atLimit), not m.isCommodity)
     cover.isCommodity, cover.listed, cover.at = m.isCommodity, m.listed, m.at
     return cover
 end

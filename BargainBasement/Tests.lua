@@ -474,6 +474,8 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     local vendorRow
     for _, r in ipairs(withVendor or {}) do if r.itemID == 2320 then vendorRow = r end end
     c.eq("vendor-only item capped at the vendor price", vendorRow and vendorRow.price, 10)
+    c.eq("vendor-only: the AH must beat the vendor", ns.SkillUpRowCap({ price = 100, vendorOnly = true }, true), 99)
+    c.eq("AH item: SkillUp's price + your margin", ns.SkillUpRowCap({ price = 100 }, true), 100 + math.floor(100 * (tonumber(ns.DB("skillupMargin")) or 10) / 100 + 0.5))
     local cloth = rows and rows[1]
     c.eq("the same item adds up", cloth and cloth.need, 26)
     c.eq("alts held (you left out)", cloth and cloth.altHeld, 4)

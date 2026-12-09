@@ -63,7 +63,7 @@ function ns.SkillUpBuy(r)
     if sb.phase == "confirm" then pcall(C_AuctionHouse.CancelCommoditiesPurchase); Reset() end
     local q = ns.SkillUpQuote(r)
     if not q then return ns.Print("Still checking that price; try again in a moment.") end
-    local cap = ns.SkillUpCap(r.price)
+    local cap = ns.SkillUpRowCap(r)
     if q.units == 0 then return ns.Print(Name(r.itemID) .. (cap and ": nothing listed under your limit." or ": none listed.")) end
     sb.itemID, sb.cap, sb.isCommodity = r.itemID, cap, q.isCommodity
     if q.isCommodity then

@@ -42,7 +42,7 @@ function ns.SkillUpRowTooltip(row, tip)
     if r.recipe then tip:AddLine("A recipe your SkillUp route plans to buy.", 0.6, 0.87, 0.67, true) end
     if r.otherOnly then
         tip:AddLine((r.gatherMissing or 0) > 0 and "SkillUp plans to gather these; listed in case the AH is as cheap."
-            or "SkillUp plans these from a vendor; listed in case the AH is as cheap (no travel, no limited stock).", 0.7, 0.7, 0.7, true)
+            or "SkillUp plans these from a vendor; listed because the AH has them cheaper.", 0.7, 0.7, 0.7, true)
     elseif (r.vendorMissing or 0) > 0 then
         tip:AddLine("SkillUp plans " .. r.vendorMissing .. " of these from a vendor with limited stock; they're counted here so the AH can cover them too.", 0.7, 0.7, 0.7, true)
     end
@@ -53,7 +53,7 @@ function ns.SkillUpRowTooltip(row, tip)
         tip:AddLine(ns.DB("countAlts") and "Your alts' items come off what's missing." or "Your alts' items aren't counted (Options).", 0.7, 0.7, 0.7, true)
     end
     if r.price and r.priceAge then tip:AddLine(("SkillUp's price is %d days old."):format(r.priceAge), 0.7, 0.7, 0.7) end
-    local cap, q = ns.SkillUpCap(r.price), ns.SkillUpQuote(r)
+    local cap, q = ns.SkillUpRowCap(r), ns.SkillUpQuote(r)
     if cap then tip:AddDoubleLine("Your cap per unit", ns.Money(cap), 1, 1, 1, 1, 1, 1)
     else tip:AddLine("SkillUp has no price for it, so there's no cap.", 1, 0.5, 0.25, true) end
     if q and q.units < r.missing then
@@ -191,7 +191,18 @@ local function CreateProfessions(p)
     dd:SetupMenu(function(_, root)
         root:CreateTitle("Shop for")
         root:CreateRadio("All tracked professions", IsSelected, Choose, ALL)
-        for _, r in ipairs(su.routes or {}) do root:CreateRadio(r.name, IsSelected, Choose, r.skillLine) end
+        local profs = ns.SkillUpProfessions(su.routes)
+        for _, pr in ipairs(profs) do
+            local icon = pr.icon and ("|T" .. pr.icon .. ":16:16|t ") or ""
+            if pr.tracked then
+                root:CreateRadio(icon .. pr.name, IsSelected, Choose, pr.skillLine)
+            else
+                -- Not tracked in SkillUp yet: picking it tracks it there (its route then shows here).
+                root:CreateRadio(icon .. pr.name .. " |cff888888(not tracked: track in SkillUp)|r", IsSelected, function(v)
+                    if ns.SkillUpTrack(v) then Choose(v) end
+                end, pr.skillLine)
+            end
+        end
     end)
     if dd.SetSelectionTranslator then dd:SetSelectionTranslator(function() return ProfessionText() end) end
     dd:SetScript("OnEnter", function(b)
@@ -209,8 +220,9 @@ function su.Refresh()
     if not (p and p:IsShown()) then return end
     local list, waiting = {}, false
     for _, r in ipairs(su.list) do
-        local q = r.recipe and ns.SkillUpQuote(r)
-        if not (r.recipe and q and q.listed == 0) then list[#list + 1] = r end
+        local q = (r.recipe or r.otherOnly) and ns.SkillUpQuote(r)
+        local hide = (r.recipe and q and q.listed == 0) or (r.otherOnly and q and q.units == 0)
+        if not hide then list[#list + 1] = r end
     end
     su.shown = list
     if su.why == "loading" then p.status:SetText("SkillUp Forever is still planning; this fills in a moment.")
@@ -247,7 +259,7 @@ function su.Refresh()
             elseif q.units == 0 then
                 row.avg:SetText("")
                 row.vs:SetText("")
-                row.total:SetText(ns.SkillUpCap(r.price) and "|cffff8040none under your limit|r" or "|cffff8040none listed|r")
+                row.total:SetText(ns.SkillUpRowCap(r) and "|cffff8040none under your limit|r" or "|cffff8040none listed|r")
             else
                 row.avg:SetText(ns.Money(q.avg))
                 local diff, pct = ns.SkillUpVsPlan(r.price, q.units, q.cost)

@@ -90,9 +90,8 @@ no cap. The vendor-price column is left out here: reagents sell far above vendor
 more (red) or less (green) the live cost is than SkillUp planned for the same units, so you can judge when its plan
 is off. With a SkillUp Forever new enough (API 1.19), the live prices are handed to it once the list is priced
 (this session only), and **Re-plan** re-plans with them; it turns gold when a reagent is 25% or more off plan.
-Reagents SkillUp plans only from a vendor or from gathering are listed too, capped at its vendor or
-gathering price plus your margin, so the AH only wins when it's about as cheap (Options: "Also vendor and gathered
-reagents").
+Reagents SkillUp plans only from a vendor show when the AH sells them cheaper than the vendor, and
+gathered ones when the AH has some under your limit (Options: "Also vendor and gathered reagents").
 
 **Buying** is one Auction House action per click, as everywhere in Bargain Basement: a row's **Buy**, its
 right-click menu, **Buy next** at the bottom, or the "Buy top listing" key (and `/click BargainBasementBuyButton`)
@@ -105,7 +104,8 @@ mail)" and comes off what's missing until it reaches your bags. Recipe scrolls y
 listed too, once the AH has them.
 
 The **Professions** menu at the top picks what to shop for: all your tracked professions, or one (saved per
-character). **Re-check** reads SkillUp Forever's list and every price again; the list also follows SkillUp's
+character). It lists every profession SkillUp Forever knows, with icons; picking one that isn't tracked tracks it
+in SkillUp. **Re-check** reads SkillUp Forever's list and every price again; the list also follows SkillUp's
 changes and your bags (mail taken, reagents crafted) by itself.
 
 When Buy next has nothing to buy it says why ("3 items found above your limit, 1 not on the AH", "Nothing on the

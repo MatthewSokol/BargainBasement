@@ -12,6 +12,11 @@
   button re-plans with them (gold when a reagent is 25% or more off plan). Older SkillUp Forever versions are left
   alone.
 
+### Changed
+- **Vendor reagents and the Professions menu:** a reagent SkillUp plans only from a vendor (threads, vials) shows only when the AH sells it cheaper
+  than the vendor; gathered ones only when something is under your limit. The Professions menu lists every
+  profession SkillUp Forever knows, with icons; picking one that isn't tracked tracks it in SkillUp.
+
 ### Fixed
 - **SkillUp list:** a recipe or other item the AH lists as several identical auctions no longer costs (or buys) all
   of them when you're missing one: 1 pattern listed 18 times showed 18 times its price.
