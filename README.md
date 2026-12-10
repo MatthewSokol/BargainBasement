@@ -143,6 +143,34 @@ or the game's Options > AddOns > Bargain Basement. Changes apply at once. `/base
   Tests tab, debug lines in its console, and a status panel in its Tools tab.
 - Nothing logs character, player or seller names.
 
+<!-- feature-status:start -->
+## Feature status
+
+### Released
+
+- **SkillUp list:** with SkillUp Forever, a second side tab on the Auction House lists the reagents your tracked routes still need, merged across professions. `/basement skillup` opens it.
+- **Live AH prices for reagents:** one search per reagent; each row shows the AH price and what the missing amount costs, buying only units at or under SkillUp's price + 10% (Options, or `/basement margin <percent>`).
+- **One click per purchase on the SkillUp list:** a reagent sold in any amount takes two clicks (the AH's price, then Confirm; a quote over your limit is cancelled), an auction one click. From the row, its menu, Buy next or the Buy-top key.
+- **vs plan:** how much more (red) or less (green) the live cost is than SkillUp planned, bold at 25% or more off.
+- **Bought, in the mail:** what you bought isn't asked for again until it reaches your bags.
+- **Alts' reagents count:** what your other characters hold comes off what's missing (Options).
+- **Recipe scrolls:** the ones your route plans to buy are listed when the AH has them.
+- **Vendor and gathered reagents:** listed too, capped at that price; a share SkillUp plans from a limited vendor is bought on the AH.
+- **Professions menu and Re-check:** shop for all tracked professions or one; Re-check reads the list and prices again, and the list follows your bags by itself.
+- **Rescan without limit:** when your limit doesn't cover the whole list, see and buy the rest without it; Buy next says why when it has nothing to buy.
+- **Options window:** price cap, gear levels, upgrade source, spec, bags, non-upgrades, hiding a bought slot, Repeat, opening with the AH, the SkillUp list and chat logging. The cog on the page, `/basement config` (also `settings` or `options`), or Options > AddOns. Changes apply at once. `/basement settings list` prints them.
+- **Gear upgrade scan:** weapons and armor on the Auction House priced at most `vendor × mult + plus` (default 1.5× vendor), for your level range (`/basement below`, `/basement ahead`), skipping gear you can't wear (level, class, armor and weapon skill).
+- **Upgrade advisors:** ItemTree (the default), Pawn, LootOptimizer Forever or Forever Leveling BiS judge upgrades, picked from a dropdown with each addon's icon; addons that aren't installed or are disabled can't be picked.
+- **Best value first:** results show AH price, net cost (AH price minus the vendor price) and Upgrade % ("empty slot" for an empty one), sorted by upgrade % per net cost.
+- **Spec choice:** Auto follows your talents, or pick the spec to shop for (saved per character, also `/basement spec`); Pawn counts only a scale made for that spec.
+- **Bags:** every level, judged by slot count against your smallest bag, when the Bags box is ticked (off by default), cheapest per extra slot first.
+- **One click per purchase:** a row's Buy, Buy top (also a key binding and `/click BargainBasementBuyButton`) or the row's right-click menu; after a purchase that slot's other rows are hidden until the AH opens again (`/basement hidebought`).
+- **Repeat:** scans again by itself while the page is open, and stops after the idle minutes.
+- **Chat logging levels:** a Chat log dropdown and `/basement log off|basic|verbose` (off by default; `/basement debug` switches verbose). A level you chose is never reset.
+- **Commands and help:** `/basement` alone opens the page (or a quick start), `/basement help` lists the commands; `/bbase` works too.
+
+<!-- feature-status:end -->
+
 ## Support
 
 Report bugs and ideas in the CurseForge comments.
