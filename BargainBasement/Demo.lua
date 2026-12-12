@@ -116,8 +116,15 @@ local function Show(i)
     i = math.max(1, math.min(i, #steps))
     d.step = i
     local s = steps[i]
-    if s.enter then s.enter() end
-    local lines = Lines(s)
+    local lines
+    -- The AH can't be opened by an addon: a step that needs it waits for the player to open it.
+    if s.needAH and not (AuctionHouseFrame and AuctionHouseFrame:IsShown()) then
+        d.waitingAH, lines = true, { "This step is at the Auction House: open it, and the tour goes on." }
+    else
+        d.waitingAH = nil
+        if s.enter then s.enter() end
+        lines = Lines(s)
+    end
     -- The tour's lines always print, whatever the chat-logging level: the player asked for them.
     for n, l in ipairs(lines) do ns.Print((n == 1 and ("Tour " .. i .. "/" .. #steps .. ": ") or "") .. l) end
     local p = Panel()
@@ -127,7 +134,7 @@ local function Show(i)
     p.back:SetEnabled(i > 1)
     p.next:SetText(i == #steps and "Done" or "Next")
     p:Show()
-    Place(s.frame and s.frame())
+    Place(not d.waitingAH and s.frame and s.frame())
     UpdateMarks()
     ns.QueueRefresh()
 end
@@ -203,10 +210,12 @@ ev:SetScript("OnEvent", function(_, event)
         BargainBasementDB = d.realDB -- the game saves the real settings, never the demo's copy
     elseif event == "AUCTION_HOUSE_SHOW" then
         local s = ns.DemoCurrent()
-        if s and s.waitAH then C_Timer.After(0.2, function() if ns.demo then ns.DemoStep(1) end end) end
+        -- a frame later: Bargain Basement's own pages are made on the AH's first show
+        if d.waitingAH then C_Timer.After(0.2, function() if ns.demo then Show(ns.demo.step) end end)
+        elseif s and s.waitAH then C_Timer.After(0.2, function() if ns.demo then ns.DemoStep(1) end end) end
     elseif event == "AUCTION_HOUSE_CLOSED" then
         local s = ns.DemoCurrent()
-        if s and s.needAH then
+        if s and s.needAH and not d.waitingAH then
             ns.EndDemo(true)
             ns.Print("The tour ended with the Auction House. /basement demo starts it again.")
         end
