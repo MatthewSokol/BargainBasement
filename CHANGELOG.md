@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+- **Demo tour:** `/basement demo` walks you through every feature in about two minutes, with made-up listings in
+  the real Bargain Basement page and SkillUp list. Nothing can be bought and no setting is kept while it runs.
+- **Welcome and What's new:** a small window once after installing (Welcome) or updating (the highlights since the
+  version you last saw), with Take the tour. `/basement whatsnew` shows it again.
+
 ### Fixed
 - **SkillUp list:** a recipe or other item the AH lists as several identical auctions no longer costs (or buys) all
   of them when you're missing one: 1 pattern listed 18 times showed 18 times its price.

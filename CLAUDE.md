@@ -69,6 +69,25 @@ WoW API or event gets a `client.*` test. Register events through `ns.RegisterEve
 character, player or seller names. Steps code can prove get a row in `tools/release-check.js`'s `STEPS`.
 The gate: `node tools/release-check.js`; `node tools/mechanic-report.js` reads Mechanic's and BugGrabber's output.
 
+## Demo (Demo.lua, DemoTour.lua, WhatsNew.lua)
+
+`/basement demo` (wow-mod-dev references/demo.md): the engine is Demo.lua, the steps and made-up data DemoTour.lua.
+One guard, `ns.DemoBlocked` (Core.lua), starts every buy and AH look-up (BuyEntry, SkillUpBuy, StartScan,
+SkillUpCheckPrices/CheckNew): add it to any new action. BargainBasementDB is an in-memory copy while the demo runs
+(put back at the end and on PLAYER_LOGOUT). Made-up data goes in through `ns.DemoSwap` on ns.Results, ns.State,
+ns.SkillUpRows and the SkillUp market. Steps needing the AH wait for it; closing it ends the tour. Screenshot mode
+(`demo shots`) is DemoShots.lua, dev-only. Welcome / What's new: WhatsNew.lua (add a version's lines at its candidate).
+
+| Scenario | Shows | Screenshot |
+|---|---|---|
+| intro | what the addon does; waits for the AH | - |
+| results | gear page: free upgrade, empty slot, (lvl N), bags +slots, best value first | results.png |
+| buy | Buy, Buy top, key binding, Check | - |
+| source | upgrade-source and spec dropdowns | source-menu.png, spec-menu.png |
+| options | the options window | options.png |
+| skillup | SkillUp list: under plan, 10 of 30, dearer (red), none under limit, vendor reagent, a pattern listed 18 times | skillup.png (to take) |
+| done | how to start for real | - |
+
 ## Release
 
 Versions come from the tag (the `.toc` says `@project-version@`); changes go under `## [Unreleased]` in

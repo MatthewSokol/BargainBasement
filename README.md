@@ -21,6 +21,8 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
 
 ## What it does
 
+New here? Type `/basement demo` for a two-minute tour of every feature, with made-up listings (nothing can be bought).
+
 - **The Bargain Basement side tab** is an icon on the Auction House's right edge, next to All The Things' when
   you have it. Click it to open the page beside the AH, again to close it; `/basement autoopen` opens it with the AH.
 - **Scan** (button on the Bargain Basement page), page by page, throttled like the AH wants, in two passes:
@@ -134,7 +136,7 @@ or the game's Options > AddOns > Bargain Basement. Changes apply at once. `/base
 
 `/basement` alone opens the Bargain Basement page (or a quick start when the AH is closed); `/basement help` (also `/bbase`;
 `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`, `hidebought`,
-`provider`, `spec`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (the page; also a key binding), `autoopen`, `log off|basic|verbose` (chat logging, also the Chat log dropdown; off by default), `test`.
+`provider`, `spec`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (the page; also a key binding), `autoopen`, `log off|basic|verbose` (chat logging, also the Chat log dropdown; off by default), `test`, `demo` (the tour: `next`, `back`, `off`), `whatsnew` (what changed since the version you last saw; it also shows once after an update).
 
 ## For developers
 
@@ -142,6 +144,7 @@ or the game's Options > AddOns > Bargain Basement. Changes apply at once. `/base
 - [Mechanic](https://github.com/Falkicon/Mechanic) is optional: when it's installed the self-tests show in its
   Tests tab, debug lines in its console, and a status panel in its Tools tab.
 - Nothing logs character, player or seller names.
+- `/basement demo shots` (dev installs only, never packaged) hides the tour's DEMO marker for screenshots.
 
 <!-- feature-status:start -->
 ## Feature status
