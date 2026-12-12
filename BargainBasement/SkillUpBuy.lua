@@ -50,6 +50,7 @@ local function Name(itemID) return (ns.GetItemInfo(itemID)) or ("item " .. itemI
 -- While the page shows prices without your limit, there's no cap: still one AH action per click, and a commodity
 -- still shows the AH's price before the Confirm click buys.
 function ns.SkillUpBuy(r)
+    if ns.DemoBlocked() then return end
     if not r then return ns.Print("Nothing on the SkillUp list to buy right now.") end
     if sb.phase == "confirm" and sb.itemID == r.itemID then
         sb.phase = "buying"

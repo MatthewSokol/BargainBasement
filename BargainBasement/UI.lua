@@ -619,6 +619,8 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         ns.QueueRefresh()
     elseif cmd == "test" then
         if ns.RunTests then ns.RunTests() end
+    elseif cmd == "demo" and ns.DemoCommand then
+        ns.DemoCommand(rest)
     else
         ns.Print(("Unknown command '%s': /basement help lists them."):format(((msg or ""):match("^%s*(.-)%s*$"))))
     end

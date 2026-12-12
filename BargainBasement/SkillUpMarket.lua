@@ -99,6 +99,7 @@ end
 
 -- Look up every row's listings (the page opened, or "Check prices").
 function ns.SkillUpCheckPrices(rows)
+    if ns.DemoBlocked(true) then return end -- the demo's made-up listings stay
     wipe(market.queue)
     for _, r in ipairs(rows or {}) do market.queue[#market.queue + 1] = r.itemID end
     market.active, market.asked = #market.queue > 0, #market.queue
@@ -115,6 +116,7 @@ end
 
 -- Look up only the rows that have no listings yet (a new reagent, another profession chosen), after the queue.
 function ns.SkillUpCheckNew(rows)
+    if ns.DemoBlocked(true) then return end
     local queued = {}
     for _, id in ipairs(market.queue) do queued[id] = true end
     if market.current then queued[market.current] = true end

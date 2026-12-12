@@ -40,6 +40,38 @@ end
 -- Logic
 ---------------------------------------------------------------------------
 
+-- The demo's guard: while it runs, every buy and look-up is refused. The made-up calls below can't buy anything
+-- even without the guard (no cap, no quote, no rows), so a missing guard only fails the count.
+Add("logic.demo", "Demo: nothing is bought or looked up while it runs", "Logic", function()
+    local c = Checker()
+    if ns.demo then
+        c.warn("demo running", "end it (/basement demo off) to run this test")
+        return c.result("skipped while the demo runs")
+    end
+    ns.demo = { test = true, refused = 0 }
+    local ok, err = pcall(function()
+        ns.BuyEntry({ key = "demo:test", listing = { per = 1, cost = 1, at = GetTime(), auctionID = 0 } })
+        ns.SkillUpBuy({ itemID = 0, missing = 1 })
+        ns.SkillUpCheckPrices({})
+        ns.SkillUpCheckNew({})
+    end)
+    local refused = ns.demo.refused
+    ns.demo = nil
+    c.ok("no error", ok, tostring(err))
+    c.eq("buys and look-ups refused", refused, 4)
+    c.eq("nothing being bought", ns.State().buying, false)
+    local t = { a = 1 }
+    local d = { swaps = {}, seen = {} }
+    ns.demo = d
+    ns.DemoSwap(t, "a", 2); ns.DemoSwap(t, "a", 3)
+    ns.demo = nil
+    for i = #d.swaps, 1, -1 do local s = d.swaps[i]; s[1][s[2]] = s[3] end
+    c.eq("a swapped value comes back", t.a, 1)
+    local copy = ns.DemoCopy({ x = { y = 1 } })
+    c.eq("settings copy is deep", copy.x.y, 1)
+    return c.result("The demo can't buy, look up or keep anything")
+end)
+
 Add("logic.spec", "Spec from talents, and every class's specs", "Logic", function()
     local c, P = Checker(), ns.PickTree
     c.eq("most points", P({ 0, 5, 3 }), 2)

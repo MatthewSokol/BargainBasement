@@ -23,6 +23,7 @@ SkillUpBuy.lua
 SkillUpUI.lua
 SpecUI.lua
 Options.lua
+Demo.lua
 Journal.lua
 Tests.lua
 Mechanic.lua

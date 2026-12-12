@@ -42,6 +42,16 @@ end
 
 function ns.Print(msg) print("|cffd8a657Bargain Basement|r: " .. msg) end
 
+-- The demo's one guard (Demo.lua): every action that spends gold or asks the AH anything starts with this.
+-- True while the demo runs: the action is refused (said in chat unless quiet: automatic look-ups and scans).
+function ns.DemoBlocked(quiet)
+    local d = ns.demo
+    if not d then return false end
+    d.refused = (d.refused or 0) + 1
+    if not quiet and not d.test then ns.Print("Not in the demo: nothing is bought or looked up. /basement demo off ends it.") end
+    return true
+end
+
 ---------------------------------------------------------------------------
 -- Chat logging: off, basic, verbose (/basement log). This limits logging only: found bargains, purchases,
 -- warnings and replies to typed commands always use ns.Print.

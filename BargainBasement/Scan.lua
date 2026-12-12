@@ -337,6 +337,7 @@ function SendPass(pass)
 end
 
 function ns.StartScan(auto)
+    if ns.DemoBlocked(auto) then return end -- Repeat's scans pause quietly
     if not AHOpen() then ns.Print("Open the Auction House first.") return end
     local provider, why = ns.Provider()
     if not provider and not auto then

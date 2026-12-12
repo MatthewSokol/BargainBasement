@@ -23,6 +23,7 @@ function ns.IsFresh(e)
 end
 
 function ns.BuyEntry(e)
+    if ns.DemoBlocked() then return end
     ns.NoteActivity()
     if not AHOpen() or not e then return end
     if buy.inflight then ns.Print("Still waiting for the last purchase.") return end
