@@ -2,7 +2,8 @@
 --   a commodity takes two clicks: the first asks the AH for a quote (StartCommoditiesPurchase) for the missing units
 --   under the cap; if the quote is over the cap it's cancelled, otherwise the button turns into Confirm and the
 --   second click buys (ConfirmCommoditiesPurchase).
---   an item auction takes one click: PlaceBid on the cheapest auction at or under the cap (a whole stack).
+--   an item auction takes one click: PlaceBid on the cheapest auction at or under the cap (a whole stack: one
+--   auction of a result that groups several identical ones, never the whole group).
 local ADDON_NAME, ns = ...
 
 local WAIT = 10
@@ -76,8 +77,10 @@ function ns.SkillUpBuy(r)
             if l.auctionID and (not cap or l.per <= cap) then lot = l break end
         end
         if not lot then sb.itemID = nil; return ns.Print(Name(r.itemID) .. ": nothing listed under your cap.") end
-        sb.phase, sb.qty, sb.total, sb.auctionID = "buying", lot.qty, lot.per * lot.qty, lot.auctionID
-        ns.Dbg("SkillUp list: buying auction %s (%d) for %s", tostring(lot.auctionID), lot.qty, ns.MoneyShort(sb.total))
+        local n = lot.stack or lot.qty
+        sb.phase, sb.qty, sb.total, sb.auctionID = "buying", n, lot.per * n, lot.auctionID
+        ns.Dbg("SkillUp list: buying auction %s (%d of %d listed) for %s", tostring(lot.auctionID), n, lot.qty,
+            ns.MoneyShort(sb.total))
         C_AuctionHouse.PlaceBid(lot.auctionID, sb.total)
         Timeout("buying", r.itemID)
     end

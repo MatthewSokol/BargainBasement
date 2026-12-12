@@ -20,7 +20,9 @@ function ns.SkillUpCap(price, margin)
 end
 
 -- Walk the listings from the cheapest: how many units of `missing` the ones at or under `cap` cover, and what
--- they cost. `lots` = { { per, qty }, ... } sorted by per; `whole` = an item auction is bought as a whole stack.
+-- they cost. `lots` = { { per, qty, stack }, ... } sorted by per; `whole` = an item auction is bought as a whole
+-- stack. One item result can group several identical auctions (18 single patterns at one price: qty 18, stack 1),
+-- so `whole` takes only as many auctions of `stack` units as `missing` needs (no stack: the result is one auction).
 -- Returns { units, cost, avg, under } where under = every unit listed at or under the cap.
 function ns.SkillUpCover(lots, missing, cap, whole)
     local units, cost, under = 0, 0, 0
@@ -28,7 +30,11 @@ function ns.SkillUpCover(lots, missing, cap, whole)
         if cap and lot.per > cap then break end
         under = under + lot.qty
         if units < missing then
-            local take = whole and lot.qty or math.min(lot.qty, missing - units)
+            local take = math.min(lot.qty, missing - units)
+            if whole then
+                local stack = math.max(1, lot.stack or lot.qty)
+                take = math.min(lot.qty, math.ceil(take / stack) * stack)
+            end
             units, cost = units + take, cost + take * lot.per
         end
     end
@@ -160,10 +166,15 @@ local function OnItem(itemKey)
     local m = market.byItem[itemID]
     m.isCommodity = false
     local lots, listed = {}, 0
+    -- One auction's stack: an item that doesn't stack (a recipe) is one per auction even when the AH groups
+    -- several identical auctions into one result. Unknown until the item loads: then the result is one auction.
+    local maxStack = tonumber((select(8, ns.GetItemInfo(itemID))))
     for i = 1, C_AuctionHouse.GetNumItemSearchResults(itemKey) do
         local r = C_AuctionHouse.GetItemSearchResultInfo(itemKey, i)
         if r and r.buyoutAmount and r.buyoutAmount > 0 and not r.containsOwnerItem and not r.containsAccountItem then
-            lots[#lots + 1] = { per = r.buyoutAmount, qty = r.quantity or 1, auctionID = r.auctionID }
+            local qty = r.quantity or 1
+            lots[#lots + 1] = { per = r.buyoutAmount, qty = qty, auctionID = r.auctionID,
+                stack = maxStack and maxStack > 0 and math.min(qty, maxStack) or qty }
             listed = listed + (r.quantity or 1)
         end
     end

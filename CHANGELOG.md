@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+- **SkillUp list:** a recipe or other item the AH lists as several identical auctions no longer costs (or buys) all
+  of them when you're missing one: 1 pattern listed 18 times showed 18 times its price.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added
