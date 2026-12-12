@@ -413,6 +413,13 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     c.eq("short: only what's under the cap", short.units, 15)
     local whole = ns.SkillUpCover(lots, 7, 110, true)
     c.eq("item auctions: whole stacks", whole.units, 15)
+    -- The AH groups identical 1-item auctions into one result (qty 18): missing 1 buys one auction, not all 18.
+    local grouped = ns.SkillUpCover({ { per = 177776, qty = 18, stack = 1 } }, 1, nil, true)
+    c.eq("grouped auctions: one auction", grouped.units, 1)
+    c.eq("grouped auctions: one auction's cost", grouped.cost, 177776)
+    c.eq("grouped auctions: all listed", grouped.under, 18)
+    local stacks = ns.SkillUpCover({ { per = 10, qty = 15, stack = 5 } }, 7, nil, true)
+    c.eq("grouped stacks: two stacks of 5", stacks.units, 10)
     c.eq("no cap: cheapest first", ns.SkillUpCover(lots, 60, nil, false).units, 60)
     local api = ns.SkillUpAPI()
     if api then
