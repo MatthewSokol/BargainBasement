@@ -24,6 +24,10 @@ SkillUpUI.lua
 SpecUI.lua
 Options.lua
 Demo.lua
+DemoTour.lua
+#@do-not-package@
+DemoShots.lua
+#@end-do-not-package@
 Journal.lua
 Tests.lua
 Mechanic.lua

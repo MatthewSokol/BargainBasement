@@ -15,6 +15,7 @@ ignore:
   - TESTING.md
   - install.ps1
   - package.ps1
+  - BargainBasement/DemoShots.lua
 
 manual-changelog:
   filename: CHANGELOG.md

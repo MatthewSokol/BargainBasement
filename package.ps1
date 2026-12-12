@@ -23,7 +23,9 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 $zipPath = Join-Path $dist "BargainBasement-$Version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
-$files = @(Get-ChildItem $src -Recurse -File | ForEach-Object {
+# DemoShots.lua (the demo's screenshot mode) is dev-only: left out, and its #@do-not-package@ block in the .toc
+# is cut, as the BigWigs packager does.
+$files = @(Get-ChildItem $src -Recurse -File | Where-Object { $_.Name -ne "DemoShots.lua" } | ForEach-Object {
     @{ Path = $_.FullName; Entry = "BargainBasement/" + $_.FullName.Substring($src.Length + 1).Replace('\', '/') }
 })
 $files += @{ Path = (Join-Path $root "LICENSE"); Entry = "BargainBasement/LICENSE" }
@@ -38,6 +40,7 @@ try {
         try {
             if ($f.Entry -like "*.toc") {
                 $text = [IO.File]::ReadAllText($f.Path).Replace("@project-version@", "v$Version")
+                $text = [regex]::Replace($text, "(?ms)^#@do-not-package@.*?^#@end-do-not-package@\r?\n", "")
                 $bytes = (New-Object System.Text.UTF8Encoding $false).GetBytes($text)
                 $out.Write($bytes, 0, $bytes.Length)
             } else {

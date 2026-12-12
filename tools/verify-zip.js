@@ -42,6 +42,7 @@ else {
   if (!version || version.includes("@project-version@")) problems.push(`.toc version not filled in: ${version}`);
   else console.log(`.toc version: ${version.trim()}`);
   if (version && want && version.trim() !== "v" + want) problems.push(`.toc version ${version.trim()}, want v${want}`);
+  if (/do-not-package|DemoShots/.test(toc)) problems.push(".toc still has the dev-only #@do-not-package@ block (DemoShots.lua)");
   for (const line of toc.split(/\r?\n/)) {
     const f = line.trim();
     if (!f || f.startsWith("#")) continue;
@@ -49,7 +50,7 @@ else {
   }
 }
 
-const dev = /(^|\/)(tools|docs|dist|\.devroutine|\.git[^/]*|CLAUDE\.md|BACKLOG\.md|TESTING\.md|install\.ps1|package\.ps1)(\/|$)/;
+const dev = /(^|\/)(DemoShots\.lua|tools|docs|dist|\.devroutine|\.git[^/]*|CLAUDE\.md|BACKLOG\.md|TESTING\.md|install\.ps1|package\.ps1)(\/|$)/;
 for (const e of files) if (dev.test(e.slice(ADDON.length + 1))) problems.push(`dev file in the zip: ${e}`);
 
 console.log(`${path.basename(zip)}: ${files.length} files`);
