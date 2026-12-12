@@ -470,6 +470,7 @@ local HELP = {
     "/basement repeat [seconds||idle <minutes>] - continual scanning",
     "/basement show||hide||toggle - the Bargain Basement page   /basement autoopen - open it with the AH (now %s)   /basement skillup - SkillUp Forever's shopping list (/basement margin <percent> - its price cap)   /basement test - self-tests",
     "/basement log off||basic||verbose - chat logging (now %s; /basement debug switches verbose on and off)",
+    "/basement demo - a two-minute tour of every feature with made-up listings (next||back||off)   /basement whatsnew - what's new in this version",
 }
 
 -- /basement help (or ?): every command, one line each.
@@ -490,6 +491,7 @@ function ns.PrintHelp()
     print(HELP[12])
     print(HELP[13]:format(ns.DB("autoOpenTab") and "on" or "off"))
     print(HELP[14]:format((ns.ChatLevel())))
+    print(HELP[15])
 end
 
 -- /basement settings list: each setting and the command that changes it (the options window is /basement config).
@@ -521,7 +523,7 @@ function ns.BareCommand()
     if ui.panel and AuctionHouseFrame and AuctionHouseFrame:IsShown() then ns.ShowTab() return end
     ns.Print("finds gear upgrades on the Auction House at or near vendor price.")
     print("  Open the Auction House and click the Bargain Basement icon on its right edge. Click Scan, then Buy (one item per click).")
-    print("  /basement help lists the commands; /basement config opens the options.")
+    print("  New here? /basement demo is a two-minute tour. /basement help lists the commands; /basement config opens the options.")
 end
 
 local SETTINGS_WORDS = { settings = true, options = true, config = true }
@@ -621,6 +623,8 @@ SlashCmdList.BARGAINBASEMENT = function(msg)
         if ns.RunTests then ns.RunTests() end
     elseif cmd == "demo" and ns.DemoCommand then
         ns.DemoCommand(rest)
+    elseif cmd == "whatsnew" and ns.ShowWhatsNew then
+        ns.ShowWhatsNew("whatsnew")
     else
         ns.Print(("Unknown command '%s': /basement help lists them."):format(((msg or ""):match("^%s*(.-)%s*$"))))
     end

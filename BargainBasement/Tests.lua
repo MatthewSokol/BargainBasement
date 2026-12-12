@@ -72,6 +72,25 @@ Add("logic.demo", "Demo: nothing is bought or looked up while it runs", "Logic",
     return c.result("The demo can't buy, look up or keep anything")
 end)
 
+Add("logic.whatsnew", "What's new: highlights table and version order", "Logic", function()
+    local c = Checker()
+    local list = ns.WhatsNew or {}
+    c.ok("has entries", #list > 0)
+    for i, e in ipairs(list) do
+        c.ok(tostring(e.v) .. " is X.Y.Z", type(e.v) == "string" and e.v:match("^%d+%.%d+%.%d+$") ~= nil)
+        if i > 1 then c.ok(e.v .. " older than " .. list[i - 1].v, ns.CompareVersions(list[i - 1].v, e.v) > 0) end
+        for n, line in ipairs(e) do c.ok(e.v .. " line " .. n .. " under 90 characters", #line <= 90, #line .. " characters") end
+    end
+    local running = ns.RunningVersion()
+    if running and list[1] then
+        c.ok("newest entry not newer than this build (" .. running .. ")", ns.CompareVersions(list[1].v, running) <= 0)
+    end
+    c.eq("1.10.0 is newer than 1.9.0", ns.CompareVersions("1.10.0", "1.9.0"), 1)
+    c.eq("a dev build compares its X.Y.Z", ns.CompareVersions("v1.1.0-3-gabc1234", "1.1.0"), 0)
+    c.eq("nothing new since the newest", #ns.WhatsNewLines(list[1] and list[1].v), 0)
+    return c.result(#list .. " versions of highlights")
+end)
+
 Add("logic.spec", "Spec from talents, and every class's specs", "Logic", function()
     local c, P = Checker(), ns.PickTree
     c.eq("most points", P({ 0, 5, 3 }), 2)

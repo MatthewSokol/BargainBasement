@@ -25,6 +25,7 @@ SpecUI.lua
 Options.lua
 Demo.lua
 DemoTour.lua
+WhatsNew.lua
 #@do-not-package@
 DemoShots.lua
 #@end-do-not-package@

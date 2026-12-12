@@ -475,6 +475,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
     if event == "ADDON_LOADED" then
         if a1 == ADDON_NAME then
             local fresh = BargainBasementDB == nil
+            ns.freshInstall = fresh -- WhatsNew.lua: the Welcome popup
             BargainBasementDB = BargainBasementDB or {}
             ns.UpgradeChatLog(BargainBasementDB, ns.IsDevBuild(), fresh)
         end
