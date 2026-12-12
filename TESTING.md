@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (0.1.0): **10 changes, 37 rows** (under 2.2).
+**Waiting since the last release** (0.1.0): **11 changes, 39 rows** (under 2.2).
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -148,6 +148,14 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 
 - [ ] 2.2.31.1 [release] A reagent SkillUp plans only from a vendor shows as a row (tooltip: "SkillUp plans these from a vendor"), capped at the vendor price + your margin: buyable when the AH is about as cheap, "none under your limit" otherwise (Empty Vials)
 - [ ] 2.2.31.2 [backlog] Unticking "Also vendor and gathered reagents" in Options removes those rows at once
+
+</details>
+
+<details open>
+<summary><b>2.2.37 SkillUp list: grouped auctions cost one auction (#37)</b> · 0 / 2</summary>
+
+- [ ] 2.2.37.1 [beta] A recipe pattern (or other item) you're missing 1 of, listed several times at one price: the SkillUp list's cost is one auction's price, not that price times the number listed (Leatherworking: "Pattern: Raptor Hide Harness")
+- [ ] 2.2.37.2 [release] Buy (or Buy next) on that row buys one: chat says "Bought 1 x ...", you're charged one auction's price, and the row drops off
 
 </details>
 
