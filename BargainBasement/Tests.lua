@@ -450,6 +450,11 @@ Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", 
     c.ok("SkillUpPending reads", type(ns.SkillUpPending(2589)) == "number")
     -- The cap and the cost of what's missing, on made-up listings.
     c.eq("cap: price + 10%", ns.SkillUpCap(100, 10), 110)
+    if ns.WhatsNewTitleVersion then
+        local newest = ns.WhatsNew and ns.WhatsNew[1] and ns.WhatsNew[1].v
+        local tv = ns.WhatsNewTitleVersion(nil, nil)
+        c.ok("What's new title names the newest entry or the running version", tv ~= nil and (tv == newest or tv == ns.RunningVersion()))
+    end
     local d, p = ns.SkillUpVsPlan(100, 10, 1250)
     c.eq("vs plan: dearer", d, 250)
     c.eq("vs plan: percent", p, 25)

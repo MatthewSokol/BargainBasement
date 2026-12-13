@@ -67,7 +67,7 @@ local function Panel()
     p:SetClampedToScreen(true)
     p:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-    p:SetBackdropColor(0.04, 0.04, 0.04, 0.97)
+    p:SetBackdropColor(0.04, 0.04, 0.04, 1)
     p:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
     p:EnableMouse(true)
     p:SetMovable(true)

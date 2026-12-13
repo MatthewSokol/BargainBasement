@@ -305,7 +305,7 @@ local function CreatePanel()
         edgeSize = 12,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    p:SetBackdropColor(0.04, 0.04, 0.04, 0.97)
+    p:SetBackdropColor(0.04, 0.04, 0.04, 1)
     p:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
     p:Hide()
     local title = p:CreateFontString(nil, "OVERLAY", "GameFontNormal")

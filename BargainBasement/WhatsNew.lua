@@ -60,6 +60,27 @@ function ns.WhatsNewLines(since, upto)
     return out
 end
 
+-- The newest entry What's new shows after `since` up to `upto` (nil: none).
+local function NewestShown(since, upto)
+    for _, e in ipairs(ns.WhatsNew) do
+        if (not since or ns.CompareVersions(e.v, since) > 0) and (not upto or ns.CompareVersions(e.v, upto) <= 0) then return e.v end
+    end
+end
+
+-- The version the popup's title names: the newest entry shown when it's newer than the running X.Y.Z (a dev build
+-- runs the last tag's number with newer notes); a release keeps its own number.
+function ns.WhatsNewTitleVersion(since, upto)
+    local v, newest = ns.RunningVersion(), NewestShown(since, upto)
+    if newest and (not v or ns.CompareVersions(newest, v) > 0) then return newest end
+    return v
+end
+
+-- Up to which version What's new lists: the running one, or every entry on a dev build (its X.Y.Z is the last tag).
+local function Upto()
+    if ns.IsDevBuild and ns.IsDevBuild() then return nil end
+    return ns.RunningVersion()
+end
+
 local popup
 
 local function Popup()
@@ -71,7 +92,7 @@ local function Popup()
     f:SetClampedToScreen(true)
     f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-    f:SetBackdropColor(0.04, 0.04, 0.04, 0.97)
+    f:SetBackdropColor(0.04, 0.04, 0.04, 1)
     f:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
     f:EnableMouse(true)
     f:SetMovable(true)
@@ -115,14 +136,15 @@ function ns.ShowWhatsNew(kind, lines)
     local f = Popup()
     local v = ns.RunningVersion()
     f.title:SetText(kind == "welcome" and "Welcome to Bargain Basement" or "Bargain Basement: what's new")
-    f.sub:SetText(v and ("Version " .. v) or "")
+    local tv = kind == "welcome" and v or ns.WhatsNewTitleVersion(nil, Upto())
+    f.sub:SetText(tv and ("Version " .. tv) or "")
     local body
     if kind == "welcome" then
         body = "Finds gear upgrades on the Auction House listed at or near vendor price.\n\n"
             .. "Open the Auction House and click Bargain Basement's icon on its right edge, then Scan. "
             .. "/basement help lists the commands."
     else
-        lines = lines or ns.WhatsNewLines(nil, v)
+        lines = lines or ns.WhatsNewLines(nil, Upto())
         body = table.concat(lines, "\n")
     end
     f.text:SetText(body .. "\n\nNew here? Take the tour: about two minutes, nothing is bought.")

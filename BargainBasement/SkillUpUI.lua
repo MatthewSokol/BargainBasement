@@ -2,10 +2,10 @@
 -- Auction House and opened by its own side tab (Tab.lua). Only made when SkillUp Forever is loaded.
 local ADDON_NAME, ns = ...
 
-local ROWS, ROW_H, WIDTH, TOP = 14, 24, 760, 64
+local ROWS, ROW_H, WIDTH, TOP = 14, 24, 900, 64
 local COLS = { -- x offset, width, justify
-    name = { 30, 180, "LEFT" }, missing = { 212, 46, "RIGHT" }, price = { 262, 76, "RIGHT" },
-    avg = { 342, 76, "RIGHT" }, total = { 422, 136, "RIGHT" }, vs = { 562, 74, "RIGHT" },
+    name = { 30, 200, "LEFT" }, missing = { 232, 50, "RIGHT" }, price = { 286, 96, "RIGHT" },
+    avg = { 386, 96, "RIGHT" }, total = { 486, 200, "RIGHT" }, vs = { 690, 84, "RIGHT" },
 }
 local SKILLUP_ICON = "Interface\\Icons\\INV_Misc_Note_01"
 
@@ -25,9 +25,15 @@ local function RowTooltip(row)
     local r = row.entry
     if not r then return end
     GameTooltip:SetOwner(row, "ANCHOR_LEFT")
-    GameTooltip:SetItemByID(r.itemID)
+    if ns.demo then
+        local name, _, quality = ns.GetItemInfo(r.itemID)
+        local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+        GameTooltip:SetText(name or ("item " .. r.itemID), color and color.r or 1, color and color.g or 1, color and color.b or 1)
+    else
+        GameTooltip:SetItemByID(r.itemID)
+    end
     local profs = {}
-    for p in pairs(r.professions) do profs[#profs + 1] = p end
+    for p in pairs(r.professions or {}) do profs[#profs + 1] = p end
     table.sort(profs)
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine("SkillUp Forever: " .. r.need .. " needed for " .. table.concat(profs, ", "), 0.6, 0.87, 0.67, true)
@@ -40,14 +46,18 @@ local function RowTooltip(row)
     end
     if r.have then GameTooltip:AddDoubleLine("In your bags and bank", r.have, 1, 1, 1, 1, 1, 1) end
     if (r.pending or 0) > 0 then GameTooltip:AddDoubleLine("Bought, in the mail", r.pending, 0.5, 0.8, 1, 0.5, 0.8, 1) end
-    for _, a in ipairs(r.alts) do GameTooltip:AddDoubleLine(tostring(a.name), tostring(a.count), 0.8, 0.8, 0.8, 0.8, 0.8, 0.8) end
-    if r.altHeld > 0 then
+    for _, a in ipairs(r.alts or {}) do GameTooltip:AddDoubleLine(tostring(a.name), tostring(a.count), 0.8, 0.8, 0.8, 0.8, 0.8, 0.8) end
+    if (r.altHeld or 0) > 0 then
         GameTooltip:AddLine(ns.DB("countAlts") and "Your alts' items come off what's missing." or "Your alts' items aren't counted (Options).", 0.7, 0.7, 0.7, true)
     end
     if r.price and r.priceAge then GameTooltip:AddLine(("SkillUp's price is %d days old."):format(r.priceAge), 0.7, 0.7, 0.7) end
     local cap, q = ns.SkillUpCap(r.price), ns.SkillUpQuote(r)
     if cap then GameTooltip:AddDoubleLine("Your cap per unit", ns.Money(cap), 1, 1, 1, 1, 1, 1)
     else GameTooltip:AddLine("SkillUp has no price for it, so there's no cap.", 1, 0.5, 0.25, true) end
+    if q and q.units < r.missing then
+        GameTooltip:AddLine(q.units > 0 and ("Only %d of the %d missing are listed at or under your limit."):format(q.units, r.missing)
+            or "None of these are listed at or under your limit.", 1, 0.5, 0.25, true)
+    end
     if q and q.units > 0 then
         local diff, pct = ns.SkillUpVsPlan(r.price, q.units, q.cost)
         if diff then
@@ -297,7 +307,7 @@ local function CreatePage()
     p:EnableMouse(true)
     p:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-    p:SetBackdropColor(0.04, 0.04, 0.04, 0.97)
+    p:SetBackdropColor(0.04, 0.04, 0.04, 1)
     p:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
     p:Hide()
     local title = p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
