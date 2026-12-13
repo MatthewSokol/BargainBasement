@@ -147,7 +147,9 @@ function ns.DemoStage()
     ns.DemoSwap(ns, "SkillUpRows", ns.DemoSkillUpRows)
     if ns.skillupMarket then ns.DemoSwap(ns.skillupMarket, "byItem", Market()) end
     for id in pairs(LOTS) do if C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end end
-    for _, g in ipairs(GEAR) do if C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(g[1]) end end
+    for _, list in pairs(LISTS) do -- every made-up list (gear, bags): their item names and icons load in time
+        for _, g in ipairs(list) do if C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(g[1]) end end
+    end
     ns.demo.onEnd = { function()
         HideOptions()
         -- pages shown on their own (no AH) close with the tour
