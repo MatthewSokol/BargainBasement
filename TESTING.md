@@ -155,14 +155,14 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <summary><b>2.2.37 SkillUp list: grouped auctions cost one auction (#37)</b> · 0 / 2</summary>
 
 - [ ] 2.2.37.1 [beta] A recipe pattern (or other item) you're missing 1 of, listed several times at one price: the SkillUp list's cost is one auction's price, not that price times the number listed (Leatherworking: "Pattern: Raptor Hide Harness")
-- [ ] 2.2.37.2 [release] Buy (or Buy next) on that row buys one: chat says "Bought 1 x ...", you're charged one auction's price, and the row drops off
+- [ ] 2.2.37.2 [release] Buy (or Buy next) on a row for an item the AH lists several times at one price, missing 1, buys one: chat says "Bought 1 x ...", you're charged one auction's price, and the row drops off (the Raptor Hide Harness pattern needs about 18g: no character has that yet, so any such item you can afford)
 
 </details>
 
 <details open>
 <summary><b>2.2.38 Demo tour and What's new popups (#38-#41)</b> · 0 / 5</summary>
 
-- [ ] 2.2.38.1 [beta] At the AH, `/basement demo` runs every step: each shows its frame with a DEMO marker and the tour panel beside it (draggable); Buy, Buy top, Buy next and Scan are refused ("Not in the demo"); End tour (or Done) brings back your real settings and listings
+- [ ] 2.2.38.1 [beta] Anywhere (no AH needed), `/basement demo` runs every step: each shows its page with a DEMO marker and the tour panel beside it (draggable); hovering a row shows a plain tooltip (name, slot, vendor price, "a made-up demo listing"); Buy, Buy top, Buy next and Scan are refused ("Not in the demo"); End tour (or Done) closes the pages and brings back your real settings. Started at the AH, the pages show beside it instead
 - [ ] 2.2.38.2 [beta] After installing the 1.2.0 candidate, the What's new popup shows once a few seconds after login with 1.2.0's highlights; Take the tour starts the tour; it doesn't show again after `/reload`
 - [ ] 2.2.38.3 [release] `/basement test` passes "Demo: nothing is bought or looked up while it runs" and "What's new: highlights table and version order" (the login self-test, journal step smoke-selftest) `auto validated`
 - [ ] 2.2.38.4 [backlog] Change a setting in the tour's options step, then End tour: your own setting is back, and still after `/reload`
