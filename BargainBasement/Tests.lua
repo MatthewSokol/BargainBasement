@@ -72,6 +72,52 @@ Add("logic.demo", "Demo: nothing is bought or looked up while it runs", "Logic",
     return c.result("The demo can't buy, look up or keep anything")
 end)
 
+-- Demo tooltips never show a real item: other addons add the player's own data (names, counts) to tooltips set
+-- from an item (SetHyperlink, SetItemByID, SetBagItem...). A stand-in tooltip records every call.
+Add("logic.demotip", "Demo: tooltips are plain text, never a real item", "Logic", function()
+    local c = Checker()
+    if ns.demo then
+        c.warn("demo running", "end it (/basement demo off) to run this test")
+        return c.result("skipped while the demo runs")
+    end
+    local calls = {}
+    local tip = setmetatable({}, { __index = function(_, k) return function() calls[#calls + 1] = k end end })
+    local function ItemCalls()
+        local bad = {}
+        for _, k in ipairs(calls) do
+            if k == "SetHyperlink" or k:find("Item") or k:find("Bag") or k:find("Unit") then bad[#bad + 1] = k end
+        end
+        wipe(calls)
+        return #bad == 0, table.concat(bad, ", ")
+    end
+    local rows, linked = 0, 0
+    for _, list in ipairs({ "gear", "bags" }) do
+        ns.demo = { test = true, list = list }
+        local ok, err = pcall(function()
+            for _, e in ipairs(ns.DemoResults()) do
+                rows = rows + 1
+                if e.link then linked = linked + 1 end
+                ns.DemoItemTooltip(tip, nil, e)
+            end
+        end)
+        ns.demo = nil
+        c.ok(list .. ": tooltips built", ok, tostring(err))
+        c.ok(list .. ": no real item in a tooltip", ItemCalls())
+    end
+    c.ok("demo rows listed", rows > 0)
+    c.eq("demo rows with an item link", linked, 0)
+    if ns.DemoSkillUpRows and ns.SkillUpRowTooltip then
+        ns.demo = { test = true }
+        local ok, err = pcall(function()
+            for _, r in ipairs((ns.DemoSkillUpRows())) do ns.SkillUpRowTooltip({ entry = r }, tip) end
+        end)
+        ns.demo = nil
+        c.ok("SkillUp: tooltips built", ok, tostring(err))
+        c.ok("SkillUp: no real item in a tooltip", ItemCalls())
+    end
+    return c.result(rows .. " demo rows, plain-text tooltips")
+end)
+
 Add("logic.whatsnew", "What's new: highlights table and version order", "Logic", function()
     local c = Checker()
     local list = ns.WhatsNew or {}

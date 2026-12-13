@@ -130,6 +130,11 @@ function ns.AddSideTab(page, opts)
     end
     SetIcon(slot, false)
     tab:Show()
+    if page:GetParent() ~= ah then -- made before the AH existed (the demo): dock it now
+        page:Hide()
+        page:SetParent(ah)
+        page:SetFrameLevel(ah:GetFrameLevel() + 20)
+    end
     page:ClearAllPoints()
     page:SetPoint("TOPLEFT", ah, "TOPRIGHT", 0, 0)
     for _, s in ipairs(slots) do WatchOthers(s) end

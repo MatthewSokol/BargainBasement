@@ -116,15 +116,8 @@ local function Show(i)
     i = math.max(1, math.min(i, #steps))
     d.step = i
     local s = steps[i]
-    local lines
-    -- The AH can't be opened by an addon: a step that needs it waits for the player to open it.
-    if s.needAH and not (AuctionHouseFrame and AuctionHouseFrame:IsShown()) then
-        d.waitingAH, lines = true, { "This step is at the Auction House: open it, and the tour goes on." }
-    else
-        d.waitingAH = nil
-        if s.enter then s.enter() end
-        lines = Lines(s)
-    end
+    if s.enter then s.enter() end
+    local lines = Lines(s)
     -- The tour's lines always print, whatever the chat-logging level: the player asked for them.
     for n, l in ipairs(lines) do ns.Print((n == 1 and ("Tour " .. i .. "/" .. #steps .. ": ") or "") .. l) end
     local p = Panel()
@@ -134,7 +127,7 @@ local function Show(i)
     p.back:SetEnabled(i > 1)
     p.next:SetText(i == #steps and "Done" or "Next")
     p:Show()
-    Place(not d.waitingAH and s.frame and s.frame())
+    Place(s.frame and s.frame())
     UpdateMarks()
     ns.QueueRefresh()
 end
@@ -160,7 +153,8 @@ function ns.StartDemo(name)
     local at = name and Find(name)
     if name and not at then return ns.Print("No demo scenario '" .. name .. "': /basement demo list names them.") end
     if ns.demo then ns.EndDemo(true) end
-    local d = { swaps = {}, seen = {}, refused = 0, realDB = BargainBasementDB, step = 1 }
+    local d = { swaps = {}, seen = {}, refused = 0, realDB = BargainBasementDB, step = 1,
+        atAH = AuctionHouseFrame and AuctionHouseFrame:IsShown() or false }
     ns.demo = d
     BargainBasementDB = Copy(d.realDB or {})
     if ns.DemoStage then ns.DemoStage() end
@@ -208,16 +202,13 @@ ev:SetScript("OnEvent", function(_, event)
     if not d then return end
     if event == "PLAYER_LOGOUT" then
         BargainBasementDB = d.realDB -- the game saves the real settings, never the demo's copy
-    elseif event == "AUCTION_HOUSE_SHOW" then
-        local s = ns.DemoCurrent()
-        -- a frame later: Bargain Basement's own pages are made on the AH's first show
-        if d.waitingAH then C_Timer.After(0.2, function() if ns.demo then Show(ns.demo.step) end end)
-        elseif s and s.waitAH then C_Timer.After(0.2, function() if ns.demo then ns.DemoStep(1) end end) end
-    elseif event == "AUCTION_HOUSE_CLOSED" then
-        local s = ns.DemoCurrent()
-        if s and s.needAH and not d.waitingAH then
-            ns.EndDemo(true)
-            ns.Print("The tour ended with the Auction House. /basement demo starts it again.")
-        end
+    -- The tour runs beside the AH (started there) or on its own (anywhere else): the real AH opening, or the AH it
+    -- ran beside closing, ends it, so made-up listings never sit next to a real AH you could buy from unmarked.
+    elseif event == "AUCTION_HOUSE_SHOW" and not d.atAH then
+        ns.EndDemo(true)
+        ns.Print("The Auction House opened, so the tour ended: its pages show real listings now. /basement demo replays it.")
+    elseif event == "AUCTION_HOUSE_CLOSED" and d.atAH then
+        ns.EndDemo(true)
+        ns.Print("The tour ended with the Auction House. /basement demo starts it again.")
     end
 end)

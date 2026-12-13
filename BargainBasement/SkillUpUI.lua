@@ -21,56 +21,60 @@ local function Text(parent, col, font)
     return fs
 end
 
-local function RowTooltip(row)
+-- The row tooltip (tip: GameTooltip, or a stand-in in the self-test). In the demo it never shows a real item:
+-- other addons add your own data to item tooltips.
+function ns.SkillUpRowTooltip(row, tip)
     local r = row.entry
     if not r then return end
-    GameTooltip:SetOwner(row, "ANCHOR_LEFT")
+    tip:SetOwner(row, "ANCHOR_LEFT")
     if ns.demo then
         local name, _, quality = ns.GetItemInfo(r.itemID)
         local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
-        GameTooltip:SetText(name or ("item " .. r.itemID), color and color.r or 1, color and color.g or 1, color and color.b or 1)
+        tip:SetText(name or ("item " .. r.itemID), color and color.r or 1, color and color.g or 1, color and color.b or 1)
     else
-        GameTooltip:SetItemByID(r.itemID)
+        tip:SetItemByID(r.itemID)
     end
     local profs = {}
     for p in pairs(r.professions or {}) do profs[#profs + 1] = p end
     table.sort(profs)
-    GameTooltip:AddLine(" ")
-    GameTooltip:AddLine("SkillUp Forever: " .. r.need .. " needed for " .. table.concat(profs, ", "), 0.6, 0.87, 0.67, true)
-    if r.recipe then GameTooltip:AddLine("A recipe your SkillUp route plans to buy.", 0.6, 0.87, 0.67, true) end
+    tip:AddLine(" ")
+    tip:AddLine("SkillUp Forever: " .. r.need .. " needed for " .. table.concat(profs, ", "), 0.6, 0.87, 0.67, true)
+    if r.recipe then tip:AddLine("A recipe your SkillUp route plans to buy.", 0.6, 0.87, 0.67, true) end
     if r.otherOnly then
-        GameTooltip:AddLine((r.gatherMissing or 0) > 0 and "SkillUp plans to gather these; listed in case the AH is as cheap."
+        tip:AddLine((r.gatherMissing or 0) > 0 and "SkillUp plans to gather these; listed in case the AH is as cheap."
             or "SkillUp plans these from a vendor; listed in case the AH is as cheap (no travel, no limited stock).", 0.7, 0.7, 0.7, true)
     elseif (r.vendorMissing or 0) > 0 then
-        GameTooltip:AddLine("SkillUp plans " .. r.vendorMissing .. " of these from a vendor with limited stock; they're counted here so the AH can cover them too.", 0.7, 0.7, 0.7, true)
+        tip:AddLine("SkillUp plans " .. r.vendorMissing .. " of these from a vendor with limited stock; they're counted here so the AH can cover them too.", 0.7, 0.7, 0.7, true)
     end
-    if r.have then GameTooltip:AddDoubleLine("In your bags and bank", r.have, 1, 1, 1, 1, 1, 1) end
-    if (r.pending or 0) > 0 then GameTooltip:AddDoubleLine("Bought, in the mail", r.pending, 0.5, 0.8, 1, 0.5, 0.8, 1) end
-    for _, a in ipairs(r.alts or {}) do GameTooltip:AddDoubleLine(tostring(a.name), tostring(a.count), 0.8, 0.8, 0.8, 0.8, 0.8, 0.8) end
+    if r.have then tip:AddDoubleLine("In your bags and bank", r.have, 1, 1, 1, 1, 1, 1) end
+    if (r.pending or 0) > 0 then tip:AddDoubleLine("Bought, in the mail", r.pending, 0.5, 0.8, 1, 0.5, 0.8, 1) end
+    for _, a in ipairs(r.alts or {}) do tip:AddDoubleLine(tostring(a.name), tostring(a.count), 0.8, 0.8, 0.8, 0.8, 0.8, 0.8) end
     if (r.altHeld or 0) > 0 then
-        GameTooltip:AddLine(ns.DB("countAlts") and "Your alts' items come off what's missing." or "Your alts' items aren't counted (Options).", 0.7, 0.7, 0.7, true)
+        tip:AddLine(ns.DB("countAlts") and "Your alts' items come off what's missing." or "Your alts' items aren't counted (Options).", 0.7, 0.7, 0.7, true)
     end
-    if r.price and r.priceAge then GameTooltip:AddLine(("SkillUp's price is %d days old."):format(r.priceAge), 0.7, 0.7, 0.7) end
+    if r.price and r.priceAge then tip:AddLine(("SkillUp's price is %d days old."):format(r.priceAge), 0.7, 0.7, 0.7) end
     local cap, q = ns.SkillUpCap(r.price), ns.SkillUpQuote(r)
-    if cap then GameTooltip:AddDoubleLine("Your cap per unit", ns.Money(cap), 1, 1, 1, 1, 1, 1)
-    else GameTooltip:AddLine("SkillUp has no price for it, so there's no cap.", 1, 0.5, 0.25, true) end
+    if cap then tip:AddDoubleLine("Your cap per unit", ns.Money(cap), 1, 1, 1, 1, 1, 1)
+    else tip:AddLine("SkillUp has no price for it, so there's no cap.", 1, 0.5, 0.25, true) end
     if q and q.units < r.missing then
-        GameTooltip:AddLine(q.units > 0 and ("Only %d of the %d missing are listed at or under your limit."):format(q.units, r.missing)
+        tip:AddLine(q.units > 0 and ("Only %d of the %d missing are listed at or under your limit."):format(q.units, r.missing)
             or "None of these are listed at or under your limit.", 1, 0.5, 0.25, true)
     end
     if q and q.units > 0 then
         local diff, pct = ns.SkillUpVsPlan(r.price, q.units, q.cost)
         if diff then
-            GameTooltip:AddDoubleLine(("vs SkillUp's plan for %d"):format(q.units),
+            tip:AddDoubleLine(("vs SkillUp's plan for %d"):format(q.units),
                 (diff >= 0 and "+" or "-") .. ns.Money(math.abs(diff)) .. (" (%+d%%)"):format(math.floor(pct + 0.5)), 1, 1, 1, 1, 1, 1)
         end
     end
     if q then
-        GameTooltip:AddDoubleLine("On the AH now", q.listed .. (q.isCommodity and " units" or " in auctions"), 1, 1, 1, 1, 1, 1)
-        if cap then GameTooltip:AddDoubleLine("At or under your cap", q.under, 1, 1, 1, 1, 1, 1) end
+        tip:AddDoubleLine("On the AH now", q.listed .. (q.isCommodity and " units" or " in auctions"), 1, 1, 1, 1, 1, 1)
+        if cap then tip:AddDoubleLine("At or under your cap", q.under, 1, 1, 1, 1, 1, 1) end
     end
-    GameTooltip:Show()
+    tip:Show()
 end
+
+local function RowTooltip(row) ns.SkillUpRowTooltip(row, GameTooltip) end
 
 local function CreateRow(parent, i)
     local row = CreateFrame("Button", nil, parent)
@@ -298,12 +302,14 @@ function su.Refresh()
     end
 end
 
+-- Docked to the AH (AddSideTab); before the AH exists (the demo), on its own in the middle of the screen.
 local function CreatePage()
     local ah = AuctionHouseFrame
-    local p = CreateFrame("Frame", "BargainBasementSkillUpFrame", ah, "BackdropTemplate")
+    local host = ah or UIParent
+    local p = CreateFrame("Frame", "BargainBasementSkillUpFrame", host, "BackdropTemplate")
     p:SetSize(WIDTH, TOP + ROWS * ROW_H + 46)
-    p:SetPoint("TOPLEFT", ah, "TOPRIGHT", 0, 0)
-    p:SetFrameLevel(ah:GetFrameLevel() + 20)
+    if ah then p:SetPoint("TOPLEFT", ah, "TOPRIGHT", 0, 0) else p:SetPoint("CENTER", -150, 40) end
+    p:SetFrameLevel(host:GetFrameLevel() + 20)
     p:EnableMouse(true)
     p:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
@@ -392,11 +398,17 @@ end
 
 -- Made a frame after the AH first shows, after the gear page's tab, and only when SkillUp Forever is there.
 function ns.CreateSkillUpTab()
-    if su.page or not AuctionHouseFrame or not ns.SkillUpAPI() then return end
-    CreatePage()
+    if (su.page and su.page.bbSlot) or not AuctionHouseFrame or not ns.SkillUpAPI() then return end
+    if not su.page then CreatePage() end
     ns.AddSideTab(su.page, { name = "BargainBasementSkillUpSideTab", tooltip = "Bargain Basement: SkillUp list",
         icon = ns.AddonIcon("SkillUpForever") or SKILLUP_ICON })
     ns.SkillUpWatch(su.Reload)
+end
+
+-- The page without the AH (the demo shows it on its own), made once.
+function ns.EnsureSkillUpPage()
+    if not su.page then CreatePage() end
+    return su.page
 end
 
 -- /basement skillup

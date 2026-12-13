@@ -64,6 +64,7 @@ local function CreateRow(parent, i)
     end)
     row.buy:SetScript("OnLeave", GameTooltip_Hide)
     row:SetScript("OnEnter", function(r)
+        if r.entry and r.entry.demoTip and ns.DemoItemTooltip then return ns.DemoItemTooltip(GameTooltip, r, r.entry) end
         if not (r.entry and r.entry.link) then return end
         GameTooltip:SetOwner(r, "ANCHOR_LEFT")
         GameTooltip:SetHyperlink(r.entry.link)
@@ -292,12 +293,14 @@ function ui.UpdateChatLog()
 end
 
 -- The Bargain Basement page: docked to the right of the AH, opened and closed by its side tab (Tab.lua).
+-- Docked to the AH (Tab.lua); before the AH exists (the demo), on its own in the middle of the screen.
 local function CreatePanel()
     local ah = AuctionHouseFrame
-    local p = CreateFrame("Frame", "BargainBasementFrame", ah, "BackdropTemplate")
+    local host = ah or UIParent
+    local p = CreateFrame("Frame", "BargainBasementFrame", host, "BackdropTemplate")
     p:SetSize(WIDTH, TOP + ROWS * ROW_H + 46)
-    p:SetPoint("TOPLEFT", ah, "TOPRIGHT", 0, 0)
-    p:SetFrameLevel(ah:GetFrameLevel() + 20)
+    if ah then p:SetPoint("TOPLEFT", ah, "TOPRIGHT", 0, 0) else p:SetPoint("CENTER", -150, 40) end
+    p:SetFrameLevel(host:GetFrameLevel() + 20)
     p:EnableMouse(true)
     p:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -428,6 +431,12 @@ local function CreatePanel()
     bt:SetScript("OnLeave", GameTooltip_Hide)
     p.buyTop = bt
     ui.panel = p
+end
+
+-- The page without the AH (the demo shows it on its own), made once.
+function ns.EnsurePanel()
+    if not ui.panel then CreatePanel() end
+    return ui.panel
 end
 
 local function Setup()
