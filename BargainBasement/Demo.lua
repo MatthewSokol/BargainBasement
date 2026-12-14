@@ -97,6 +97,10 @@ local function Panel()
     p.stop:SetPoint("BOTTOM", 0, 10)
     p.stop:SetScript("OnClick", function() ns.EndDemo() end)
     ns.DemoMark(p, "TOPLEFT", 10, -6)
+    tinsert(UISpecialFrames, "BargainBasementTourPanel") -- Esc closes it...
+    p:SetScript("OnHide", function() -- ...and closing it ends the tour (screenshot mode hides it on purpose)
+        if ns.demo and not ns.demo.panelHidden then ns.EndDemo() end
+    end)
     panel = p
     return p
 end
@@ -126,7 +130,7 @@ local function Show(i)
     p.count:SetText(i .. "/" .. #steps)
     p.back:SetEnabled(i > 1)
     p.next:SetText(i == #steps and "Done" or "Next")
-    p:Show()
+    if d.shots then d.panelHidden = true; p:Hide() else d.panelHidden = false; p:Show() end
     Place(s.frame and s.frame())
     UpdateMarks()
     ns.QueueRefresh()
@@ -154,7 +158,10 @@ function ns.StartDemo(name)
     if name and not at then return ns.Print("No demo scenario '" .. name .. "': /basement demo list names them.") end
     if ns.demo then ns.EndDemo(true) end
     local d = { swaps = {}, seen = {}, refused = 0, realDB = BargainBasementDB, step = 1,
-        atAH = AuctionHouseFrame and AuctionHouseFrame:IsShown() or false }
+        atAH = AuctionHouseFrame and AuctionHouseFrame:IsShown() or false, wasShown = {} }
+    for _, name in ipairs({ "BargainBasementFrame", "BargainBasementSkillUpFrame" }) do
+        d.wasShown[name] = _G[name] and _G[name]:IsShown() or false
+    end
     ns.demo = d
     BargainBasementDB = Copy(d.realDB or {})
     if ns.DemoStage then ns.DemoStage() end
@@ -170,7 +177,18 @@ function ns.EndDemo(quiet)
     ns.demo = nil
     if panel then panel:Hide() end
     UpdateMarks()
-    for _, f in ipairs(d.onEnd or {}) do pcall(f) end
+    -- Close the pages the tour opened (beside the AH too); one that was open before stays, with real data again.
+    for _, name in ipairs({ "BargainBasementFrame", "BargainBasementSkillUpFrame" }) do
+        local f = _G[name]
+        if f and f:IsShown() and not (d.wasShown or {})[name] then
+            if f.bbSlot and ns.CloseSideTab then ns.CloseSideTab(f) else f:Hide() end
+        end
+    end
+    -- An end step that fails is reported (BugGrabber), never silent, and the others still run.
+    for _, f in ipairs(d.onEnd or {}) do
+        local ok, err = pcall(f)
+        if not ok then geterrorhandler()(err) end
+    end
     if ns.RefreshOptions then ns.RefreshOptions() end
     ns.QueueRefresh()
     if not quiet then ns.Print("Demo over: your real settings and listings are back. /basement demo replays it.") end

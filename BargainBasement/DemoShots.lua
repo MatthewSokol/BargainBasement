@@ -7,5 +7,12 @@ function ns.DemoShots()
     if not ns.demo then return ns.Print("Start the tour first: /basement demo, then /basement demo shots.") end
     ns.demo.shots = not ns.demo.shots
     ns.DemoUpdateMarks()
-    ns.Print("Screenshot mode " .. (ns.demo.shots and "on: no DEMO marker. Hide your name in the shots." or "off.") )
+    local p = _G.BargainBasementTourPanel
+    if p then
+        ns.demo.panelHidden = ns.demo.shots
+        p:SetShown(not ns.demo.shots)
+    end
+    ns.Print("Screenshot mode " .. (ns.demo.shots
+        and "on: no DEMO marker and no tour panel. /basement demo next, back, off, or shots again to bring the panel back."
+        or "off.") )
 end
