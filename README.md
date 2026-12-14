@@ -128,6 +128,9 @@ Every character, player and seller name is hidden or left out of these screensho
 ![The Spec menu](docs/screenshots/spec-menu.png)
 *Auto follows your talents, or pick the spec to shop for.*
 
+![The SkillUp list](docs/screenshots/skillup-list.png)
+*The SkillUp list: what your tracked SkillUp Forever routes still need, at live AH prices under your limit.*
+
 ![The options window](docs/screenshots/options.png)
 *Options: price cap, gear levels, upgrade source, spec, bags, Repeat, the SkillUp list's limit and alts, chat logging.*
 
