@@ -119,6 +119,9 @@ API; nothing of it is copied.
 
 Every character, player and seller name is hidden or left out of these screenshots.
 
+![A tour of Bargain Basement](docs/screenshots/tour.gif)
+*The tour (`/basement demo`): gear upgrades beside the AH, bags, then the SkillUp list. Everything in it is made up.*
+
 ![Hover a row for the item and what it replaces](docs/screenshots/tooltip.png)
 *Hover a row for the item and what it replaces.*
 
