@@ -131,6 +131,15 @@ Every character, player and seller name is hidden or left out of these screensho
 ![The SkillUp list](docs/screenshots/skillup-list.png)
 *The SkillUp list: what your tracked SkillUp Forever routes still need, at live AH prices under your limit.*
 
+![A SkillUp list row explained](docs/screenshots/skillup-tooltip.png)
+*Hover a row: what SkillUp plans, your limit, and how many are listed under it.*
+
+![Buying from the SkillUp list](docs/screenshots/skillup-buy.png)
+*One click per purchase: the first gets the AH's price, the second (Confirm) buys.*
+
+![What's new](docs/screenshots/whats-new.png)
+*After an update, the highlights of each new version, and a two-minute tour.*
+
 ![The options window](docs/screenshots/options.png)
 *Options: price cap, gear levels, upgrade source, spec, bags, Repeat, the SkillUp list's limit and alts, chat logging.*
 
