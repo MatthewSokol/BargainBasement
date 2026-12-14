@@ -9,7 +9,6 @@ function ns.DemoShots()
     ns.DemoUpdateMarks()
     local p = _G.BargainBasementTourPanel
     if p then
-        ns.demo.panelHidden = ns.demo.shots
         p:SetShown(not ns.demo.shots)
     end
     ns.Print("Screenshot mode " .. (ns.demo.shots

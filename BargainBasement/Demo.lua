@@ -97,10 +97,9 @@ local function Panel()
     p.stop:SetPoint("BOTTOM", 0, 10)
     p.stop:SetScript("OnClick", function() ns.EndDemo() end)
     ns.DemoMark(p, "TOPLEFT", 10, -6)
-    tinsert(UISpecialFrames, "BargainBasementTourPanel") -- Esc closes it...
-    p:SetScript("OnHide", function() -- ...and closing it ends the tour (screenshot mode hides it on purpose)
-        if ns.demo and not ns.demo.panelHidden then ns.EndDemo() end
-    end)
+    -- Not in UISpecialFrames, and hiding it doesn't end the tour: Esc closes every special window at once (the
+    -- options window the tour opens, the AH), and Alt+Z hides the whole UI, so either would end it by accident.
+    -- The tour ends with End tour, Done, /basement demo off, or the AH opening or closing.
     panel = p
     return p
 end
@@ -130,7 +129,7 @@ local function Show(i)
     p.count:SetText(i .. "/" .. #steps)
     p.back:SetEnabled(i > 1)
     p.next:SetText(i == #steps and "Done" or "Next")
-    if d.shots then d.panelHidden = true; p:Hide() else d.panelHidden = false; p:Show() end
+    if d.shots then p:Hide() else p:Show() end -- screenshot mode hides the panel
     Place(s.frame and s.frame())
     UpdateMarks()
     ns.QueueRefresh()
