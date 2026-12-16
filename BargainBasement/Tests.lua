@@ -129,8 +129,10 @@ Add("logic.whatsnew", "What's new: highlights table and version order", "Logic",
         if i > 1 then c.ok(e.v .. " older than " .. list[i - 1].v, ns.CompareVersions(list[i - 1].v, e.v) > 0) end
         for n, line in ipairs(e) do c.ok(e.v .. " line " .. n .. " under 90 characters", #line <= 90, #line .. " characters") end
     end
+    -- A dev build carries the next release's lines before its tag exists, so only a release build is held to this.
+    local Get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
     local running = ns.RunningVersion()
-    if running and list[1] then
+    if running and list[1] and not ns.IsDevVersion(Get and Get(ADDON_NAME, "Version")) then
         c.ok("newest entry not newer than this build (" .. running .. ")", ns.CompareVersions(list[1].v, running) <= 0)
     end
     c.eq("1.10.0 is newer than 1.9.0", ns.CompareVersions("1.10.0", "1.9.0"), 1)

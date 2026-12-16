@@ -7,6 +7,10 @@ local ADDON_NAME, ns = ...
 -- Newest first. A version's lines come from its changelog's ### Added / ### Changed bold leads, added when its
 -- candidate is made; a fix-only patch adds none. At most three per version, each under 90 characters.
 ns.WhatsNew = {
+    { v = "1.2.0",
+        "A two-minute tour: /basement demo, with made-up listings; nothing is bought.",
+        "SkillUp list: live prices go to SkillUp Forever, and Re-plan uses them.",
+        "Every profession in the menu, with icons; vendor reagents only when the AH is cheaper." },
     { v = "1.1.0",
         "SkillUp list: shop the AH for your tracked SkillUp Forever routes.",
         "Live reagent prices, capped at SkillUp's price + 10%; one click per purchase.",
