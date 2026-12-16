@@ -18,6 +18,8 @@ checks each one with **Pawn**, **LootOptimizer Forever**, **Forever Leveling BiS
 
 ## What it does
 
+New here? Type `/basement demo` for a two-minute tour of every feature, with made-up listings (nothing can be bought).
+
 - **The Bargain Basement side tab** is an icon on the Auction House's right edge, next to All The Things' when
   you have it. Click it to open the page beside the AH, again to close it; `/basement autoopen` opens it with the AH.
 - **Scan** (button on the Bargain Basement page), page by page, throttled like the AH wants, in two passes:
@@ -83,9 +85,10 @@ missing amount costs, counting only units at or under **SkillUp's price + 10%** 
 `/basement margin <percent>`); when the cheap ones run out it says "12 of 40". A reagent SkillUp has no price for has
 no cap. The vendor-price column is left out here: reagents sell far above vendor price. **vs plan** shows how much
 more (red) or less (green) the live cost is than SkillUp planned for the same units, so you can judge when its plan
-is off. Reagents SkillUp plans only from a vendor or from gathering are listed too, capped at its vendor or
-gathering price plus your margin, so the AH only wins when it's about as cheap (Options: "Also vendor and gathered
-reagents").
+is off. With a SkillUp Forever new enough (API 1.19), the live prices are handed to it once the list is priced
+(this session only), and **Re-plan** re-plans with them; it turns gold when a reagent is 25% or more off plan.
+Reagents SkillUp plans only from a vendor show when the AH sells them cheaper than the vendor, and
+gathered ones when the AH has some under your limit (Options: "Also vendor and gathered reagents").
 
 **Buying** is one Auction House action per click, as everywhere in Bargain Basement: a row's **Buy**, its
 right-click menu, **Buy next** at the bottom, or the "Buy top listing" key (and `/click BargainBasementBuyButton`)
@@ -98,7 +101,8 @@ mail)" and comes off what's missing until it reaches your bags. Recipe scrolls y
 listed too, once the AH has them.
 
 The **Professions** menu at the top picks what to shop for: all your tracked professions, or one (saved per
-character). **Re-check** reads SkillUp Forever's list and every price again; the list also follows SkillUp's
+character). It lists every profession SkillUp Forever knows, with icons; picking one that isn't tracked tracks it
+in SkillUp. **Re-check** reads SkillUp Forever's list and every price again; the list also follows SkillUp's
 changes and your bags (mail taken, reagents crafted) by itself.
 
 When Buy next has nothing to buy it says why ("3 items found above your limit, 1 not on the AH", "Nothing on the
@@ -115,7 +119,7 @@ or the game's Options > AddOns > Bargain Basement. Changes apply at once. `/base
 
 `/basement` alone opens the Bargain Basement page (or a quick start when the AH is closed); `/basement help` (also `/bbase`;
 `/bb` belongs to BetterBags) lists everything: `scan`, `cap`, `plus`, `ahead`, `below`, `bags`, `hidebought`,
-`provider`, `spec`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (the page; also a key binding), `autoopen`, `log off|basic|verbose` (chat logging, also the Chat log dropdown; off by default), `test`.
+`provider`, `spec`, `all` (also list non-upgrades), `repeat`, `show`/`hide`/`toggle` (the page; also a key binding), `autoopen`, `log off|basic|verbose` (chat logging, also the Chat log dropdown; off by default), `test`, `demo` (the tour: `next`, `back`, `off`), `whatsnew` (what changed since the version you last saw; it also shows once after an update).
 
 ## For developers
 
@@ -123,6 +127,7 @@ or the game's Options > AddOns > Bargain Basement. Changes apply at once. `/base
 - [Mechanic](https://github.com/Falkicon/Mechanic) is optional: when it's installed the self-tests show in its
   Tests tab, debug lines in its console, and a status panel in its Tools tab.
 - Nothing logs character, player or seller names.
+- `/basement demo shots` (dev installs only, never packaged) hides the tour's DEMO marker for screenshots.
 
 <!-- feature-status:start -->
 ## Feature status
