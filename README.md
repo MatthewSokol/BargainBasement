@@ -192,6 +192,14 @@ or the game's Options > AddOns > Bargain Basement. Changes apply at once. `/base
 - **Chat logging levels:** a Chat log dropdown and `/basement log off|basic|verbose` (off by default; `/basement debug` switches verbose). A level you chose is never reset.
 - **Commands and help:** `/basement` alone opens the page (or a quick start), `/basement help` lists the commands; `/bbase` works too.
 
+### In development
+
+Done, not released yet.
+
+- **Demo tour:** `/basement demo` walks you through every feature in about two minutes, with made-up listings in the real Bargain Basement page and SkillUp list. Nothing can be bought and no setting is kept while it runs.
+- **Welcome and What's new:** a small window once after installing (Welcome) or updating (the highlights since the version you last saw), with Take the tour. `/basement whatsnew` shows it again.
+- **Live prices to SkillUp Forever, and Re-plan:** with a SkillUp Forever that has API 1.19 or later, the live AH prices found are handed to it once the list is priced (for the session only; Options: "Share live prices with SkillUp Forever"), and a Re-plan button re-plans with them (gold when a reagent is 25% or more off plan). Older SkillUp Forever versions are left alone.
+
 <!-- feature-status:end -->
 
 ## Support
