@@ -106,7 +106,7 @@ local SKILLUP = { { profession = "Leatherworking", skillLine = 165, items = {
     { itemID = 2319, need = 30, missing = 30, source = "auction", price = 90 },   -- Medium Leather: 10 of 30
     { itemID = 4231, need = 5, missing = 5, source = "auction", price = 400 },    -- Cured Light Hide: dearer
     { itemID = 4234, need = 12, missing = 12, source = "auction", price = 250 },  -- Heavy Leather: over the cap
-    { itemID = 2321, need = 20, missing = 20, source = "vendor", price = 100 },   -- Fine Thread: a vendor's
+    { itemID = 2321, need = 20, missing = 20, source = "vendor", price = 100 },   -- Fine Thread: the AH beats the vendor
 } } }
 local RECIPE = { itemID = 13287, need = 1, missing = 1, altHeld = 0, alts = {}, source = "auction", price = 177776,
     professions = { Leatherworking = true }, recipe = true, pending = 0, vendorMissing = 0 }
@@ -115,7 +115,7 @@ local LOTS = {
     [2319] = { true, { 95, 10 }, { 130, 50 } },
     [4231] = { true, { 430, 8 } },
     [4234] = { true, { 310, 40 } },
-    [2321] = { true, { 105, 60 } },
+    [2321] = { true, { 90, 60 } },             -- under the vendor price, so it shows (#33)
     [13287] = { false, { 177776, 18, 1 } }, -- 18 single auctions in one AH result
 }
 
