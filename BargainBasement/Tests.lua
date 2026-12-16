@@ -54,11 +54,13 @@ Add("logic.demo", "Demo: nothing is bought or looked up while it runs", "Logic",
         ns.SkillUpBuy({ itemID = 0, missing = 1 })
         ns.SkillUpCheckPrices({})
         ns.SkillUpCheckNew({})
+        ns.SkillUpSharePrices()
+        ns.SkillUpReplan()
     end)
     local refused = ns.demo.refused
     ns.demo = nil
     c.ok("no error", ok, tostring(err))
-    c.eq("buys and look-ups refused", refused, 4)
+    c.eq("buys, look-ups and SkillUp Forever price hand-offs refused", refused, 6)
     c.eq("nothing being bought", ns.State().buying, false)
     local t = { a = 1 }
     local d = { swaps = {}, seen = {} }

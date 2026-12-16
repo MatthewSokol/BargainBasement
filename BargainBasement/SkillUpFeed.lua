@@ -36,6 +36,7 @@ end
 
 -- Send the list's live prices (when the setting is on, the API can take them and the AH is open). Returns how many.
 function ns.SkillUpSharePrices()
+    if ns.DemoBlocked(true) then return 0 end -- the demo's made-up prices never reach SkillUp Forever
     local api = ns.SkillUpFeedAPI()
     local su = ns.skillup
     if not (api and su and ns.DB("skillupSharePrices")) then return 0 end
@@ -53,6 +54,7 @@ end
 
 -- Re-plan in SkillUp: share the live prices, then re-plan the chosen profession (or all tracked ones).
 function ns.SkillUpReplan()
+    if ns.DemoBlocked() then return end
     local api, why = ns.SkillUpFeedAPI()
     if not api then return ns.Print("Re-plan " .. why .. ".") end
     if not (AuctionHouseFrame and AuctionHouseFrame:IsShown()) then return ns.Print("Open the Auction House first: re-planning uses its live prices.") end
