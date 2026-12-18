@@ -140,12 +140,6 @@ Every character, player and seller name is hidden or left out of these screensho
 ![Buying from the SkillUp list](docs/screenshots/skillup-buy.png)
 *One click per purchase: the first gets the AH's price, the second (Confirm) buys.*
 
-![What's new](docs/screenshots/whats-new.png)
-*After an update, the highlights of each new version, and a two-minute tour.*
-
-![The options window](docs/screenshots/options.png)
-*Options: price cap, gear levels, upgrade source, spec, bags, Repeat, the SkillUp list's limit and alts, chat logging.*
-
 ![Bags sorted by cost per extra slot](docs/screenshots/bags.png)
 *Bigger bags too, cheapest per extra slot first.*
 
