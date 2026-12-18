@@ -122,8 +122,8 @@ Every character, player and seller name is hidden or left out of these screensho
 ![A tour of Bargain Basement](docs/screenshots/tour.gif)
 *The tour (`/basement demo`): gear upgrades beside the AH, bags, then the SkillUp list. Everything in it is made up.*
 
-![Hover a row for the item and what it replaces](docs/screenshots/tooltip.png)
-*Hover a row for the item and what it replaces.*
+![Hover a row for the item, its vendor price and its upgrade size](docs/screenshots/tooltip.png)
+*Hover a row for the item, its vendor price and its upgrade size.*
 
 ![The BiS source menu](docs/screenshots/source-menu.png)
 *Pick ItemTree, Pawn, LootOptimizer Forever or Forever Leveling BiS to judge upgrades.*
