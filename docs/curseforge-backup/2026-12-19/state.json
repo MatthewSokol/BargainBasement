@@ -1,0 +1,49 @@
+{
+  "project": 1840874,
+  "readAt": "2026-12-19T19:24:48.775Z",
+  "source": "author pages (read only): description editor, media gallery, relations, general settings",
+  "gallery": [
+    {
+      "title": "Best value first\t",
+      "caption": "Gear upgrades priced near vendor value, best value first, with net cost and upgrade %.",
+      "featured": true,
+      "file": "gallery/results-png.png",
+      "url": "https://media.forgecdn.net/attachments/2303/447/results-png.png"
+    },
+    {
+      "title": "Hover for details",
+      "caption": "Hover a row for the item and what it replaces.",
+      "featured": false,
+      "file": "gallery/tooltip-png.png",
+      "url": "https://media.forgecdn.net/attachments/2303/450/tooltip-png.png"
+    },
+    {
+      "title": "Your upgrade addon",
+      "caption": "Pick ItemTree, Pawn, LootOptimizer Forever or Forever Leveling BiS to judge upgrades.",
+      "featured": false,
+      "file": "gallery/source-menu-png.png",
+      "url": "https://media.forgecdn.net/attachments/2303/448/source-menu-png.png"
+    },
+    {
+      "title": "Your spec",
+      "caption": "Auto follows your talents, or pick the spec to shop for.",
+      "featured": false,
+      "file": "gallery/spec-menu-png.png",
+      "url": "https://media.forgecdn.net/attachments/2303/449/spec-menu-png.png"
+    },
+    {
+      "title": "Bigger Bags",
+      "caption": "Bigger bags too, cheapest per extra slot first.",
+      "featured": false,
+      "file": "gallery/bags-png.png",
+      "url": "https://media.forgecdn.net/attachments/2303/446/bags-png.png"
+    }
+  ],
+  "relations": [],
+  "general": {
+    "name": "Bargain Basement",
+    "slug": "bargain-basement",
+    "summary": "Finds gear upgrades on the Auction House listed at or near vendor price, judged by Pawn, LootOptimizer Forever or Forever Leveling BiS.",
+    "mainCategory": "Auction & Economy"
+  }
+}

@@ -1,0 +1,38 @@
+# CurseForge audit
+
+Every change made to this project's CurseForge pages through the browser: the plan, the backup, the approvals, what was done and the review. Append only; entries are kept at least 2 weeks (wow-mod-seo `references/curseforge-ui.md` §5).
+
+## 2026-12-19: gallery, description and listing settings (plan section 5)
+
+- **Plan:** CurseForge update plan page, section 5 (project 1840874):
+  - 5.1.1 delete gallery image `results-png.png`
+  - 5.1.2 delete gallery image `tooltip-png.png`
+  - 5.1.3 delete gallery image `source-menu-png.png`
+  - 5.1.4 delete gallery image `spec-menu-png.png`
+  - 5.1.5 delete gallery image `bags-png.png`
+  - 5.2.1 upload `01 - results.png`: title "Gear upgrades near vendor price", caption "Gear upgrades priced near vendor value, best value first, with net cost and upgrade %.", featured
+  - 5.2.2 upload `02 - tooltip.png`: title "Row tooltip", caption "Hover a row for the item, its vendor price and its upgrade size."
+  - 5.2.3 upload `03 - source-menu.png`: title "BiS source menu", caption "Pick ItemTree, Pawn, LootOptimizer Forever or Forever Leveling BiS to judge upgrades."
+  - 5.2.4 upload `04 - spec-menu.png`: title "Spec menu", caption "Auto follows your talents, or pick the spec to shop for."
+  - 5.2.5 upload `05 - bags.png`: title "Bags by cost per extra slot", caption "Bigger bags too, cheapest per extra slot first."
+  - 5.2.6 upload `06 - tour.gif`: title "Two-minute demo tour", caption "The tour (`/basement demo`): gear upgrades beside the AH, bags, then the SkillUp list. Everything in it is made up."
+  - 5.2.7 upload `07 - skillup-list.png`: title "SkillUp list", caption "The SkillUp list: what your tracked SkillUp Forever routes still need, at live AH prices under your limit."
+  - 5.2.8 upload `08 - skillup-tooltip.png`: title "SkillUp list row tooltip", caption "Hover a row: what SkillUp plans, your limit, and how many are listed under it."
+  - 5.2.9 upload `09 - skillup-buy.png`: title "One click per purchase", caption "One click per purchase: the first gets the AH's price, the second (Confirm) buys."
+  - 5.3.1 replace the description with the approved text (15,346 characters; shown as a diff against the live text)
+  - 5.4.1 Summary (CurseForge project settings): change to "Finds gear upgrades on the Auction House listed at or near vendor price, judged by Pawn, LootOptimizer Forever, Forever Leveling BiS or ItemTree. Also shops SkillUp Forever's reagent list under a price cap." (live summary omits ItemTree and SkillUp).
+  - 5.4.2 Relations: add Optional dependency SkillUp Forever
+  - 5.4.3 Relations: add Optional dependency ItemTree
+  - 5.4.4 Relations: add Optional dependency Pawn
+  - 5.4.5 Relations: add Optional dependency LootOptimizer Forever
+  - 5.4.6 Relations: add Optional dependency Forever Leveling BiS
+- **Approved:** 21 of 21 rows ticked on the plan page and "Proceed with UI driven update" clicked 2026-12-19 18:51 UTC (ticked content matched each row's hash). Then every row of sections 3-15 was approved in chat: "Ok all are approved, run them all then give me the validation page".
+- **Backup:** `docs/curseforge-backup/2026-12-19/`: the live description, gallery (images, titles, captions, featured), relations and general settings as read at 19:24 UTC, before any change.
+- **Done (19:55 UTC):** signed in and on project 1840874 checked first; then:
+  - 5.1.1-5.1.5 deleted 5
+  - 5.2.1-5.2.5, 5.2.7-5.2.9 uploaded 8; titles, captions, featured read back twice
+  - 5.3.1 description saved; words and URLs match after reload
+  - 5.4.1 summary saved; reload shows it
+  - 5.4.2-5.4.6 relations: SkillUp Forever, ItemTree, Pawn, LootOptimizer Forever, Forever Leveling BiS (Optional); reload lists all 5
+- **Not done:** 5.2.6 tour.gif (2.4 MB): the media uploader drops it without sending a request (size limit, apparently 2 MB). Not uploaded; the gallery has 8 images, so 07-09 sit at positions 6-8 Retried twice more at 21:00 UTC: same result.
+- **Validation:** pending: the validation page, checked in incognito.
