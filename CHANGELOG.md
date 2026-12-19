@@ -21,6 +21,11 @@
 - **SkillUp list:** a recipe or other item the AH lists as several identical auctions no longer costs (or buys) all
   of them when you're missing one: 1 pattern listed 18 times showed 18 times its price.
 
+### Known issues
+- **Not yet played through in game:** this version shipped before its full in-game test pass. The demo tour, the
+  Welcome and What's new popups, live prices to SkillUp Forever with Re-plan, and the SkillUp list changes passed
+  the automated checks; please report anything odd on the CurseForge page.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added
