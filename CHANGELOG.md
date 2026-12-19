@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
 ### Added
 - **Demo tour:** `/basement demo` walks you through every feature in about two minutes, with made-up listings in
   the real Bargain Basement page and SkillUp list. Nothing can be bought and no setting is kept while it runs.
