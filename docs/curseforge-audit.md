@@ -36,3 +36,17 @@ Every change made to this project's CurseForge pages through the browser: the pl
   - 5.4.2-5.4.6 relations: SkillUp Forever, ItemTree, Pawn, LootOptimizer Forever, Forever Leveling BiS (Optional); reload lists all 5
 - **Not done:** 5.2.6 tour.gif (2.4 MB): the media uploader drops it without sending a request (size limit, apparently 2 MB). Not uploaded; the gallery has 8 images, so 07-09 sit at positions 6-8 Retried twice more at 21:00 UTC: same result.
 - **Validation:** pending: the validation page, checked in incognito.
+
+## 2026-12-20: smaller tour GIF (plan row 5.2.10)
+
+- **Plan:** CurseForge update plan page, new row 5.2.10 (project 1840874), replacing the skipped 5.2.6:
+  - upload `06 - tour-small.gif` (0.88 MB; the 2.4 MB tour with repeated frames merged, same size, length and slides): title "Two-minute demo tour", caption "The tour (`/basement demo`): gear upgrades beside the AH, bags, then the SkillUp list. Everything in it is made up."
+  - then Reorder gallery so it sits 6th, after "Bags by cost per extra slot" and before "SkillUp list".
+- **Approved:** row 5.2.10 ticked on the plan page (saved 00:38 UTC) and "Proceeded" in chat. The page saved no new Proceed record (the stored one is still the 2026-12-19 one), so the approval is the saved tick plus the chat message.
+- **Backup:** `docs/curseforge-backup/2026-12-20/state.json`: the gallery (ids, titles, featured, files) as read at 00:39 UTC, before the change. Nothing was deleted, so no images needed saving.
+- **Done (finished by 00:42 UTC):** signed in and on project 1840874 checked first; then:
+  - uploaded the GIF; the CDN copy is byte-identical to the file
+  - title and caption set and read back
+  - Reorder gallery: first drag picked the wrong card, cancelled without saving; second drag put the tour 6th; Done saved it, and a reload shows the order 01-05, tour, 07-09
+- **Not done:** nothing.
+- **Validation:** pending: the validation page, checked in incognito.
