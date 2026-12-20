@@ -35,9 +35,9 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <details open>
 <summary><b>1 Stage 1: automated</b> · 0 / 3</summary>
 
-- [ ] 1.1 [backlog] `pipeline.js loop` passes (bracket and pipe checks, install, installed copy verified) `auto executed · after each change` `auto validated`
-- [ ] 1.2 [backlog] Mechanic, if installed: `addon.validate` (TOC), `addon.lint`, `addon.deprecations` are clean `auto executed · before smoke` `auto validated`
-- [ ] 1.3 [backlog] `package.ps1 -Version <v>` and `node tools/verify-zip.js` pass `auto executed · release prep` `auto validated`
+- [ ] 1.1 [backlog] [P3] `pipeline.js loop` passes (bracket and pipe checks, install, installed copy verified) `auto executed · after each change` `auto validated`
+- [ ] 1.2 [backlog] [P3] Mechanic, if installed: `addon.validate` (TOC), `addon.lint`, `addon.deprecations` are clean `auto executed · before smoke` `auto validated`
+- [ ] 1.3 [backlog] [P3] `package.ps1 -Version <v>` and `node tools/verify-zip.js` pass `auto executed · release prep` `auto validated`
 
 </details>
 
@@ -47,14 +47,14 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 8</summary>
 
-- [ ] 2.1.1 [backlog] Self-tests pass at login (journal `smoke-selftest`) `auto validated`
-- [ ] 2.1.2 [backlog] No Lua errors from Bargain Basement in BugGrabber `auto validated`
-- [ ] 2.1.4 [backlog] Chat logging: the Chat log dropdown (bottom right) shows your saved level (basic, kept from before; a fresh install shows Off) and offers Off, Basic, Verbose (dev build); at Basic a scan prints "Scanning gear for levels ..." and "Scan done: ..."; Off silences those but not purchases or warnings; `/basement log` names the level (journal `sm-chatlog`) `auto validated`
-- [ ] 2.1.5 [backlog] Bare command and help: `/basement` opens the Bargain Basement page with the AH open, a 3-line quick start with it closed; `/basement help` and `/bbase ?` list the commands; `/basement foo` prints one "Unknown command" line (journal `sm-help`)
-- [ ] 2.1.6 [backlog] Clean install (`wow-env.js profile clean --addon BargainBasement`): loads with no errors, defaults shown in the options (chat logging Off, ItemTree or the first installed source, Bags off) (was [beta]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.1.7 [backlog] Upgrade from 0.1.0 (`wow-env.js profile upgrade --addon BargainBasement --from v0.1.0`): your saved settings, spec choice and chat logging level are kept (was [beta]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.1.8 [backlog] Core: Scan finds results and one Buy click buys the top row (journal `acc-scan`, `acc-lookups`, `acc-buy`; needs some gold) `auto validated` (was [beta]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.1.3 [backlog] `/basement settings`, `options` and `config` (and `/bbase settings`) open the options window; `/basement settings list` lists every setting with the command that changes it
+- [ ] 2.1.1 [backlog] [P3] Self-tests pass at login (journal `smoke-selftest`) `auto validated`
+- [ ] 2.1.2 [backlog] [P3] No Lua errors from Bargain Basement in BugGrabber `auto validated`
+- [ ] 2.1.4 [backlog] [P3] Chat logging: the Chat log dropdown (bottom right) shows your saved level (basic, kept from before; a fresh install shows Off) and offers Off, Basic, Verbose (dev build); at Basic a scan prints "Scanning gear for levels ..." and "Scan done: ..."; Off silences those but not purchases or warnings; `/basement log` names the level (journal `sm-chatlog`) `auto validated`
+- [ ] 2.1.5 [backlog] [P3] Bare command and help: `/basement` opens the Bargain Basement page with the AH open, a 3-line quick start with it closed; `/basement help` and `/bbase ?` list the commands; `/basement foo` prints one "Unknown command" line (journal `sm-help`)
+- [ ] 2.1.6 [backlog] [P3] Clean install (`wow-env.js profile clean --addon BargainBasement`): loads with no errors, defaults shown in the options (chat logging Off, ItemTree or the first installed source, Bags off) (was [beta]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.1.7 [backlog] [P3] Upgrade from 0.1.0 (`wow-env.js profile upgrade --addon BargainBasement --from v0.1.0`): your saved settings, spec choice and chat logging level are kept (was [beta]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.1.8 [backlog] [P3] Core: Scan finds results and one Buy click buys the top row (journal `acc-scan`, `acc-lookups`, `acc-buy`; needs some gold) `auto validated` (was [beta]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.1.3 [backlog] [P3] `/basement settings`, `options` and `config` (and `/bbase settings`) open the options window; `/basement settings list` lists every setting with the command that changes it
 
 </details>
 
@@ -64,133 +64,133 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <details open>
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 0 / 6</summary>
 
-- [ ] 2.2.1.1 [backlog] Opening the AH doesn't open Bargain Basement; its icon sits on the AH's right edge (below ATT's, when it's installed), with a "Bargain Basement" tooltip
+- [ ] 2.2.1.1 [backlog] [P4] Opening the AH doesn't open Bargain Basement; its icon sits on the AH's right edge (below ATT's, when it's installed), with a "Bargain Basement" tooltip
 - [x] 2.2.1.2 [release] Clicking the icon opens the page docked to the right of the AH, and the side icons move to its right edge; clicking again closes it (you, 2026-11-30)
 - [x] 2.2.1.3 [release] With ATT: opening Bargain Basement closes ATT's list, and opening ATT's closes Bargain Basement (you, 2026-11-30)
-- [ ] 2.2.1.4 [backlog] `/basement` (or `show`), `hide`, `toggle` and the "Open or close Bargain Basement" key open and close it; `/basement autoopen` on opens it with the AH, off (the default) doesn't
-- [ ] 2.2.1.5 [backlog] A scan keeps running while the page is closed; opening it again shows the results; Repeat waits while it's closed
-- [ ] 2.2.1.6 [backlog] Inside the AH nothing is cut off or overlapping: both dropdowns, the warning line, Buy top, Chat log
+- [ ] 2.2.1.4 [backlog] [P4] `/basement` (or `show`), `hide`, `toggle` and the "Open or close Bargain Basement" key open and close it; `/basement autoopen` on opens it with the AH, off (the default) doesn't
+- [ ] 2.2.1.5 [backlog] [P4] A scan keeps running while the page is closed; opening it again shows the results; Repeat waits while it's closed
+- [ ] 2.2.1.6 [backlog] [P4] Inside the AH nothing is cut off or overlapping: both dropdowns, the warning line, Buy top, Chat log
 
 </details>
 
 <details open>
 <summary><b>2.2.2 Chat logging: fresh installs, /basement debug (#16)</b> · 0 / 2</summary>
 
-- [ ] 2.2.2.1 [backlog] `/basement debug` turns verbose on; typing it again goes back to the level you had (basic stays basic, off stays off) · auto validated (self-test logic.chatlog)
-- [ ] 2.2.2.2 [backlog] Your saved chat logging level is unchanged after installing this build (Chat log dropdown shows it)
+- [ ] 2.2.2.1 [backlog] [P4] `/basement debug` turns verbose on; typing it again goes back to the level you had (basic stays basic, off stays off) · auto validated (self-test logic.chatlog)
+- [ ] 2.2.2.2 [backlog] [P4] Your saved chat logging level is unchanged after installing this build (Chat log dropdown shows it)
 
 </details>
 
 <details open>
 <summary><b>2.2.3 Options window (#17)</b> · 0 / 6</summary>
 
-- [ ] 2.2.3.1 [backlog] The cog at the top right of the Bargain Basement page opens the options window and the AH stays open; Esc or X closes it (was [beta]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.3.2 [backlog] `/basement config`, `settings` and `options` open the same window; Options > AddOns > Bargain Basement shows the same options (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.3.3 [backlog] Every option shows your saved value, nothing is cut off or overlapping, and each control's tooltip makes sense
-- [ ] 2.2.3.4 [backlog] With results showing: a lower price cap or turning Bags off changes the list at once; a wider level range shows up at the next scan (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.3.5 [backlog] Changing Bags, Repeat, BiS source or Spec in the page shows in the options, and the other way round
-- [ ] 2.2.3.6 [backlog] `/basement test` passes, including "Options page registered"
+- [ ] 2.2.3.1 [backlog] [P3] The cog at the top right of the Bargain Basement page opens the options window and the AH stays open; Esc or X closes it (was [beta]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.3.2 [backlog] [P3] `/basement config`, `settings` and `options` open the same window; Options > AddOns > Bargain Basement shows the same options (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.3.3 [backlog] [P4] Every option shows your saved value, nothing is cut off or overlapping, and each control's tooltip makes sense
+- [ ] 2.2.3.4 [backlog] [P3] With results showing: a lower price cap or turning Bags off changes the list at once; a wider level range shows up at the next scan (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.3.5 [backlog] [P4] Changing Bags, Repeat, BiS source or Spec in the page shows in the options, and the other way round
+- [ ] 2.2.3.6 [backlog] [P4] `/basement test` passes, including "Options page registered"
 
 </details>
 
 <details open>
 <summary><b>2.2.26 SkillUp list: side tab and list (#26)</b> · 0 / 4</summary>
 
-- [ ] 2.2.26.1 [backlog] With SkillUp Forever and a tracked route: a second side tab (SkillUp's icon) opens "Bargain Basement: SkillUp list" beside the AH, listing the route's AH reagents with Missing, SkillUp price and Planned cost; opening it closes the gear page and the other way round (was [beta]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.26.2 [backlog] Missing matches SkillUp Forever's own shopping list, less what your alts hold; hovering a row shows the item, the professions, your bags and bank count and which alts hold how many; unticking "Count what your alts hold" in Options adds them back at once (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.26.3 [backlog] No tracked route: the page says to track one in SkillUp Forever; without SkillUp Forever there is no second tab and `/basement skillup` says it's needed
-- [ ] 2.2.26.4 [backlog] Tracking or untracking a route in SkillUp Forever updates the open list within a second or two
+- [ ] 2.2.26.1 [backlog] [P3] With SkillUp Forever and a tracked route: a second side tab (SkillUp's icon) opens "Bargain Basement: SkillUp list" beside the AH, listing the route's AH reagents with Missing, SkillUp price and Planned cost; opening it closes the gear page and the other way round (was [beta]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.26.2 [backlog] [P3] Missing matches SkillUp Forever's own shopping list, less what your alts hold; hovering a row shows the item, the professions, your bags and bank count and which alts hold how many; unticking "Count what your alts hold" in Options adds them back at once (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.26.3 [backlog] [P4] No tracked route: the page says to track one in SkillUp Forever; without SkillUp Forever there is no second tab and `/basement skillup` says it's needed
+- [ ] 2.2.26.4 [backlog] [P4] Tracking or untracking a route in SkillUp Forever updates the open list within a second or two
 
 </details>
 
 <details open>
 <summary><b>2.2.27 SkillUp list: live AH prices and the cap (#27)</b> · 0 / 3</summary>
 
-- [ ] 2.2.27.1 [backlog] Opening the SkillUp list looks up each reagent: "checking..." turns into an AH price and the cost of what's missing, matching what the AH's own Buy tab shows for the cheapest units (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.27.2 [backlog] A reagent listed above SkillUp's price + 10% shows "N of M" or "none under your cap"; `/basement margin 50` (or the Options box) changes that at once; hovering shows the cap and how many are listed (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.27.3 [backlog] A reagent sold as separate auctions (not a commodity) is priced too, by whole auctions; "Check prices" looks everything up again
+- [ ] 2.2.27.1 [backlog] [P3] Opening the SkillUp list looks up each reagent: "checking..." turns into an AH price and the cost of what's missing, matching what the AH's own Buy tab shows for the cheapest units (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.27.2 [backlog] [P3] A reagent listed above SkillUp's price + 10% shows "N of M" or "none under your cap"; `/basement margin 50` (or the Options box) changes that at once; hovering shows the cap and how many are listed (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.27.3 [backlog] [P4] A reagent sold as separate auctions (not a commodity) is priced too, by whole auctions; "Check prices" looks everything up again
 
 </details>
 
 <details open>
 <summary><b>2.2.28 SkillUp list: buying (#28)</b> · 0 / 4</summary>
 
-- [ ] 2.2.28.1 [backlog] Buy on a commodity reagent: the first click turns the button into Confirm (Buy next shows the quantity and total); the second click buys; chat says "Bought N x ... It comes by mail."; nothing is bought without the second click (was [beta]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.28.2 [backlog] A reagent sold as separate auctions: one click buys the cheapest auction under your cap (the whole stack) (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.28.3 [backlog] With `/basement margin 0` and a reagent whose cheapest units cost more than SkillUp's price: Buy is greyed or the quote is cancelled with "over your cap ... Not bought"
-- [ ] 2.2.28.4 [backlog] The "Buy top listing" key and Buy next act on the SkillUp list while it's open (one action per press); leaving a Confirm for 10 seconds or closing the AH cancels it
+- [ ] 2.2.28.1 [backlog] [P3] Buy on a commodity reagent: the first click turns the button into Confirm (Buy next shows the quantity and total); the second click buys; chat says "Bought N x ... It comes by mail."; nothing is bought without the second click (was [beta]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.28.2 [backlog] [P3] A reagent sold as separate auctions: one click buys the cheapest auction under your cap (the whole stack) (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.28.3 [backlog] [P4] With `/basement margin 0` and a reagent whose cheapest units cost more than SkillUp's price: Buy is greyed or the quote is cancelled with "over your cap ... Not bought"
+- [ ] 2.2.28.4 [backlog] [P4] The "Buy top listing" key and Buy next act on the SkillUp list while it's open (one action per press); leaving a Confirm for 10 seconds or closing the AH cancels it
 
 </details>
 
 <details open>
 <summary><b>2.2.29 SkillUp list: mail delay and recipe scrolls (#29)</b> · 0 / 3</summary>
 
-- [ ] 2.2.29.1 [backlog] After buying a reagent, its row says "(N in the mail)" and Missing drops by N; once you take the mail, the note goes away and SkillUp's own count takes over (no double counting) (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.29.2 [backlog] A recipe scroll your tracked route plans to buy shows as a row (tooltip: "A recipe your SkillUp route plans to buy") when the AH lists it, and not when it doesn't
-- [ ] 2.2.29.3 [backlog] Relog or /reload with items still in the mail: the "(N in the mail)" notes are still there
+- [ ] 2.2.29.1 [backlog] [P3] After buying a reagent, its row says "(N in the mail)" and Missing drops by N; once you take the mail, the note goes away and SkillUp's own count takes over (no double counting) (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.29.2 [backlog] [P4] A recipe scroll your tracked route plans to buy shows as a row (tooltip: "A recipe your SkillUp route plans to buy") when the AH lists it, and not when it doesn't
+- [ ] 2.2.29.3 [backlog] [P4] Relog or /reload with items still in the mail: the "(N in the mail)" notes are still there
 
 </details>
 
 <details open>
 <summary><b>2.2.30 SkillUp list: Professions menu, Re-check, without-limit rescan, settings cog (#30)</b> · 0 / 6</summary>
 
-- [ ] 2.2.30.1 [backlog] With two tracked professions: the Professions menu lists All and each one; picking one shows only its reagents (and recipe scrolls), All shows both; the choice is kept after /reload (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.30.2 [backlog] Re-check reads SkillUp's list again and looks every price up; switching profession prices the new rows without a click
-- [ ] 2.2.30.3 [backlog] Taking reagents from the mail (or crafting with them) updates the open list within a second or two, no Re-check needed
-- [ ] 2.2.30.4 [backlog] With `/basement margin 0` and reagents listed above SkillUp's price: Buy next says "N items found above your limit" (never just "nothing to buy"); "Rescan without limit" appears, and after it the rows show what the rest costs and Buy works (Confirm still shows the AH's price); "Back to your limit" returns; when your limit covers the whole list the button isn't there (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.30.6 [backlog] "vs plan" shows +/- against SkillUp's price for the buyable units (red dearer, green cheaper, bold at 25%+); the tooltip gives the percentage
-- [ ] 2.2.30.5 [backlog] The cog on the SkillUp page opens the options window with "SkillUp list" highlighted for a moment
+- [ ] 2.2.30.1 [backlog] [P3] With two tracked professions: the Professions menu lists All and each one; picking one shows only its reagents (and recipe scrolls), All shows both; the choice is kept after /reload (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.30.2 [backlog] [P4] Re-check reads SkillUp's list again and looks every price up; switching profession prices the new rows without a click
+- [ ] 2.2.30.3 [backlog] [P4] Taking reagents from the mail (or crafting with them) updates the open list within a second or two, no Re-check needed
+- [ ] 2.2.30.4 [backlog] [P3] With `/basement margin 0` and reagents listed above SkillUp's price: Buy next says "N items found above your limit" (never just "nothing to buy"); "Rescan without limit" appears, and after it the rows show what the rest costs and Buy works (Confirm still shows the AH's price); "Back to your limit" returns; when your limit covers the whole list the button isn't there (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.30.6 [backlog] [P4] "vs plan" shows +/- against SkillUp's price for the buyable units (red dearer, green cheaper, bold at 25%+); the tooltip gives the percentage
+- [ ] 2.2.30.5 [backlog] [P4] The cog on the SkillUp page opens the options window with "SkillUp list" highlighted for a moment
 
 </details>
 
 <details open>
 <summary><b>2.2.31 SkillUp list: vendor and gathered reagents (#31)</b> · 0 / 2</summary>
 
-- [ ] 2.2.31.1 [backlog] A reagent SkillUp plans only from a vendor shows as a row (tooltip: "SkillUp plans these from a vendor"), capped at the vendor price + your margin: buyable when the AH is about as cheap, "none under your limit" otherwise (Empty Vials) (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.31.2 [backlog] Unticking "Also vendor and gathered reagents" in Options removes those rows at once
+- [ ] 2.2.31.1 [backlog] [P3] A reagent SkillUp plans only from a vendor shows as a row (tooltip: "SkillUp plans these from a vendor"), capped at the vendor price + your margin: buyable when the AH is about as cheap, "none under your limit" otherwise (Empty Vials) (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.31.2 [backlog] [P4] Unticking "Also vendor and gathered reagents" in Options removes those rows at once
 
 </details>
 
 <details open>
 <summary><b>2.2.37 SkillUp list: grouped auctions cost one auction (#37)</b> · 0 / 2</summary>
 
-- [ ] 2.2.37.1 [backlog] A recipe pattern (or other item) you're missing 1 of, listed several times at one price: the SkillUp list's cost is one auction's price, not that price times the number listed (Leatherworking: "Pattern: Raptor Hide Harness") (was [beta]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.37.2 [backlog] Buy (or Buy next) on a row for an item the AH lists several times at one price, missing 1, buys one: chat says "Bought 1 x ...", you're charged one auction's price, and the row drops off (the Raptor Hide Harness pattern needs about 18g: no character has that yet, so any such item you can afford) (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.37.1 [backlog] [P3] A recipe pattern (or other item) you're missing 1 of, listed several times at one price: the SkillUp list's cost is one auction's price, not that price times the number listed (Leatherworking: "Pattern: Raptor Hide Harness") (was [beta]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.37.2 [backlog] [P3] Buy (or Buy next) on a row for an item the AH lists several times at one price, missing 1, buys one: chat says "Bought 1 x ...", you're charged one auction's price, and the row drops off (the Raptor Hide Harness pattern needs about 18g: no character has that yet, so any such item you can afford) (was [release]; not played before 1.2.0, moved to the testing backlog)
 
 </details>
 
 <details open>
 <summary><b>2.2.38 Demo tour and What's new popups (#38-#41)</b> · 0 / 5</summary>
 
-- [ ] 2.2.38.1 [backlog] Anywhere (no AH needed), `/basement demo` runs every step: each shows its page with a DEMO marker and the tour panel beside it (draggable); hovering a row shows a plain tooltip (name, slot, vendor price, "a made-up demo listing"); Buy, Buy top, Buy next and Scan are refused ("Not in the demo"); End tour (or Done) closes the pages and brings back your real settings. Started at the AH, the pages show beside it instead (was [beta]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.38.2 [backlog] After installing the 1.2.0 candidate, the What's new popup shows once a few seconds after login with 1.2.0's highlights; Take the tour starts the tour; it doesn't show again after `/reload` (was [beta]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.38.3 [backlog] `/basement test` passes "Demo: nothing is bought or looked up while it runs" and "What's new: highlights table and version order" (the login self-test, journal step smoke-selftest) `auto validated` (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.38.4 [backlog] Change a setting in the tour's options step, then End tour: your own setting is back, and still after `/reload`
-- [ ] 2.2.38.5 [backlog] A fresh install (clean profile) shows the Welcome popup once; its Take the tour starts the tour
+- [ ] 2.2.38.1 [backlog] [P3] Anywhere (no AH needed), `/basement demo` runs every step: each shows its page with a DEMO marker and the tour panel beside it (draggable); hovering a row shows a plain tooltip (name, slot, vendor price, "a made-up demo listing"); Buy, Buy top, Buy next and Scan are refused ("Not in the demo"); End tour (or Done) closes the pages and brings back your real settings. Started at the AH, the pages show beside it instead (was [beta]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.38.2 [backlog] [P3] After installing the 1.2.0 candidate, the What's new popup shows once a few seconds after login with 1.2.0's highlights; Take the tour starts the tour; it doesn't show again after `/reload` (was [beta]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.38.3 [backlog] [P3] `/basement test` passes "Demo: nothing is bought or looked up while it runs" and "What's new: highlights table and version order" (the login self-test, journal step smoke-selftest) `auto validated` (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.38.4 [backlog] [P4] Change a setting in the tour's options step, then End tour: your own setting is back, and still after `/reload`
+- [ ] 2.2.38.5 [backlog] [P4] A fresh install (clean profile) shows the Welcome popup once; its Take the tour starts the tour
 
 </details>
 
 <details open>
 <summary><b>2.2.23 Level range defaults: 1 above, 5 below (#23)</b> · 0 / 2</summary>
 
-- [ ] 2.2.23.1 [backlog] With no level range saved (a clean install), `/basement settings list` shows "your level down to 5 lower, up to 1 higher", and a scan lists gear in that range; gear you can't wear yet shows "(lvl N)" (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.23.2 [backlog] A range you set before (`/basement below` or `ahead`, or "any level") is kept after installing this build
+- [ ] 2.2.23.1 [backlog] [P3] With no level range saved (a clean install), `/basement settings list` shows "your level down to 5 lower, up to 1 higher", and a scan lists gear in that range; gear you can't wear yet shows "(lvl N)" (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.23.2 [backlog] [P4] A range you set before (`/basement below` or `ahead`, or "any level") is kept after installing this build
 
 </details>
 
 <details open>
 <summary><b>2.2.32 SkillUp list: live prices to SkillUp Forever, Re-plan (#32)</b> · 0 / 3</summary>
 
-- [ ] 2.2.32.1 [backlog] With a SkillUp Forever that has API 1.19+: once the SkillUp list is priced, SkillUp's own costs for those reagents move to the live AH prices; the Re-plan button appears, turns gold when a row is 25%+ off plan, and re-plans the chosen profession (chat: "re-planned with N live prices"), the list following (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.32.2 [backlog] With SkillUp Forever 1.21.1 (API 1.18): no Re-plan button, nothing shared, no errors; /basement test warns "older than API 1.19"
-- [ ] 2.2.32.3 [backlog] Unticking "Share live prices with SkillUp Forever" stops the automatic sharing; Re-plan still shares and re-plans when clicked
+- [ ] 2.2.32.1 [backlog] [P3] With a SkillUp Forever that has API 1.19+: once the SkillUp list is priced, SkillUp's own costs for those reagents move to the live AH prices; the Re-plan button appears, turns gold when a row is 25%+ off plan, and re-plans the chosen profession (chat: "re-planned with N live prices"), the list following (was [release]; not played before 1.2.0, moved to the testing backlog)
+- [ ] 2.2.32.2 [backlog] [P4] With SkillUp Forever 1.21.1 (API 1.18): no Re-plan button, nothing shared, no errors; /basement test warns "older than API 1.19"
+- [ ] 2.2.32.3 [backlog] [P4] Unticking "Share live prices with SkillUp Forever" stops the automatic sharing; Re-plan still shares and re-plans when clicked
 
 </details>
 
 <details open>
 <summary><b>2.3 Gate</b> · 0 / 1</summary>
 
-- [ ] 2.3.1 [release] `node tools/release-check.js` is GREEN after the game exits `auto executed · game exit` `auto validated`
+- [ ] 2.3.1 [release] [P3] `node tools/release-check.js` is GREEN after the game exits `auto executed · game exit` `auto validated`
 
 </details>
 
@@ -199,8 +199,8 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <details open>
 <summary><b>3 Stage 3: release</b> · 0 / 3</summary>
 
-- [ ] 3.1 [beta] Screenshots in `docs/screenshots/` show the Bargain Basement side tab (retake: 0.1.1 added it) and no character, player or seller names
-- [ ] 3.3 [backlog] README "What makes Bargain Basement different": every bullet still true against the most-used gear-upgrade addons (re-check, no names, no "the only"); `lint-listing.js docs/listing.md --readme README.md` has no differences warning
-- [ ] 3.2 [release] Tag `v<version>` pushed as a CurseForge Beta once the beta rows pass (standing OK); promoting it to Release needs your go-ahead; CurseForge upload checked
+- [ ] 3.1 [beta] [P3] Screenshots in `docs/screenshots/` show the Bargain Basement side tab (retake: 0.1.1 added it) and no character, player or seller names
+- [ ] 3.3 [backlog] [P3] README "What makes Bargain Basement different": every bullet still true against the most-used gear-upgrade addons (re-check, no names, no "the only"); `lint-listing.js docs/listing.md --readme README.md` has no differences warning
+- [ ] 3.2 [release] [P3] Tag `v<version>` pushed as a CurseForge Beta once the beta rows pass (standing OK); promoting it to Release needs your go-ahead; CurseForge upload checked
 
 </details>
