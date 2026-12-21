@@ -61,6 +61,7 @@ local function ProcessBrowseResults()
     if not scan.active then return end
     local id = scan.id
     scan.gotResults, scan.awaitingPage = true, false
+    local t0 = ns.LagNow()
     local results = C_AuctionHouse.GetBrowseResults() or {}
     ns.Trace("browse results: %d groups, page %d, full=%s", #results, scan.pages, tostring(C_AuctionHouse.HasFullBrowseResults()))
     for _, r in ipairs(results) do
@@ -88,6 +89,8 @@ local function ProcessBrowseResults()
             end
         end
     end
+    ns.LagCount("browsePage", 1)
+    ns.LagWorst("page", ns.LagNow() - t0)
 end
 
 ---------------------------------------------------------------------------
@@ -114,6 +117,7 @@ end
 local function SendLookup(e)
     look.key, look.token = e.key, look.token + 1
     look.lastKey = e.key
+    ns.LagCount("lookup", 1)
     ns.Trace("look-up: %s", e.name or e.key)
     C_AuctionHouse.SendSearchQuery(e.itemKey, SORT_BUYOUT, true)
     local token = look.token
@@ -143,6 +147,7 @@ function SendNextLookup()
             scan.lookupsDoneAt = GetTime()
             if ns.Journal then ns.Journal("acc-lookups", true, look.done .. "/" .. (look.total or 0)) end
             ns.Log("basic", "Scan done: %d groups, %d listings checked, %d listed.", scan.groups, look.done, #ns.Results())
+            ns.LagMark("look-ups done %d/%d", look.done, look.total or 0)
         end
         Refresh()
         return
@@ -190,20 +195,25 @@ function ns.Reconsider()
 end
 
 -- Ask again for verdicts that were waiting on item or upgrade data.
-local function Recheck(all, bagsOnly)
-    local changed = false
+local function Recheck(all, bagsOnly, why)
+    local changed, n, t0 = false, 0, ns.LagNow()
     for _, e in pairs(items) do
         local v = e.verdict
         if e.link and v and (all or v.status == "pending") and not (bagsOnly and v.by ~= "bags") then
             e.tries = (e.tries or 0) + 1
             if all or e.tries <= 20 then
                 e.verdict = ns.CheckItem(e.link)
-                changed = true
+                changed, n = true, n + 1
             elseif v.status == "pending" then
                 v.status, v.why = "no", "no verdict" -- gave up asking; shown with /basement all
                 changed = true
             end
         end
+    end
+    if n > 0 then
+        ns.LagCount("check", n)
+        local ms = ns.LagNow() - t0
+        if ns.LagWorst("recheck", ms) then ns.LagMark("recheck %s n=%d %.0f ms", why or "other", n, ms) end
     end
     if changed then Refresh() end
 end
@@ -229,6 +239,7 @@ end
 local function FinishScan(why)
     scan.done = true
     if why then ns.Print(why) end
+    ns.LagMark("scan done: %d pages, %d groups", scan.pages, scan.groups)
     local id = scan.id
     AfterScan()
     C_Timer.After(ITEM_LOAD_WAIT, function() if scan.id == id then AfterScan(true) end end)
@@ -348,6 +359,7 @@ function ns.StartScan(auto)
     scan.pages, scan.groups, scan.pending, scan.retries, scan.gotResults = 0, 0, 0, 0, false
     scan.awaitingPage, scan.waitingThrottle, scan.lookupsDoneAt, scan.bagResults = false, false, nil, false
     scan.startedAt = GetTime()
+    ns.LagMark("scan started")
     wipe(queue)
     look.key, look.active = nil, false
     ns.Dbg("scan %d: cap %s, provider %s", scan.id, ns.CapText(), tostring(provider))
@@ -460,13 +472,23 @@ ns.RegisterEvents(ev, {
 
 -- One queued recheck at a time; a wider request joins the queued one.
 local rq = nil
-local function QueueRecheck(all, delay, bagsOnly)
+local function QueueRecheck(all, delay, bagsOnly, why)
     if rq then
         rq.all, rq.bagsOnly = rq.all or all, rq.bagsOnly and bagsOnly
+        if why and not rq.why:find(why, 1, true) then rq.why = rq.why .. "+" .. why end -- LagLens marks
         return
     end
-    rq = { all = all, bagsOnly = bagsOnly }
-    C_Timer.After(delay or 1, function() local r = rq; rq = nil; Recheck(r.all, r.bagsOnly) end)
+    rq = { all = all, bagsOnly = bagsOnly, why = why or "other" }
+    C_Timer.After(delay or 1, function() local r = rq; rq = nil; Recheck(r.all, r.bagsOnly, r.why) end)
+end
+
+-- For LagLens (LagReport.lua): only values already kept, no loop over the items.
+function ns.LagState()
+    return {
+        scanning = scan.active and not scan.done, pages = scan.pages, groups = scan.groups, itemsLoading = scan.pending,
+        lookupsLeft = #queue + (look.key and 1 or 0), lookupsDone = look.done, buying = buy.inflight ~= nil,
+        recheckQueued = rq and rq.why or nil,
+    }
 end
 
 local hooked = false
@@ -480,7 +502,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
             ns.UpgradeChatLog(BargainBasementDB, ns.IsDevBuild(), fresh)
         end
         -- FLB's change callback, once its API exists (it may load after us).
-        ns.HookProviders(function() if next(items) then QueueRecheck(true, 1) end end)
+        ns.HookProviders(function() if next(items) then QueueRecheck(true, 1, nil, "prov") end end)
         -- Blizzard's AH frame runs every search it makes through this method (as VendorFlip relies on).
         if not hooked and AuctionHouseFrame and AuctionHouseFrame.SendBrowseQuery then
             hooked = true
@@ -503,13 +525,13 @@ ev:SetScript("OnEvent", function(_, event, ...)
     elseif event == "ITEM_SEARCH_RESULTS_UPDATED" then
         ProcessItemResults(a1)
     elseif event == "GET_ITEM_INFO_RECEIVED" then
-        QueueRecheck(false, 0.5)
+        QueueRecheck(false, 0.5, nil, "info")
     elseif event == "PLAYER_EQUIPMENT_CHANGED" or event == "PLAYER_LEVEL_UP" then
-        QueueRecheck(true, 1.5) -- what counts as an upgrade just changed
+        QueueRecheck(true, 1.5, nil, "equip") -- what counts as an upgrade just changed
     elseif event == "BAG_UPDATE" then
-        if next(items) then QueueRecheck(true, 2, true) end -- a bag may have been swapped
+        if next(items) then QueueRecheck(true, 2, true, "bag") end -- a bag may have been swapped
     end
 end)
 
 -- Pending verdicts (item stats still loading, Pawn starting) are asked again every second for a while.
-C_Timer.NewTicker(1, function() if next(items) then Recheck(false) end end)
+C_Timer.NewTicker(1, function() if next(items) then Recheck(false, nil, "tick") end end)

@@ -137,7 +137,7 @@ function ns.SetSpec(key)
     BargainBasementDB.specByChar = BargainBasementDB.specByChar or {}
     local _, file = ns.ClassSpecs()
     BargainBasementDB.specByChar[CharKey()] = (key ~= "auto" and Find(file, key)) and key or nil
-    if ns.Recheck then ns.Recheck(true) end
+    if ns.Recheck then ns.Recheck(true, nil, "spec") end
     if ns.QueueRefresh then ns.QueueRefresh() end
 end
 
@@ -188,7 +188,7 @@ ev:SetScript("OnEvent", function()
     queued = true
     C_Timer.After(1, function()
         queued = false
-        if ns.Recheck then ns.Recheck(true) end
+        if ns.Recheck then ns.Recheck(true, nil, "talent") end
         if ns.QueueRefresh then ns.QueueRefresh() end
     end)
 end)

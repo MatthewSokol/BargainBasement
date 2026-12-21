@@ -169,7 +169,7 @@ function ns.SetProvider(key)
         end
     end
     BargainBasementDB.provider = key
-    if ns.Recheck then ns.Recheck(true) end
+    if ns.Recheck then ns.Recheck(true, nil, "source") end
     if ns.QueueRefresh then ns.QueueRefresh() end
     return true
 end
