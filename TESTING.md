@@ -188,11 +188,11 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2.47 LagLens reports (#47)</b> · 0 / 3</summary>
+<summary><b>2.2.50 LagLens reports (#50)</b> · 0 / 3</summary>
 
-- [ ] 2.2.47.1 [beta] [P1] With LagLens on: open the AH, Scan, wait for "Done"; `/laglens api` lists Bargain Basement with scanning, pages, groups and lookupsDone, and `/laglens` shows its browsePage, lookup and check counts in the seconds of the scan; no Lua errors
-- [ ] 2.2.47.2 [release] [P2] With LagLens disabled: Bargain Basement loads and scans as before, and `/basement test` passes "LagLens report: small and plain" ("No LagLens")
-- [ ] 2.2.47.3 [backlog] [P3] A LagLens watch snapshot over 50 ms that names Bargain Basement carries a "recheck <why> n=… ms" or "skillup reload … shown=…" mark naming the path (docs/plans/laglens-recheck.md 1.1)
+- [ ] 2.2.50.1 [beta] [P1] With LagLens on: open the AH, Scan, wait for "Done"; `/laglens api` lists Bargain Basement with scanning, pages, groups and lookupsDone, and `/laglens` shows its browsePage, lookup and check counts in the seconds of the scan; no Lua errors
+- [ ] 2.2.50.2 [release] [P2] With LagLens disabled: Bargain Basement loads and scans as before, and `/basement test` passes "LagLens report: small and plain" ("No LagLens")
+- [ ] 2.2.50.3 [backlog] [P3] A LagLens watch snapshot over 50 ms that names Bargain Basement carries a "recheck <why> n=… ms" or "skillup reload … shown=…" mark naming the path (docs/plans/laglens-recheck.md 1.1)
 
 </details>
 
