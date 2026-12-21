@@ -26,14 +26,21 @@ local worst = {}
 function ns.LagWorst(kind, ms)
     local w, now = worst[kind], GetTime()
     if not w then w = {}; worst[kind] = w end
-    if not w.ms or ms >= w.ms or now - w.at > WINDOW then w.ms, w.at = ms, now end
+    if not w.ms or ms >= w.ms or now - w.at > WINDOW then w.ms, w.at, w.note = ms, now, nil end
     return ms >= SLOW_MS
+end
+
+-- A short note for the stored worst (e.g. the recheck's split by upgrade addon), if this run is it.
+function ns.LagWorstNote(kind, ms, note)
+    local w = worst[kind]
+    if w and w.ms == ms then w.note = note end
 end
 
 local function Worst(out, kind, key)
     local w = worst[kind]
     if w and w.ms and GetTime() - w.at <= WINDOW then
         out[key .. "Ms"], out[key .. "Age"] = math.floor(w.ms + 0.5), math.floor(GetTime() - w.at)
+        if w.note then out[key .. "Split"] = w.note end
     end
 end
 

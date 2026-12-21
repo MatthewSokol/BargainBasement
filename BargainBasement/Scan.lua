@@ -197,6 +197,7 @@ end
 -- Ask again for verdicts that were waiting on item or upgrade data.
 local function Recheck(all, bagsOnly, why)
     local changed, n, t0 = false, 0, ns.LagNow()
+    ns.LagAskReset()
     for _, e in pairs(items) do
         local v = e.verdict
         if e.link and v and (all or v.status == "pending") and not (bagsOnly and v.by ~= "bags") then
@@ -213,7 +214,11 @@ local function Recheck(all, bagsOnly, why)
     if n > 0 then
         ns.LagCount("check", n)
         local ms = ns.LagNow() - t0
-        if ns.LagWorst("recheck", ms) then ns.LagMark("recheck %s n=%d %.0f ms", why or "other", n, ms) end
+        if ns.LagWorst("recheck", ms) then
+            local split = ns.LagAskSplit()
+            ns.LagWorstNote("recheck", ms, split)
+            ns.LagMark("recheck %s n=%d %.0f ms; %s", why or "other", n, ms, split)
+        end
     end
     if changed then Refresh() end
 end
