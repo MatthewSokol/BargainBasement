@@ -36,6 +36,24 @@ function ns.LagWorstNote(kind, ms, note)
     if w and w.ms == ms then w.note = note end
 end
 
+-- A slow recheck's two marks and its split, within LagLens's limits (60 characters a mark, 80 a value):
+--   "recheck info+bag n=1549 104ms max6ms", "asks IT31/1549 P58/212 F3/9" and "IT 31/1549 P 58/212 F 3/9 max 6".
+-- ask: addon -> { ms, n } (Upgrade.lua); addons not asked are left out.
+local ASKS = { { "ItemTree", "IT" }, { "Pawn", "P" }, { "FLB", "F" }, { "LOF", "L" } }
+function ns.LagRecheckText(why, n, ms, slowest, ask)
+    local pass = ("recheck %s n=%d %dms max%dms"):format(tostring(why or "other"):sub(1, 20), n, ms + 0.5, slowest + 0.5)
+    local a, s = {}, {}
+    for _, p in ipairs(ASKS) do
+        local x = ask[p[1]]
+        if x then
+            a[#a + 1] = ("%s%d/%d"):format(p[2], x.ms + 0.5, x.n)
+            s[#s + 1] = ("%s %d/%d"):format(p[2], x.ms + 0.5, x.n)
+        end
+    end
+    s[#s + 1] = ("max %d"):format(slowest + 0.5)
+    return pass, "asks " .. (#a > 0 and table.concat(a, " ") or "none"), table.concat(s, " ")
+end
+
 local function Worst(out, kind, key)
     local w = worst[kind]
     if w and w.ms and GetTime() - w.at <= WINDOW then

@@ -355,21 +355,14 @@ end
 -- verdict stays the chosen source's; pctBy names who gave the %.
 -- LagLens (LagReport.lua): time spent asking each upgrade addon, per recheck pass. The game charges their work
 -- (Pawn's hidden tooltip and every tooltip hook it runs) to Bargain Basement.
-local ask, askOrder, slowest = {}, { "ItemTree", "Pawn", "FLB", "LOF" }, 0
+local ask, slowest = {}, 0
 local function Asked(name, ms)
     local a = ask[name]
     if not a then a = { ms = 0, n = 0 }; ask[name] = a end
     a.ms, a.n = a.ms + ms, a.n + 1
 end
 function ns.LagAskReset() wipe(ask); slowest = 0 end
-function ns.LagAskSplit() -- built only for a slow pass's mark
-    local parts = {}
-    for _, name in ipairs(askOrder) do
-        local a = ask[name]
-        if a then parts[#parts + 1] = ("%s %.0f ms/%d"):format(name, a.ms, a.n) end
-    end
-    return ("%s; slowest check %.0f ms"):format(#parts > 0 and table.concat(parts, ", ") or "no asks", slowest)
-end
+function ns.LagAskData() return ask, slowest end -- read by ns.LagRecheckText for a slow pass's marks
 
 local function BorrowPercent(link, v, provider)
     if v.status ~= "upgrade" or v.pct or v.empty or v.slots then return end

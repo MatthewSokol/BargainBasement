@@ -215,9 +215,11 @@ local function Recheck(all, bagsOnly, why)
         ns.LagCount("check", n)
         local ms = ns.LagNow() - t0
         if ns.LagWorst("recheck", ms) then
-            local split = ns.LagAskSplit()
+            local ask, slowest = ns.LagAskData()
+            local pass, asks, split = ns.LagRecheckText(why, n, ms, slowest, ask)
             ns.LagWorstNote("recheck", ms, split)
-            ns.LagMark("recheck %s n=%d %.0f ms; %s", why or "other", n, ms, split)
+            ns.LagMark("%s", pass)
+            ns.LagMark("%s", asks)
         end
     end
     if changed then Refresh() end
