@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (1.2.0): **0 changes, 0 rows**. 1.2.0 shipped on the user's go-ahead before its rows were played; its 23 [beta]/[release] rows moved to [backlog] and are queued in Mod Todo.
+**Waiting since the last release** (1.2.0): **1 change, 3 rows**. 1.2.0 shipped on the user's go-ahead before its rows were played; its 23 [beta]/[release] rows moved to [backlog] and are queued in Mod Todo.
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -184,6 +184,15 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 - [ ] 2.2.32.1 [backlog] [P3] With a SkillUp Forever that has API 1.19+: once the SkillUp list is priced, SkillUp's own costs for those reagents move to the live AH prices; the Re-plan button appears, turns gold when a row is 25%+ off plan, and re-plans the chosen profession (chat: "re-planned with N live prices"), the list following (was [release]; not played before 1.2.0, moved to the testing backlog)
 - [ ] 2.2.32.2 [backlog] [P4] With SkillUp Forever 1.21.1 (API 1.18): no Re-plan button, nothing shared, no errors; /basement test warns "older than API 1.19"
 - [ ] 2.2.32.3 [backlog] [P4] Unticking "Share live prices with SkillUp Forever" stops the automatic sharing; Re-plan still shares and re-plans when clicked
+
+</details>
+
+<details open>
+<summary><b>2.2.47 LagLens reports (#47)</b> · 0 / 3</summary>
+
+- [ ] 2.2.47.1 [beta] [P1] With LagLens on: open the AH, Scan, wait for "Done"; `/laglens api` lists Bargain Basement with scanning, pages, groups and lookupsDone, and `/laglens` shows its browsePage, lookup and check counts in the seconds of the scan; no Lua errors
+- [ ] 2.2.47.2 [release] [P2] With LagLens disabled: Bargain Basement loads and scans as before, and `/basement test` passes "LagLens report: small and plain" ("No LagLens")
+- [ ] 2.2.47.3 [backlog] [P3] A LagLens watch snapshot over 50 ms that names Bargain Basement carries a "recheck <why> n=… ms" or "skillup reload … shown=…" mark naming the path (docs/plans/laglens-recheck.md 1.1)
 
 </details>
 
