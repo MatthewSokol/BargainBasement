@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+- **LagLens reports:** with LagLens installed, its lag snapshots show what Bargain Basement was doing: browse pages,
+  listing look-ups, upgrade checks, page refreshes and SkillUp list reloads per second, when a scan started and
+  ended, and any check or reload that took 20 ms or more. Nothing changes without LagLens.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

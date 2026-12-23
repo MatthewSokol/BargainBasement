@@ -126,6 +126,9 @@ or the game's Options > AddOns > Bargain Basement. Changes apply at once. `/base
 - Self-tests: `/basement test`, run once at every login into the test journal. Chat logging: `/basement log verbose` (or `/basement debug`).
 - [Mechanic](https://github.com/Falkicon/Mechanic) is optional: when it's installed the self-tests show in its
   Tests tab, debug lines in its console, and a status panel in its Tools tab.
+- LagLens is optional too: when it's installed, its lag snapshots show what Bargain Basement was doing (browse
+  pages, look-ups, upgrade checks, refreshes and SkillUp list reloads per second, scan start and end, any check
+  that took 20 ms or more) and `/laglens api` shows the scan's progress.
 - Nothing logs character, player or seller names.
 - `/basement demo shots` (dev installs only, never packaged) hides the tour's DEMO marker for screenshots.
 
