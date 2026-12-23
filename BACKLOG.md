@@ -9,6 +9,15 @@ Work to pick from. One line per item: `- [ ] **Title:** what and why (source; le
 - [ ] P3 **SkillUp list: buy by route step:** an on/off setting, "Split and order purchases by route step". With it on, each reagent is split into one row per route step that needs it, in route order, with a break bar between steps: e.g. "Thick Leather: 100 for 20× <recipe>, step 3" instead of one 700 row. The chunks add up to the same total, so buying every row still buys it all; you can stop after any step (not enough gold, or only doing one step). SkillUp Forever's `Professions()` already lists each route's steps, with an acquire step (item, count) before each craft (user, 2026-12-16; minor)
 - [ ] P3 **Empty page shows Buy buttons:** for a moment before rows load (the tour GIF caught it: "No bargains under your cap right now" with a Buy button on every empty row); check that empty rows hide their Buy buttons (screenshot audit, 2026-12-18; patch)
 
+- [ ] P3 **Listing audit: be found for "auction house upgrades"** #listing-audit: 110 downloads and not in CurseForge's top 20 for that search, where 20+ addons have "Auction House Upgrades" in their names. Lead with the real difference, cheap (near vendor price) upgrades (CurseForge SEO audit, 2026-12-21; patch). Plan, in order:
+  - [ ] P3 1 Repo, one PR (code: TOC only; level patch): `## Title: Bargain Basement: Cheap AH Gear Upgrades` (40 chars) and the same name in README and docs/listing.md; `## Notes:` = the new summary below; add `## Category: Auctions` plus the localized `## Category-xxXX` lines (wow-mod-seo); rerun `feature-status.js --write` and `tools/cf-description.js`; lint with wow-mod-seo's listing lint. The slug stays `bargain-basement`. Ships in the next candidate
+  - [ ] P3 2 Summary (≈115 chars, one sentence): "Finds gear upgrades on the Auction House listed at or near vendor price, judged by Pawn or your leveling BiS list." The SkillUp reagent shopping moves into the description
+  - [ ] P3 3 Description: paste the regenerated docs/curseforge-description.md (its Feature status is current on main since 1.2.0; the live page isn't); add a "More by ViperXpyro" footer linking TipTrim and Standing Orders
+  - [ ] P3 4 Gallery: keep the best 6 of the 9 images (pick with the #screenshot-retake list: drop the ones waiting for a retake first)
+  - [ ] P3 5 CurseForge name, summary, description and gallery go through the user's approval checklist page (back up, one mod, validate after, docs/curseforge-audit.md), together with the relations (LagLens etc.) if #50 is merged by then
+  - [ ] P4 6 GitHub topics `auction-economy`, `wow-forever` (repo is private: only matters if it goes public)
+  - [ ] P4 7 Later: list on Wago and WoWInterface (not there yet)
+
 ## Next
 
 - [ ] P3 **AH tab:** Bargain Basement as a tab in the Auction House, like other addons' tabs, not an always-open window docked beside it (user, 2026-11-29; patch)
