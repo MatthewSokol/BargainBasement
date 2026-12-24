@@ -156,19 +156,24 @@ end
 -- Read SkillUp's list again (on show, on its change notice, and while item names are still loading).
 -- Read SkillUp's list again; rows without listings yet are looked up (all of them when recheck is set).
 function su.Reload(recheck)
+    -- Hidden page: skip. SkillUp Forever's change notices (every zone crossing), bag updates and option
+    -- toggles would otherwise re-plan its whole list in one frame while nobody looks; OnShow reloads.
+    if not (su.page and su.page:IsShown()) then
+        su.skips = (su.skips or 0) + 1
+        ns.LagCount("skillupSkip", 1)
+        return
+    end
     local t0 = ns.LagNow()
     local rows, why, routes, only, covered = ns.SkillUpRows()
     su.list, su.why, su.routes, su.only, su.covered = rows or {}, why, routes or {}, only, covered
-    if su.page and su.page:IsShown() then
-        if recheck then ns.SkillUpCheckPrices(su.list) else ns.SkillUpCheckNew(su.list) end
-    end
+    if recheck then ns.SkillUpCheckPrices(su.list) else ns.SkillUpCheckNew(su.list) end
     su.UpdateProfessions()
     su.Refresh()
-    -- LagLens: SkillUp list reloads, including the ones made while its page is hidden.
+    -- LagLens: SkillUp list reloads (only while its page is shown; hidden ones count as skillupSkip).
     ns.lagSkillupRows = #su.list
     ns.LagCount("skillupReload", 1)
     local ms = ns.LagNow() - t0
-    if ns.LagWorst("skillup", ms) then ns.LagMark("skillup reload %.0f ms shown=%s", ms, tostring(su.page and su.page:IsShown() or false)) end
+    if ns.LagWorst("skillup", ms) then ns.LagMark("skillup reload %.0f ms", ms) end
 end
 
 -- The Professions menu: All, or one tracked profession (saved per character).
