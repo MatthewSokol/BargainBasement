@@ -475,6 +475,21 @@ Add("integration.equipped", "Your equipped gear isn't called an upgrade", "Integ
     return c.result(n .. " equipped items checked")
 end)
 
+Add("logic.skillupHidden", "SkillUp list: no reload while its page is hidden", "Logic", function()
+    local c, su = Checker(), ns.skillup
+    if not (su and su.Reload) then return c.result("no SkillUp list") end
+    -- A stand-in hidden page and a counting stand-in for SkillUpRows (never asks SkillUp, never searches).
+    local page, rowsFn, skips, calls = su.page, ns.SkillUpRows, su.skips or 0, 0
+    su.page = { IsShown = function() return false end }
+    ns.SkillUpRows = function() calls = calls + 1; return {} end
+    local ok, err = pcall(su.Reload, true)
+    su.page, ns.SkillUpRows = page, rowsFn
+    c.ok("Reload ran", ok, tostring(err))
+    c.eq("Hidden: SkillUp's list not read", calls, 0)
+    c.eq("Hidden: one skip counted", (su.skips or 0) - skips, 1)
+    return c.result("hidden reloads skipped")
+end)
+
 Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", "Logic", function()
     local c = Checker()
     -- A made-up list in the shape SkillUp Forever's API returns (never asks SkillUp, never searches).

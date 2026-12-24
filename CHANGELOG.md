@@ -7,6 +7,10 @@
   listing look-ups, upgrade checks, page refreshes and SkillUp list reloads per second, when a scan started and
   ended, and any check or reload that took 20 ms or more. Nothing changes without LagLens.
 
+### Fixed
+- **Freezes on flights with SkillUp Forever:** after an Auction House visit, the hidden SkillUp list was rebuilt on
+  every zone crossing, sometimes freezing the game for a third of a second. It now waits until you open the list.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

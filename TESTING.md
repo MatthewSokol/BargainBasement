@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (1.2.0): **1 change, 3 rows**. 1.2.0 shipped on the user's go-ahead before its rows were played; its 23 [beta]/[release] rows moved to [backlog] and are queued in Mod Todo.
+**Waiting since the last release** (1.2.0): **2 changes, 7 rows**. 1.2.0 shipped on the user's go-ahead before its rows were played; its 23 [beta]/[release] rows moved to [backlog] and are queued in Mod Todo.
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -192,7 +192,17 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 
 - [ ] 2.2.50.1 [beta] [P1] With LagLens on: open the AH, Scan, wait for "Done"; `/laglens api` lists Bargain Basement with scanning, pages, groups and lookupsDone, and `/laglens` shows its browsePage, lookup and check counts in the seconds of the scan; no Lua errors
 - [ ] 2.2.50.2 [release] [P2] With LagLens disabled: Bargain Basement loads and scans as before, and `/basement test` passes "LagLens report: small and plain" ("No LagLens")
-- [ ] 2.2.50.3 [backlog] [P3] A LagLens watch snapshot over 50 ms that names Bargain Basement carries a "recheck <why> n=… ms" or "skillup reload … shown=…" mark naming the path (docs/plans/laglens-recheck.md 1.1)
+- [ ] 2.2.50.3 [backlog] [P3] A LagLens watch snapshot over 50 ms that names Bargain Basement carries a "recheck <why> n=… ms" or "skillup reload … ms" mark naming the path (docs/plans/laglens-recheck.md 1.1)
+
+</details>
+
+<details open>
+<summary><b>2.2.51 SkillUp list: no reload while hidden (#51)</b> · 0 / 4</summary>
+
+- [ ] 2.2.51.1 [beta] [P1] With SkillUp Forever on: visit the AH once, close it, `/laglens watch BargainBasement`, fly across 2-3 zones (e.g. Orgrimmar to Splintertree Post), snapshot after landing: skillupReload doesn't rise while skillupSkip does; no "skillup reload" mark; BB's over-50/over-100 counts unchanged; no Lua errors
+- [ ] 2.2.51.2 [beta] [P1] Open the AH and the SkillUp tab after that flight: the list is current (matches SkillUp Forever's shopping list); the first open may take about 0.3 s once
+- [ ] 2.2.51.3 [release] [P2] `/basement test` passes "SkillUp list: no reload while its page is hidden" `auto validated`
+- [ ] 2.2.51.4 [backlog] [P3] `/basement demo skillup` away from the AH, then End tour; open the AH and the SkillUp tab: real reagents show, none of the made-up ones
 
 </details>
 

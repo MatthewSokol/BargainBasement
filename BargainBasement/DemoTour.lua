@@ -157,7 +157,8 @@ function ns.DemoStage()
             if f and f:GetParent() ~= AuctionHouseFrame then f:Hide() end
         end
         local su = ns.skillup
-        if su and su.page and su.page:IsShown() and su.Reload then su.Reload(true) end -- real prices again
+        if su and su.page and su.page:IsShown() and su.Reload then su.Reload(true) -- real prices again
+        elseif su then su.list, su.shown = {}, nil end -- hidden: drop the made-up rows; OnShow reloads
     end }
 end
 
