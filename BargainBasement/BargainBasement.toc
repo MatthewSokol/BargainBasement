@@ -19,6 +19,7 @@ Scan.lua
 Buy.lua
 UI.lua
 Tab.lua
+SkillUpAsk.lua
 SkillUp.lua
 SkillUpMarket.lua
 SkillUpFeed.lua

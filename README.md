@@ -105,8 +105,9 @@ listed too, once the AH has them.
 
 The **Professions** menu at the top picks what to shop for: all your tracked professions, or one (saved per
 character). It lists every profession SkillUp Forever knows, with icons; picking one that isn't tracked tracks it
-in SkillUp. **Re-check** reads SkillUp Forever's list and every price again; the list also follows SkillUp's
-changes and your bags (mail taken, reagents crafted) by itself.
+in SkillUp. **Re-check** looks every price up again. The list follows your bags and SkillUp's changes by
+itself, once SkillUp is done planning (usually within a minute; the status line says when it's waiting). While it says
+"still planning", Re-check reads SkillUp's list right away, which can stop the game for a few seconds.
 
 When Buy next has nothing to buy it says why ("3 items found above your limit, 1 not on the AH", "Nothing on the
 shopping list"). When your limit doesn't cover the whole list, **Rescan without limit** looks every price up again

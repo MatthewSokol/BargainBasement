@@ -10,6 +10,9 @@
 ### Fixed
 - **Freezes on flights with SkillUp Forever:** after an Auction House visit, the hidden SkillUp list was rebuilt on
   every zone crossing, sometimes freezing the game for a third of a second. It now waits until you open the list.
+- **Freezes when opening the SkillUp list:** with a long route tracked, opening the list at the Auction House could
+  stop the game for 2 to 3 seconds, and again when a price changed. The list now waits until SkillUp Forever is done
+  planning. It says so meanwhile, and a list already on screen stays usable.
 
 ## [1.2.0] - 2026-12-19
 

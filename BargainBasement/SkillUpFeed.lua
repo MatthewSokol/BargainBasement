@@ -67,6 +67,8 @@ function ns.SkillUpReplan()
     if not ok or not accepted then
         return ns.Print("SkillUp Forever couldn't re-plan right now" .. ((ok and reason) and (" (" .. tostring(reason) .. ")") or "") .. ".")
     end
-    ns.Print(("SkillUp Forever re-planned with %d live prices. The list updates in a moment."):format(n))
+    ns.SkillUpForget() -- you asked for another plan: nothing of the old one stays for sale
+    ns.SkillUpChanged(true)
+    ns.Print(("SkillUp Forever is re-planning with %d live prices. The list comes back when it's done."):format(n))
     if ns.Journal then ns.Journal("su-replan", true, tostring(n)) end
 end

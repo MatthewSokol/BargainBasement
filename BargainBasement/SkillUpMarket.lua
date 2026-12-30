@@ -126,7 +126,8 @@ function ns.SkillUpVsPlan(price, units, cost)
 end
 
 -- Look up only the rows that have no listings yet (a new reagent, another profession chosen), after the queue.
-function ns.SkillUpCheckNew(rows)
+-- since: listings from before then (an earlier visit) count as none.
+function ns.SkillUpCheckNew(rows, since)
     if ns.DemoBlocked(true) then return end
     local queued = {}
     for _, id in ipairs(market.queue) do queued[id] = true end
@@ -134,7 +135,7 @@ function ns.SkillUpCheckNew(rows)
     local added = 0
     for _, r in ipairs(rows or {}) do
         local m = market.byItem[r.itemID]
-        if not (m and m.lots) and not queued[r.itemID] then
+        if not (m and m.lots and (m.at or 0) >= (since or 0)) and not queued[r.itemID] then
             market.queue[#market.queue + 1] = r.itemID
             queued[r.itemID], added = true, added + 1
         end
