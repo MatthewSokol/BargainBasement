@@ -547,6 +547,7 @@ Add("logic.skillupRecipe", "SkillUp list: a recipe scroll has a price limit", "L
     c.ok("Ran", ok, tostring(rows))
     local r = ok and rows[1]
     c.eq("SkillUp's price", r and r.price, 5000)
+    c.ok("Its profession", r and r.professions and r.professions.Tailoring)
     c.eq("Limit: its price + your margin", r and ns.SkillUpRowCap(r, true), ns.SkillUpCap(5000, tonumber(ns.DB("skillupMargin")) or 10))
     local market, was = ns.skillupMarket, ns.skillupMarket.byItem[SCROLL]
     market.byItem[SCROLL] = { isCommodity = false, listed = 1, lots = { { per = 2000000, qty = 1, stack = 1 } } }

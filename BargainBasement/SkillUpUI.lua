@@ -55,6 +55,7 @@ function ns.SkillUpRowTooltip(row, tip)
     if r.price and r.priceAge then tip:AddLine(("SkillUp's price is %d days old."):format(r.priceAge), 0.7, 0.7, 0.7) end
     local cap, q = ns.SkillUpRowCap(r), ns.SkillUpQuote(r)
     if cap then tip:AddDoubleLine("Your cap per unit", ns.Money(cap), 1, 1, 1, 1, 1, 1)
+    elseif r.price then tip:AddLine("Shown without your limit.", 1, 0.5, 0.25, true)
     else tip:AddLine("SkillUp has no price for it, so there's no cap.", 1, 0.5, 0.25, true) end
     if q and q.units < r.missing then
         tip:AddLine(q.units > 0 and ("Only %d of the %d missing are listed at or under your limit."):format(q.units, r.missing)

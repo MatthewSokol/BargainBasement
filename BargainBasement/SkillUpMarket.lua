@@ -164,7 +164,7 @@ end
 local function OnCommodity(itemID)
     if itemID ~= market.current then return end
     local m = market.byItem[itemID]
-    if not m then return Done(itemID) end -- the tour's made-up listings took its place
+    if ns.demo or not m then return Done(itemID) end -- the tour's made-up listings took its place
     m.isCommodity = true
     local lots, listed = {}, 0
     for i = 1, C_AuctionHouse.GetNumCommoditySearchResults(itemID) do
@@ -183,7 +183,7 @@ local function OnItem(itemKey)
     local itemID = itemKey and itemKey.itemID
     if not itemID or itemID ~= market.current then return end
     local m = market.byItem[itemID]
-    if not m then return Done(itemID) end -- the tour's made-up listings took its place
+    if ns.demo or not m then return Done(itemID) end -- the tour's made-up listings took its place
     m.isCommodity = false
     local lots, listed = {}, 0
     -- One auction's stack: an item that doesn't stack (a recipe) is one per auction even when the AH groups
