@@ -13,6 +13,10 @@
 - **Freezes when opening the SkillUp list:** with a long route tracked, opening the list at the Auction House could
   stop the game for 2 to 3 seconds, and again when a price changed. The list now waits until SkillUp Forever is done
   planning. It says so meanwhile, and a list already on screen stays usable.
+- **Recipe scrolls had no price limit on the SkillUp list:** Buy next could buy one at any price. They now have the
+  same limit as reagents: SkillUp's price plus your margin.
+- **Demo tour:** picking a profession in the tour no longer tracks it in SkillUp Forever, and starting the tour while
+  prices are being looked up no longer causes a Lua error.
 
 ## [1.2.0] - 2026-12-19
 

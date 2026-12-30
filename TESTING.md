@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (1.2.0): **3 changes, 13 rows**. 1.2.0 shipped on the user's go-ahead before its rows were played; its 23 [beta]/[release] rows moved to [backlog] and are queued in Mod Todo.
+**Waiting since the last release** (1.2.0): **4 changes, 17 rows**. 1.2.0 shipped on the user's go-ahead before its rows were played; its 23 [beta]/[release] rows moved to [backlog] and are queued in Mod Todo.
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -217,6 +217,16 @@ Restart the game completely after installing (new file). Use a character with a 
 - [ ] 2.2.52.4 [release] [P2] A LagLens snapshot after 2.2.52.1-3 (no gear scan that session): Bargain Basement's count of frames over 100 ms is 0 and `skillupAskMaxMs` is under 100
 - [ ] 2.2.52.5 [release] [P2] Once the "updating its plan" note is gone, the rows match SkillUp Forever's own shopping list, less what your alts hold and what's still in the mail
 - [ ] 2.2.52.6 [release] [P2] `/basement test` passes "SkillUp list: SkillUp is asked only while it's idle" `auto validated`
+
+</details>
+
+<details open>
+<summary><b>2.2.53 SkillUp list: patterns have a price limit (#53)</b> · 0 / 4</summary>
+
+- [ ] 2.2.53.1 [beta] [P1] A recipe scroll on the SkillUp list shows a SkillUp price, and hovering it shows a limit. Listed above that limit, it says "none under your limit" and Buy next skips it. No scroll on the list: `/basement test` passing 2.2.53.2 is enough
+- [ ] 2.2.53.2 [beta] [P1] `/basement test` passes "SkillUp list: a recipe scroll has a price limit" `auto validated`
+- [ ] 2.2.53.3 [backlog] [P3] In the tour's SkillUp step, picking a "not tracked" profession says "Not in the demo", and SkillUp Forever still doesn't track it afterwards
+- [ ] 2.2.53.4 [backlog] [P3] Starting the tour while the SkillUp list still says "checking..." gives no Lua error
 
 </details>
 

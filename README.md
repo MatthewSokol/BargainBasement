@@ -101,7 +101,7 @@ the quote is cancelled and the row says why. A reagent sold as separate auctions
 
 AH purchases arrive by mail, and SkillUp Forever counts only bags and bank, so what you bought shows as "(N in the
 mail)" and comes off what's missing until it reaches your bags. Recipe scrolls your tracked route plans to buy are
-listed too, once the AH has them.
+listed too, once the AH has them, with the same limit.
 
 The **Professions** menu at the top picks what to shop for: all your tracked professions, or one (saved per
 character). It lists every profession SkillUp Forever knows, with icons; picking one that isn't tracked tracks it
