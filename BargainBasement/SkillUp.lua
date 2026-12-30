@@ -100,6 +100,7 @@ end
 
 -- Track a profession in SkillUp Forever (the Professions menu: you picked one that isn't tracked).
 function ns.SkillUpTrack(skillLine)
+    if ns.DemoBlocked() then return false end -- the tour changes nothing in SkillUp
     local api = ns.SkillUpAPI()
     if not (api and type(api.SetTracked) == "function") then
         ns.Print("Track it in SkillUp Forever (Professions window, SkillUp tab, Track).")
@@ -253,8 +254,8 @@ function ns.SkillUpRecipeRows(only)
             if id and not (seen[id] or step.had) and select(6, GetInstant(id)) == RECIPE_CLASS then
                 seen[id] = true
                 out[#out + 1] = { itemID = id, need = 1, missing = 1, altHeld = 0, alts = {}, source = "auction",
-                    price = step.kind == "buy" and tonumber(step.cost) or nil, professions = { [prof.name or "?"] = true },
-                    recipe = true }
+                    price = tonumber(step.cost), -- (SkillUp calls a scroll a "train" step)
+                    professions = { [prof.name or "?"] = true }, recipe = true }
             end
         end
     end

@@ -89,7 +89,7 @@ missing amount costs, counting only units at or under **SkillUp's price + 10%** 
 no cap. The vendor-price column is left out here: reagents sell far above vendor price. **vs plan** shows how much
 more (red) or less (green) the live cost is than SkillUp planned for the same units, so you can judge when its plan
 is off. With a SkillUp Forever new enough (API 1.19), the live prices are handed to it once the list is priced
-(this session only), and **Re-plan** re-plans with them; it turns gold when a reagent is 25% or more off plan.
+(this session only), and **Re-plan** re-plans with them.
 Reagents SkillUp plans only from a vendor show when the AH sells them cheaper than the vendor, and
 gathered ones when the AH has some under your limit (Options: "Also vendor and gathered reagents").
 
@@ -97,17 +97,18 @@ gathered ones when the AH has some under your limit (Options: "Also vendor and g
 right-click menu, **Buy next** at the bottom, or the "Buy top listing" key (and `/click BargainBasementBuyButton`)
 while the SkillUp list is open. A reagent sold in any amount (a commodity) takes two clicks: the first gets the
 AH's price for the missing units under your cap, the second (**Confirm**) buys; if the AH's price is over your cap,
-the quote is cancelled and the row says why. A reagent sold as separate auctions takes one click per auction.
+the quote is cancelled and chat says why. A reagent sold as separate auctions takes one click per auction.
 
 AH purchases arrive by mail, and SkillUp Forever counts only bags and bank, so what you bought shows as "(N in the
-mail)" and comes off what's missing until it reaches your bags. Recipe scrolls your tracked route plans to buy are
-listed too, once the AH has them.
+mail)" and comes off what's missing until it reaches your bags. Recipe scrolls your tracked route plans to buy in
+its next 25 steps are listed too, once the AH has them, with the same limit.
 
 The **Professions** menu at the top picks what to shop for: all your tracked professions, or one (saved per
 character). It lists every profession SkillUp Forever knows, with icons; picking one that isn't tracked tracks it
 in SkillUp. **Re-check** looks every price up again. The list follows your bags and SkillUp's changes by
 itself, once SkillUp is done planning (usually within a minute; the status line says when it's waiting). While it says
-"still planning", Re-check reads SkillUp's list right away, which can stop the game for a few seconds.
+"still planning" or "SkillUp's plan has changed", Re-check reads SkillUp's list right away, which can stop the game for
+a few seconds. A long route in a profession you don't track can also stop it, once per login; tracking it avoids that.
 
 When Buy next has nothing to buy it says why ("3 items found above your limit, 1 not on the AH", "Nothing on the
 shopping list"). When your limit doesn't cover the whole list, **Rescan without limit** looks every price up again

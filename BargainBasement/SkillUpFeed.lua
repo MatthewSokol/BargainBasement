@@ -24,11 +24,12 @@ function ns.SkillUpLivePrice(r)
     return cover.avg
 end
 
--- prices = { [itemID] = copper per unit } for the rows given; for tests and the feed.
+-- prices = { [itemID] = copper per unit } for the rows given; for tests and the feed. Recipe scrolls are left out:
+-- SkillUp would take the live price as its own, and their limit would follow whatever the AH asks.
 function ns.SkillUpLivePrices(rows)
     local prices, n = {}, 0
     for _, r in ipairs(rows or {}) do
-        local p = ns.SkillUpLivePrice(r)
+        local p = not r.recipe and ns.SkillUpLivePrice(r)
         if p and p > 0 then prices[r.itemID] = p; n = n + 1 end
     end
     return prices, n

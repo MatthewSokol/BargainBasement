@@ -73,7 +73,7 @@ The gate: `node tools/release-check.js`; `node tools/mechanic-report.js` reads M
 
 `/basement demo` (wow-mod-dev references/demo.md): the engine is Demo.lua, the steps and made-up data DemoTour.lua.
 One guard, `ns.DemoBlocked` (Core.lua), starts every buy and AH look-up (BuyEntry, SkillUpBuy, StartScan,
-SkillUpCheckPrices/CheckNew): add it to any new action. BargainBasementDB is an in-memory copy while the demo runs
+SkillUpCheckPrices/CheckNew, SkillUpTrack, SkillUpSharePrices, SkillUpReplan): add it to any new action. BargainBasementDB is an in-memory copy while the demo runs
 (put back at the end and on PLAYER_LOGOUT). Made-up data goes in through `ns.DemoSwap` on ns.Results, ns.State,
 ns.SkillUpRows and the SkillUp market. The tour runs on any character, anywhere: beside the AH when started there,
 otherwise the pages are made on their own (UIParent; AddSideTab docks them when the AH first opens). The real AH
