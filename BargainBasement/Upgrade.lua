@@ -169,7 +169,7 @@ function ns.SetProvider(key)
         end
     end
     BargainBasementDB.provider = key
-    if ns.Recheck then ns.Recheck(true) end
+    if ns.Recheck then ns.Recheck(true, nil, "source") end
     if ns.QueueRefresh then ns.QueueRefresh() end
     return true
 end
@@ -353,11 +353,24 @@ end
 -- Upgrade %: when the chosen source says "upgrade" without a size (ItemTree), the first other installed source
 -- that sizes it (Pawn for your spec's scale, Forever Leveling BiS, LootOptimizer Forever) gives the %. The
 -- verdict stays the chosen source's; pctBy names who gave the %.
+-- LagLens (LagReport.lua): time spent asking each upgrade addon, per recheck pass. The game charges their work
+-- (Pawn's hidden tooltip and every tooltip hook it runs) to Bargain Basement.
+local ask, slowest = {}, 0
+local function Asked(name, ms)
+    local a = ask[name]
+    if not a then a = { ms = 0, n = 0 }; ask[name] = a end
+    a.ms, a.n = a.ms + ms, a.n + 1
+end
+function ns.LagAskReset() wipe(ask); slowest = 0 end
+function ns.LagAskData() return ask, slowest end -- read by ns.LagRecheckText for a slow pass's marks
+
 local function BorrowPercent(link, v, provider)
     if v.status ~= "upgrade" or v.pct or v.empty or v.slots then return end
     for _, p in ipairs({ { "Pawn", PawnReady, AskPawn }, { "FLB", FLBApi, AskFLB }, { "LOF", LOFReady, AskLOF } }) do
         if p[1] ~= provider and p[2]() then
+            local t0 = ns.LagNow()
             local ok, r = pcall(p[3], link)
+            Asked(p[1], ns.LagNow() - t0)
             if ok and r and r.status == "upgrade" and (r.pct or r.empty) then
                 v.pct, v.pctBy = r.pct, p[1]
                 return
@@ -366,7 +379,7 @@ local function BorrowPercent(link, v, provider)
     end
 end
 
-function ns.CheckItem(link)
+local function CheckItem(link)
     local name, _, _, _, minLevel = ns.GetItemInfo(link)
     if not name then return { status = "pending", why = "item data loading" } end
     if ns.IsBag(link) then return ns.CheckBag(link) end
@@ -379,14 +392,23 @@ function ns.CheckItem(link)
     local later = (minLevel or 0) > UnitLevel("player") and minLevel or nil
 
     local provider = ns.Provider()
-    local v
+    local v, t0 = nil, ns.LagNow()
     if provider == "Pawn" then v = AskPawn(link)
     elseif provider == "LOF" then v = AskLOF(link)
     elseif provider == "FLB" then v = AskFLB(link)
     elseif provider == "ItemTree" then v = AskItemTree(link)
     else v = { status = "unchecked" } end
+    if provider then Asked(provider, ns.LagNow() - t0) end
     v.by, v.needLevel = provider, later
     if provider then BorrowPercent(link, v, provider) end
+    return v
+end
+
+function ns.CheckItem(link)
+    local t0 = ns.LagNow()
+    local v = CheckItem(link)
+    local ms = ns.LagNow() - t0
+    if ms > slowest then slowest = ms end
     return v
 end
 

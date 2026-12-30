@@ -3,7 +3,7 @@
 ## Notes: Finds gear upgrades on the Auction House listed at or near vendor price. Upgrade checks by Pawn, LootOptimizer Forever, Forever Leveling BiS or ItemTree.
 ## Author: ViperXpyro
 ## Version: @project-version@
-## OptionalDeps: !Mechanic, Pawn, LOF, ForeverLevelingBiS, ItemTree, SkillUpForever
+## OptionalDeps: !Mechanic, Pawn, LOF, ForeverLevelingBiS, ItemTree, SkillUpForever, LagLens
 ## SavedVariables: BargainBasementDB
 ## IconTexture: Interface\AddOns\BargainBasement\Media\Icon
 ## X-License: MIT
@@ -11,6 +11,7 @@
 ## X-Website: https://www.curseforge.com/projects/1840874
 
 Core.lua
+LagReport.lua
 Spec.lua
 Upgrade.lua
 Value.lua

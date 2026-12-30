@@ -156,6 +156,7 @@ end
 -- Read SkillUp's list again (on show, on its change notice, and while item names are still loading).
 -- Read SkillUp's list again; rows without listings yet are looked up (all of them when recheck is set).
 function su.Reload(recheck)
+    local t0 = ns.LagNow()
     local rows, why, routes, only, covered = ns.SkillUpRows()
     su.list, su.why, su.routes, su.only, su.covered = rows or {}, why, routes or {}, only, covered
     if su.page and su.page:IsShown() then
@@ -163,6 +164,11 @@ function su.Reload(recheck)
     end
     su.UpdateProfessions()
     su.Refresh()
+    -- LagLens: SkillUp list reloads, including the ones made while its page is hidden.
+    ns.lagSkillupRows = #su.list
+    ns.LagCount("skillupReload", 1)
+    local ms = ns.LagNow() - t0
+    if ns.LagWorst("skillup", ms) then ns.LagMark("skillup reload %.0f ms shown=%s", ms, tostring(su.page and su.page:IsShown() or false)) end
 end
 
 -- The Professions menu: All, or one tracked profession (saved per character).

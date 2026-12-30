@@ -346,6 +346,27 @@ Add("client.events", "Every event Bargain Basement listens for exists", "Client"
     return c.result("All events registered")
 end)
 
+Add("laglens.state", "LagLens report: small and plain", "Client", function()
+    local c = Checker()
+    local s, n, plain = ns.LagProvide(), 0, true
+    for k, v in pairs(s) do
+        n = n + 1
+        local tv = type(v)
+        if type(k) ~= "string" or not (tv == "number" or tv == "boolean" or tv == "string") then plain = false end
+    end
+    c.ok("At most 20 values", n <= 20, n .. " values")
+    c.ok("Only numbers, booleans and short strings", plain)
+    c.ok("Count and Mark helpers exist", ns.LagCount ~= nil and ns.LagMark ~= nil)
+    -- Worst case for a slow recheck: LagLens keeps 60 characters of a mark and 80 of a value.
+    local big = { ms = 9999, n = 99999 }
+    local pass, asks, split = ns.LagRecheckText("info+bag+equip+prov+spec", 15490, 9999, 9999,
+        { ItemTree = big, Pawn = big, FLB = big, LOF = big })
+    c.ok("Recheck mark fits 60 characters", #pass <= 60, #pass .. ": " .. pass)
+    c.ok("Asks mark fits 60 characters", #asks <= 60, #asks .. ": " .. asks)
+    c.ok("Recheck split fits 80 characters", #split <= 80, #split .. ": " .. split)
+    return c.result((LagLens and "LagLens is here: " or "No LagLens (helpers do nothing): ") .. n .. " values")
+end)
+
 Add("client.ah", "Auction House API", "Client", function()
     local c, AH = Checker(), C_AuctionHouse
     c.ok("C_AuctionHouse", AH)

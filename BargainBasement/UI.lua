@@ -146,6 +146,7 @@ function ui.Refresh()
     if ns.RefreshOptions then ns.RefreshOptions() end
     local p = ui.panel
     if not (p and p:IsShown()) then return end
+    ns.LagCount("refresh", 1)
     p.status:SetText(StatusLine())
     if p.warn then p.warn:SetText(WarningLine()) end
     if p.spec and ns.UpdateSpecDropdown then ns.UpdateSpecDropdown(p.spec) end
