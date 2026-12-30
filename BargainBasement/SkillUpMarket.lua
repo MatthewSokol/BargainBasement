@@ -82,7 +82,7 @@ local function Send(itemID)
     C_Timer.After(WAIT, function()
         if market.token == token and market.current == itemID then
             -- No answer: the commodity guess may have been wrong. Ask once more as the other kind.
-            if not m.switched then
+            if not m.switched and not ns.demo then
                 m.switched, m.isCommodity = true, not m.isCommodity
                 ns.Dbg("SkillUp list: no answer for item %d, asking as the other kind", itemID)
                 return Send(itemID)
@@ -94,6 +94,11 @@ local function Send(itemID)
 end
 
 function SendNext()
+    if ns.demo then -- the tour started during a look-up: the rest waits for the real list to come back
+        wipe(market.queue)
+        market.active = false
+        return
+    end
     if market.current or not (AuctionHouseFrame and AuctionHouseFrame:IsShown()) then return end
     if not C_AuctionHouse.IsThrottledMessageSystemReady() then
         market.waiting = true -- resumed on AUCTION_HOUSE_THROTTLED_SYSTEM_READY
@@ -159,6 +164,7 @@ end
 local function OnCommodity(itemID)
     if itemID ~= market.current then return end
     local m = market.byItem[itemID]
+    if not m then return Done(itemID) end -- the tour's made-up listings took its place
     m.isCommodity = true
     local lots, listed = {}, 0
     for i = 1, C_AuctionHouse.GetNumCommoditySearchResults(itemID) do
@@ -177,6 +183,7 @@ local function OnItem(itemKey)
     local itemID = itemKey and itemKey.itemID
     if not itemID or itemID ~= market.current then return end
     local m = market.byItem[itemID]
+    if not m then return Done(itemID) end -- the tour's made-up listings took its place
     m.isCommodity = false
     local lots, listed = {}, 0
     -- One auction's stack: an item that doesn't stack (a recipe) is one per auction even when the AH groups

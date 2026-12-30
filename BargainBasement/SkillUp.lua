@@ -100,6 +100,7 @@ end
 
 -- Track a profession in SkillUp Forever (the Professions menu: you picked one that isn't tracked).
 function ns.SkillUpTrack(skillLine)
+    if ns.DemoBlocked() then return false end -- the tour changes nothing in SkillUp
     local api = ns.SkillUpAPI()
     if not (api and type(api.SetTracked) == "function") then
         ns.Print("Track it in SkillUp Forever (Professions window, SkillUp tab, Track).")
