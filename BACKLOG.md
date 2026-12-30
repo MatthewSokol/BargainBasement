@@ -12,10 +12,10 @@ Work to pick from. One line per item: `- [ ] **Title:** what and why (source; le
 - [ ] P3 **Listing audit: be found for "auction house upgrades"** #listing-audit: 110 downloads and not in CurseForge's top 20 for that search, where 20+ addons have "Auction House Upgrades" in their names. Lead with the real difference, cheap (near vendor price) upgrades (CurseForge SEO audit, 2026-12-21; patch). Plan, in order:
   - [ ] P3 1 Repo, one PR (code: TOC only; level patch): `## Title: Bargain Basement: Cheap AH Gear Upgrades` (40 chars) and the same name in README and docs/listing.md; `## Notes:` = the new summary below; add `## Category: Auctions` plus the localized `## Category-xxXX` lines (wow-mod-seo); rerun `feature-status.js --write` and `tools/cf-description.js`; lint with wow-mod-seo's listing lint. The slug stays `bargain-basement`. Ships in the next candidate
   - [ ] P3 2 Summary (≈115 chars, one sentence): "Finds gear upgrades on the Auction House listed at or near vendor price, judged by Pawn or your leveling BiS list." The SkillUp reagent shopping moves into the description
-  - [ ] P3 3 Description: paste the regenerated docs/curseforge-description.md (its Feature status is current on main since 1.2.0; the live page isn't); add a "More by ViperXpyro" footer linking TipTrim and Standing Orders
+  - [ ] P3 3 Description: the live page got the 1.2.0 text on 2026-12-19 (docs/curseforge-audit.md), so only the SkillUp wording and the footer change: add a "More by ViperXpyro" footer linking TipTrim and Standing Orders
   - [ ] P3 4 Gallery: keep the best 6 of the 9 images (pick with the #screenshot-retake list: drop the ones waiting for a retake first)
   - [ ] P3 5 CurseForge name, summary, description and gallery go through the user's approval checklist page (back up, one mod, validate after, docs/curseforge-audit.md), together with the relations (LagLens etc.) if #50 is merged by then
-  - [ ] P4 6 GitHub topics `auction-economy`, `wow-forever` (repo is private: only matters if it goes public)
+  - [ ] P4 6 GitHub topics `auction-economy`, `wow-forever` (the repo is public since 2026-12-20 and has no topics)
   - [ ] P4 7 Later: list on Wago and WoWInterface (not there yet)
 
 ## Next
