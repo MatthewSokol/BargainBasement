@@ -528,6 +528,35 @@ Add("logic.skillupAsk", "SkillUp list: SkillUp is asked only while it's idle", "
     return c.result("asked only while idle")
 end)
 
+Add("logic.skillupRecipe", "SkillUp list: a recipe scroll has a price limit", "Logic", function()
+    local c = Checker()
+    local RECIPE, SCROLL = (Enum and Enum.ItemClass and Enum.ItemClass.Recipe) or 9, 10321
+    if select(6, ((C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant)(SCROLL)) ~= RECIPE
+        or (((C_Item and C_Item.GetItemCount) or GetItemCount)(SCROLL, true) or 0) > 0 then
+        c.warn("Test scroll", "not a recipe on this client, or you hold it")
+        return c.result("skipped")
+    end
+    -- A stand-in answer in SkillUp's shape: it calls the scroll a "train" step (never asks SkillUp).
+    local api, ask = ns.SkillUpAPI, ns.SkillUpAsk
+    ns.SkillUpAPI = function() return { IsTracked = function() return true end } end
+    ns.SkillUpAsk = function() return { { name = "Tailoring", skillLineID = 197,
+        steps = { { kind = "train", itemID = SCROLL, cost = 5000 } } } } end
+    local ok, rows = pcall(ns.SkillUpRecipeRows)
+    ns.SkillUpAPI, ns.SkillUpAsk = api, ask
+    c.ok("Ran", ok, tostring(rows))
+    local r = ok and rows[1]
+    c.eq("SkillUp's price", r and r.price, 5000)
+    c.eq("Limit: its price + your margin", r and ns.SkillUpRowCap(r, true), ns.SkillUpCap(5000, tonumber(ns.DB("skillupMargin")) or 10))
+    local market, was = ns.skillupMarket, ns.skillupMarket.byItem[SCROLL]
+    market.byItem[SCROLL] = { isCommodity = false, listed = 1, lots = { { per = 2000000, qty = 1, stack = 1 } } }
+    local ok2, q = pcall(ns.SkillUpQuote, r or {}, true)
+    local _, shared = ns.SkillUpLivePrices({ r })
+    market.byItem[SCROLL] = was
+    c.eq("Listed far above it: none to buy", ok2 and q and q.units, 0)
+    c.eq("Its live price isn't handed to SkillUp", shared, 0)
+    return c.result("limited to SkillUp's price + your margin")
+end)
+
 Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", "Logic", function()
     local c = Checker()
     -- A made-up list in the shape SkillUp Forever's API returns (never asks SkillUp, never searches).
