@@ -412,6 +412,10 @@ Add("client.items", "Item, tooltip and list API", "Client", function()
     c.ok("GetContainerNumSlots (bag check)", (C and C.GetContainerNumSlots) or GetContainerNumSlots)
     c.ok("GetContainerNumFreeSlots (bag type)", (C and C.GetContainerNumFreeSlots) or GetContainerNumFreeSlots)
     if type(CONTAINER_SLOTS) ~= "string" then c.warn("CONTAINER_SLOTS", "missing: assuming \"%d Slot %s\"") end
+    local P = C_AddOnProfiler
+    if not (P and P.GetAddOnMetric and Enum and Enum.AddOnProfilerMetric) or (P.IsEnabled and not P.IsEnabled()) then
+        c.warn("C_AddOnProfiler", "missing or off: the SkillUp list waits until SkillUp Forever has been quiet for 90 seconds")
+    end
     if not (C_TooltipInfo and C_TooltipInfo.GetHyperlink) then
         c.warn("C_TooltipInfo.GetHyperlink", "missing: class / armor skill checks are left to the upgrade addon")
     end
@@ -488,6 +492,40 @@ Add("logic.skillupHidden", "SkillUp list: no reload while its page is hidden", "
     c.eq("Hidden: SkillUp's list not read", calls, 0)
     c.eq("Hidden: one skip counted", (su.skips or 0) - skips, 1)
     return c.result("hidden reloads skipped")
+end)
+
+Add("logic.skillupAsk", "SkillUp list: SkillUp is asked only while it's idle", "Logic", function()
+    local c, ask = Checker(), ns.skillupAsk
+    if ns.demo then return c.result("the demo never asks") end
+    -- A stand-in SkillUp (never the real one); its real answers are put back after.
+    local kept, api, idle = {}, ns.SkillUpAPI, ns.SkillUpIdle
+    for k, v in pairs(ask) do kept[k] = v end
+    local calls, busy = 0, true
+    local ok, err = pcall(function()
+        ask.answers, ask.why, ask.stale, ask.notBefore, ask.held, ask.got, ask.subscribed = {}, {}, {}, {}, {}, {}, true
+        ns.SkillUpIdle = function() return not busy end
+        ns.SkillUpAPI = function() return { ShoppingList = function()
+            calls = calls + 1
+            return { { profession = "Tailoring", skillLine = 197, items = { { itemID = 2589, need = 8, missing = 8 } } } }
+        end } end
+        local none, _, why = ns.SkillUpAsk("ShoppingList")
+        c.ok("Busy: not asked", none == nil and why == "loading" and calls == 0, calls .. " calls")
+        busy = false
+        c.ok("Idle: asked once", ns.SkillUpAsk("ShoppingList") and ns.SkillUpAsk("ShoppingList") and calls == 1, calls .. " calls")
+        busy, ask.stale.ShoppingList = true, true
+        local last, before = ns.SkillUpAsk("ShoppingList")
+        c.ok("Busy after a change: its last answer, marked", last and before and calls == 1, calls .. " calls")
+        ask.held[2589] = (ask.held[2589] or 0) - 3
+        c.eq("What your bags gained since", ns.SkillUpGained(2589), 3)
+        busy, ask.notBefore.ShoppingList = false, GetTime() + 60
+        ns.SkillUpAsk("ShoppingList")
+        c.ok("Not asked again right after a slow answer", calls == 1 and ns.SkillUpPaused(), calls .. " calls")
+    end)
+    wipe(ask)
+    for k, v in pairs(kept) do ask[k] = v end
+    ns.SkillUpAPI, ns.SkillUpIdle = api, idle
+    c.ok("Ran", ok, tostring(err))
+    return c.result("asked only while idle")
 end)
 
 Add("logic.skillup", "SkillUp list: rows from SkillUp Forever's shopping list", "Logic", function()
