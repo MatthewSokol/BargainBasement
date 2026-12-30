@@ -5,8 +5,8 @@ at 2068543 (1.2.0).
 
 ## Evidence
 LagLens session 4, snapshots #81-#82, no errors. #82 charged Bargain Basement 104.76 ms in one frame (3 AH frames of
-50-143 ms in all), after its own browse had ended: last page 23:00:45, look-ups of 60 of 1,549 candidates from
-23:00:50, #82 at 23:01:36. Browse paging is ruled out (OnBrowseResults ignores results once `scan.done`), so the cost
+50-143 ms in all), after its own browse had ended: last page 51 s before #82, look-ups of 60 of 1,549 candidates from
+46 s before it. Browse paging is ruled out (OnBrowseResults ignores results once `scan.done`), so the cost
 is in Bargain Basement's own C_Timer callbacks. Candidates:
 1. **Recheck** (Scan.lua:193-209): `ns.CheckItem` (Upgrade.lua:369-391) for every qualifying entry in one frame; run
    by the 1 s ticker (Scan.lua:515) and GET_ITEM_INFO_RECEIVED (0.5 s queue, Scan.lua:505-506; 172 events in #82's

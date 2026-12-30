@@ -2,7 +2,7 @@
 
 WoW **Forever** addon (interface 16001, modern auction house API): finds gear upgrades on the AH at or near
 vendor price. The addon lives in `BargainBasement/`; `README.md` documents its features. Its AH scanning
-follows VendorFlip's patterns (`C:\Users\Matt\code\VendorFlip`).
+follows VendorFlip's patterns.
 
 ## Workflow
 
