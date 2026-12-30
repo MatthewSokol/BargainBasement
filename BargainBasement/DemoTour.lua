@@ -168,7 +168,9 @@ local function ShowSkillUpPage()
     HideOptions()
     if not SkillUpThere() then return end
     if AHOpen() then
+        local shown = _G.BargainBasementSkillUpFrame and _G.BargainBasementSkillUpFrame:IsShown()
         ns.ShowSkillUp()
+        if shown then ns.skillup.Reload(true) end -- open since before the tour: its real rows go
     else
         if _G.BargainBasementFrame then _G.BargainBasementFrame:Hide() end
         ns.EnsureSkillUpPage():Show()

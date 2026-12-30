@@ -18,7 +18,10 @@ local function Reset()
 end
 
 local function Recheck(itemID)
-    if ns.skillupMarket and ns.SkillUpCheckPrices then ns.SkillUpCheckPrices({ { itemID = itemID } }) end
+    if not (ns.skillupMarket and ns.SkillUpCheckPrices) then return end
+    ns.SkillUpCheckPrices({ { itemID = itemID } }) -- that empties the queue: the rows still without a price go back in
+    local su = ns.skillup
+    if su and su.page and su.page:IsShown() then ns.SkillUpCheckNew(su.list, su.openedAt) end
 end
 
 local function Timeout(phase, itemID)
@@ -51,7 +54,10 @@ local function Name(itemID) return (ns.GetItemInfo(itemID)) or ("item " .. itemI
 -- still shows the AH's price before the Confirm click buys.
 function ns.SkillUpBuy(r)
     if ns.DemoBlocked() then return end
-    if not r then return ns.Print("Nothing on the SkillUp list to buy right now.") end
+    if not r then
+        return ns.Print(ns.skillup.why == "loading" and "SkillUp Forever is still planning: there's no list yet."
+            or "Nothing on the SkillUp list to buy right now.")
+    end
     if sb.phase == "confirm" and sb.itemID == r.itemID then
         sb.phase = "buying"
         ns.Dbg("SkillUp list: confirming %d x item %d", sb.qty, r.itemID)

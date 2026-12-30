@@ -153,20 +153,19 @@ function ns.SkillUpNext()
     end
 end
 
--- Read SkillUp's list again (on show, on its change notice, and while item names are still loading).
--- Read SkillUp's list again; rows without listings yet are looked up (all of them when recheck is set).
+-- Build the rows again from SkillUp's list: its last one while it's planning (SkillUpAsk.lua), then once more when it's
+-- done. Rows without listings from this visit are looked up (all of them when recheck is set).
 function su.Reload(recheck)
-    -- Hidden page: skip. SkillUp Forever's change notices (every zone crossing), bag updates and option
-    -- toggles would otherwise re-plan its whole list in one frame while nobody looks; OnShow reloads.
+    -- Hidden page: skip, nobody looks (bag updates, option toggles); OnShow reloads.
     if not (su.page and su.page:IsShown()) then
         su.skips = (su.skips or 0) + 1
         ns.LagCount("skillupSkip", 1)
         return
     end
     local t0 = ns.LagNow()
-    local rows, why, routes, only, covered = ns.SkillUpRows()
-    su.list, su.why, su.routes, su.only, su.covered = rows or {}, why, routes or {}, only, covered
-    if recheck then ns.SkillUpCheckPrices(su.list) else ns.SkillUpCheckNew(su.list) end
+    local rows, why, routes, only, covered, outdated = ns.SkillUpRows()
+    su.list, su.why, su.routes, su.only, su.covered, su.outdated = rows or {}, why, routes or {}, only, covered, outdated
+    if recheck then ns.SkillUpCheckPrices(su.list) else ns.SkillUpCheckNew(su.list, su.openedAt) end
     su.UpdateProfessions()
     su.Refresh()
     -- LagLens: SkillUp list reloads (only while its page is shown; hidden ones count as skillupSkip).
@@ -174,11 +173,24 @@ function su.Reload(recheck)
     ns.LagCount("skillupReload", 1)
     local ms = ns.LagNow() - t0
     if ns.LagWorst("skillup", ms) then ns.LagMark("skillup reload %.0f ms", ms) end
+    ns.SkillUpWhenIdle()
+end
+
+-- SkillUp changed: mark the list as from before, and read it again once SkillUp is idle. gone: some of its rows go now.
+-- (SkillUp never counts as idle right after a change: this reload only builds the rows from its last answer.) Rows still
+-- without a price are looked up again.
+function su.Outdated(gone)
+    if ns.demo or not su.page then return end
+    if not su.page:IsShown() then return ns.LagCount("skillupSkip", 1) end
+    local build = gone or not su.outdated
+    if su.why then build = ns.skillupAsk.answers.ShoppingList end -- a page that waits: is there an answer to show by now?
+    if build then su.Reload() else ns.SkillUpCheckNew(su.list, su.openedAt) end
+    ns.SkillUpWhenIdle()
 end
 
 -- The Professions menu: All, or one tracked profession (saved per character).
 local function ProfessionText()
-    if not su.only then return "Professions: All" end
+    if not su.only then return su.why == "loading" and ns.SkillUpChoice() and "Profession: loading..." or "Professions: All" end
     for _, r in ipairs(su.routes or {}) do
         if r.skillLine == su.only then return "Profession: " .. r.name end
     end
@@ -188,7 +200,7 @@ end
 function su.UpdateProfessions()
     local dd = su.page and su.page.professions
     if not (dd and dd.GenerateMenu) then return end
-    local text = ProfessionText() .. "#" .. #(su.routes or {})
+    local text = ProfessionText() .. "#" .. #(su.routes or {}) .. (ns.skillupAsk.answers.Professions and "+" or "")
     if text ~= dd.bbText then dd.bbText = text; dd:GenerateMenu() end
 end
 
@@ -236,10 +248,15 @@ function su.Refresh()
         if not hide then list[#list + 1] = r end
     end
     su.shown = list
-    if su.why == "loading" then p.status:SetText("SkillUp Forever is still planning; this fills in a moment.")
+    if su.why == "loading" then p.status:SetText("SkillUp Forever is still planning. Re-check reads it now, but can stop the game for seconds.")
     elseif su.why then p.status:SetText("|cffff8040" .. su.why .. "|r")
     elseif #list == 0 and #(su.routes or {}) == 0 then
         p.status:SetText("Track a route in SkillUp Forever (Professions window, SkillUp tab, Track) to shop for it here.")
+    elseif su.outdated then
+        p.status:SetText((#list > 0 and #list .. " reagents. " or "") .. "|cffffd200" .. (ns.SkillUpPaused()
+            and "SkillUp's plan has changed. Re-check reads it, but can stop the game for a few seconds."
+            or "SkillUp Forever is updating its plan; this list follows when it's done.")
+            .. (su.noLimit and " Prices without your limit." or "") .. "|r")
     elseif #list == 0 then
         local c, parts = su.covered or {}, {}
         if (c.alts or 0) > 0 then parts[#parts + 1] = c.alts .. " held by your alts (Options: Count what your alts hold)" end
@@ -303,6 +320,7 @@ function su.Refresh()
         if nxt then
             text = (confirm and "Confirm: " or "Buy next: ") .. ((ns.GetItemInfo(nxt.itemID)) or ("item " .. nxt.itemID))
                 .. (confirm and (" (" .. ns.SkillUpConfirmText() .. ")") or "")
+        elseif su.why then text = su.why == "loading" and "Waiting for SkillUp Forever..." or "No shopping list"
         elseif #list == 0 then text = "Nothing on the shopping list"
         elseif checking > 0 then text = "Checking prices..."
         else
@@ -392,11 +410,16 @@ local function CreatePage()
     check:SetSize(110, 20)
     check:SetPoint("TOPRIGHT", -12, -22)
     check:SetText("Re-check")
-    check:SetScript("OnClick", function() su.Reload(true) end)
+    check:SetScript("OnClick", function()
+        -- You asked: read SkillUp again even if that was slow last time, and while there's no list even if it's busy.
+        wipe(ns.skillupAsk.notBefore)
+        ns.skillupAsk.now = su.why == "loading"
+        su.Reload(true)
+    end)
     check:SetScript("OnEnter", function(b)
         GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
         GameTooltip:SetText("Re-check")
-        GameTooltip:AddLine("Reads SkillUp Forever's shopping list again and looks up every reagent's price (one search each). Opening the page does this too; the list also follows SkillUp's changes and your bags by itself.", 1, 1, 1, true)
+        GameTooltip:AddLine("Looks up every reagent's price again (one search each). Opening the page does this too. The list follows your bags and SkillUp Forever's changes by itself, a few seconds after SkillUp is done planning.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     check:SetScript("OnLeave", GameTooltip_Hide)
@@ -449,7 +472,7 @@ local function CreatePage()
     rp:SetScript("OnLeave", GameTooltip_Hide)
     rp:Hide()
     p.replan = rp
-    p:SetScript("OnShow", function() su.Reload(true) end)
+    p:SetScript("OnShow", function() su.openedAt = GetTime(); su.Reload(true) end)
     p:SetScript("OnHide", function() su.noLimit = false end)
     su.page = p
 end
@@ -460,7 +483,6 @@ function ns.CreateSkillUpTab()
     if not su.page then CreatePage() end
     ns.AddSideTab(su.page, { name = "BargainBasementSkillUpSideTab", tooltip = "Bargain Basement: SkillUp list",
         icon = ns.AddonIcon("SkillUpForever") or SKILLUP_ICON })
-    ns.SkillUpWatch(su.Reload)
 end
 
 -- The page without the AH (the demo shows it on its own), made once.

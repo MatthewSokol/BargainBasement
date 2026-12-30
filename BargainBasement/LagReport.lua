@@ -69,6 +69,8 @@ function ns.LagProvide()
     Worst(out, "page", "pageWorst")
     Worst(out, "skillup", "skillupWorst")
     out.skillupRows = ns.lagSkillupRows
+    local ask = ns.skillupAsk -- the longest SkillUp took to answer us since the login
+    out.skillupAskMaxMs = ask.slowest and math.floor(ask.slowest + 0.5)
     return out
 end
 
