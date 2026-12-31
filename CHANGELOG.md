@@ -8,6 +8,9 @@
   ended, and any check or reload that took 20 ms or more. Nothing changes without LagLens.
 
 ### Fixed
+- **No upgrades found with Pawn:** when Pawn judged the upgrades (Auto picks it when ItemTree isn't installed), every
+  check waited forever with "Pawn is starting". Pawn is now asked properly. With ItemTree, the % of an upgrade can now
+  come from Pawn too, as it was meant to, so some percentages and the order of the list may change.
 - **Freezes on flights with SkillUp Forever:** after an Auction House visit, the hidden SkillUp list was rebuilt on
   every zone crossing, sometimes freezing the game for a third of a second. It now waits until you open the list.
 - **Freezes when opening the SkillUp list:** with a long route tracked, opening the list at the Auction House could
