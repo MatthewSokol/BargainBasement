@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (1.2.0): **4 changes, 17 rows**. 1.2.0 shipped on the user's go-ahead before its rows were played; its 23 [beta]/[release] rows moved to [backlog] and are queued in Mod Todo.
+**Waiting since the last release** (1.2.0): **5 changes, 20 rows**. 1.2.0 shipped on the user's go-ahead before its rows were played; its 23 [beta]/[release] rows moved to [backlog] and are queued in Mod Todo.
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -42,7 +42,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 2 / 74</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 2 / 77</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 8</summary>
@@ -59,7 +59,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 2 / 65</summary>
+<summary><b>2.2 Changes since the last release</b> · 2 / 68</summary>
 
 <details open>
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 2 / 6</summary>
@@ -135,7 +135,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 <summary><b>2.2.30 SkillUp list: Professions menu, Re-check, without-limit rescan, settings cog (#30)</b> · 0 / 6</summary>
 
 - [ ] 2.2.30.1 [backlog] [P3] With two tracked professions: the Professions menu lists All and each one; picking one shows only its reagents (and recipe scrolls), All shows both; the choice is kept after /reload (was [release]; not played before 1.2.0, moved to the testing backlog)
-- [ ] 2.2.30.2 [backlog] [P4] Re-check looks every price up (and, while the list says "still planning", reads SkillUp's list too, which can freeze the game); switching profession prices the new rows without a click
+- [ ] 2.2.30.2 [backlog] [P4] Re-check looks every price up (it's off while the list says "still planning"); switching profession prices the new rows without a click
 - [ ] 2.2.30.3 [backlog] [P4] Taking reagents from the mail updates the open list within a second or two, crafting with them within about a minute; no Re-check needed
 - [ ] 2.2.30.4 [backlog] [P3] (first untick "Share live prices with SkillUp Forever", `/reload`, and don't press Re-plan: see BACKLOG "the limit follows the AH price") With `/basement margin 0` and reagents listed above SkillUp's price: Buy next says "N items found above your limit" (never just "nothing to buy"); "Rescan without limit" appears, and after it the rows show what the rest costs and Buy works (Confirm still shows the AH's price); "Back to your limit" returns; when your limit covers the whole list the button isn't there (was [release]; not played before 1.2.0, moved to the testing backlog)
 - [ ] 2.2.30.6 [backlog] [P4] (first untick "Share live prices with SkillUp Forever", `/reload`, and don't press Re-plan: see BACKLOG "the limit follows the AH price") "vs plan" shows +/- against SkillUp's price for the buyable units (red dearer, green cheaper, a stronger colour at 25%+); the tooltip gives the percentage
@@ -211,10 +211,10 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 
 Restart the game completely after installing (new file). Use a character with a long route tracked in SkillUp Forever, and no long route in a profession it doesn't track.
 
-- [ ] 2.2.52.1 [beta] [P1] Two or three minutes after login, open the AH, let a price scan run, and open the SkillUp list during it or right after: no freeze, and the rows come by themselves within about a minute after the scan. Don't press Re-check while it says "still planning"
+- [ ] 2.2.52.1 [beta] [P1] Two or three minutes after login, open the AH, let a price scan run, and open the SkillUp list during it or right after: no freeze, and the rows come by themselves within about a minute after the scan. Don't press Read now
 - [ ] 2.2.52.2 [beta] [P1] Buy one reagent and keep the list open for a minute: no freeze, the row drops by what you bought, the other rows get their prices
 - [ ] 2.2.52.3 [beta] [P1] Press Re-plan: the old rows go at once, the new list comes within about a minute, no freeze
-- [ ] 2.2.52.4 [release] [P2] A LagLens snapshot after 2.2.52.1-3 (no gear scan that session): Bargain Basement's count of frames over 100 ms is 0 and `skillupAskMaxMs` is under 100
+- [ ] 2.2.52.4 [release] [P2] A LagLens snapshot after 2.2.52.1-3 (no gear scan that session): Bargain Basement's count of frames over 100 ms is 0 `skillupAskMaxMs` is under 100, and there's no `skillupForced` (Read now wasn't pressed)
 - [ ] 2.2.52.5 [release] [P2] Once the "updating its plan" note is gone, the reagents SkillUp Forever plans to buy on the AH and their Missing counts match its own shopping list, less what your alts hold and what's still in the mail (vendor and gathered ones show only when the AH is cheap enough; scrolls come on top)
 - [ ] 2.2.52.6 [release] [P2] `/basement test` passes "SkillUp list: SkillUp is asked only while it's idle" `auto validated`
 
@@ -227,6 +227,15 @@ Restart the game completely after installing (new file). Use a character with a 
 - [ ] 2.2.53.2 [beta] [P1] `/basement test` passes "SkillUp list: a recipe scroll has a price limit", with no "Test scroll" note `auto validated`
 - [ ] 2.2.53.3 [backlog] [P3] At the AH, with a profession SkillUp Forever doesn't track: open the SkillUp list and wait for its rows, then `/basement demo skillup`. Picking the entry marked "not tracked" says "Not in the demo", and SkillUp Forever still doesn't track it afterwards
 - [ ] 2.2.53.4 [backlog] [P3] Starting the tour while the SkillUp list still says "checking..." gives no Lua error
+
+</details>
+
+<details open>
+<summary><b>2.2.54 SkillUp list: Re-check waits for the first list (#54)</b> · 0 / 3</summary>
+
+- [ ] 2.2.54.1 [beta] [P2] Open the AH and the SkillUp list within a minute or two of a login, with a long route tracked: while it says "still planning", Re-check is greyed out, its tooltip says why, and the seconds count up. The list then comes by itself, without a freeze, and Re-check works again
+- [ ] 2.2.54.2 [release] [P2] A LagLens snapshot after that shows `skillupWaitS`, `skillupAskMaxMs` under 100 and no `skillupForced`
+- [ ] 2.2.54.3 [backlog] [P4] After 30 seconds without a list the button says "Read now", and its tooltip warns that the game stops. Pressing it brings the list after one freeze of a few seconds, and the button says Re-check again
 
 </details>
 
