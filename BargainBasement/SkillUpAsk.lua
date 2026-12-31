@@ -14,7 +14,8 @@ local SLOW = 100   -- a slower answer (a route SkillUp hadn't planned ahead): N 
 -- By question ("ShoppingList", "Professions"): SkillUp's last answer or why there's none, whether it's from before its
 -- last change notice, and when it may be asked again after a slow answer.
 -- held[itemID]: what your bags and bank hold; got[itemID]: how many arrived since it made the shopping list.
--- now: read the shopping list once even though SkillUp is busy (Re-check while there's no list).
+-- now: read the shopping list once even though SkillUp is busy (Read now, after a long wait without a list).
+-- since: when we started to wait for the first list of this visit; lastWait: how long that took last time.
 local ask = { answers = {}, why = {}, stale = {}, notBefore = {}, held = {}, got = {}, reportedAt = 0 }
 ns.skillupAsk = ask
 
@@ -60,13 +61,15 @@ function ns.SkillUpAsk(call, arg)
     local idle, now = ns.SkillUpIdle(), call == "ShoppingList" and ask.now
     if now then ask.now = nil end
     if Due(call, true) and (idle or now) then
+        if call == "ShoppingList" and ask.since and idle then ask.lastWait = GetTime() - ask.since end
         local t0 = ns.LagNow()
         local ok, answer, reason = pcall(api[call], arg)
         local ms = ns.LagNow() - t0
         if not ok then answer, reason = nil, "SkillUp Forever's shopping list failed" end
         local wait = idle and ms > SLOW and ms or call == "Professions" and not answer and 60 -- (no answer: in a minute)
         ask.notBefore[call] = wait and GetTime() + wait or nil
-        if idle then ask.slowest = math.max(ask.slowest or 0, ms) end -- for LagLens (LagReport.lua)
+        if idle then ask.slowest = math.max(ask.slowest or 0, ms) -- for LagLens (LagReport.lua)
+        else ask.forced, ask.forcedMs = (ask.forced or 0) + 1, math.max(ask.forcedMs or 0, ms) end
         ask.answers[call], ask.why[call], ask.stale[call] = answer, reason, nil
         if answer and call == "ShoppingList" then Remember(answer) end
     end
@@ -74,6 +77,9 @@ function ns.SkillUpAsk(call, arg)
     if answer == nil then return nil, false, ask.why[call] or "loading" end
     return answer, ask.stale[call] == true
 end
+
+-- Seconds we've waited for the first list of this visit.
+function ns.SkillUpWaited() return ask.since and GetTime() - ask.since or 0 end
 
 -- What arrived in your bags and bank since SkillUp made its list (mail taken): a list from before doesn't know it yet.
 -- Added up as it comes: used on the route since, it still counts, because the route needs that much less now.
@@ -96,7 +102,7 @@ function ns.SkillUpWhenIdle()
     waiting = true
     C_Timer.After(ask.why.ShoppingList and 5 or 1, function()
         waiting = false
-        if su.page:IsShown() and ns.SkillUpIdle() then su.Reload() end
+        if su.page:IsShown() and ns.SkillUpIdle() then su.Reload() else su.ShowWait() end
         ns.SkillUpWhenIdle()
     end)
 end
@@ -120,6 +126,7 @@ end
 -- Nothing SkillUp has answered so far counts any more.
 function ns.SkillUpForget()
     for _, t in ipairs({ ask.answers, ask.why, ask.stale, ask.notBefore }) do wipe(t) end
+    ask.since = nil
 end
 
 -- SkillUp's change notices. Tried again when the AH opens: its API can come after our PLAYER_LOGIN.
