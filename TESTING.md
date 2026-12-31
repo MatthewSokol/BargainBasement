@@ -4,7 +4,7 @@ A standing checklist, like a CI pipeline: each stage is a gate, and nothing ship
 on the **same build**. Each unit of work adds its own group under 2.2 when it starts, so it always holds
 everything the next release needs tested. To tick items, open a GitHub issue with this list as its body.
 
-**Waiting since the last release** (1.2.0): **5 changes, 20 rows**. 1.2.0 shipped on the user's go-ahead before its rows were played; its 23 [beta]/[release] rows moved to [backlog] and are queued in Mod Todo.
+**Waiting since the last release** (1.2.0): **6 changes, 24 rows**. 1.2.0 shipped on the user's go-ahead before its rows were played; its 23 [beta]/[release] rows moved to [backlog] and are queued in Mod Todo.
 
 **Build under test:** `<commit>` (`git describe --tags`), stamped `<date>`. A fix sends the build back to
 stage 1: restamp it, untick stage 1, the smoke rows and every row the fix touches.
@@ -42,7 +42,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2 Stage 2: in game (_forever_)</b> · 2 / 77</summary>
+<summary><b>2 Stage 2: in game (_forever_)</b> · 2 / 81</summary>
 
 <details open>
 <summary><b>2.1 Smoke</b> · 0 / 8</summary>
@@ -59,7 +59,7 @@ Test environments use wow-mod-dev's `wow-env.js` and need the game closed.
 </details>
 
 <details open>
-<summary><b>2.2 Changes since the last release</b> · 2 / 68</summary>
+<summary><b>2.2 Changes since the last release</b> · 2 / 72</summary>
 
 <details open>
 <summary><b>2.2.1 Bargain Basement as an AH side tab (#15)</b> · 2 / 6</summary>
@@ -236,6 +236,16 @@ Restart the game completely after installing (new file). Use a character with a 
 - [ ] 2.2.54.1 [beta] [P2] Open the AH and the SkillUp list within a minute or two of a login, with a long route tracked: while it says "still planning", Re-check is greyed out, its tooltip says why, and the seconds count up. The list then comes by itself, without a freeze, and Re-check works again
 - [ ] 2.2.54.2 [release] [P2] A LagLens snapshot after that shows `skillupWaitS`, `skillupAskMaxMs` under 100 and no `skillupForced`
 - [ ] 2.2.54.3 [backlog] [P4] After 30 seconds without a list the button says "Read now", and its tooltip warns that the game stops. Pressing it brings the list after one freeze of a few seconds, and the button says Re-check again
+
+</details>
+
+<details open>
+<summary><b>2.2.55 Pawn as the upgrade addon (#55)</b> · 0 / 4</summary>
+
+- [ ] 2.2.55.1 [beta] [P1] `/basement provider pawn`, then Scan at the AH: the checks finish, nothing stays at "Pawn is starting", and the listed items have Pawn's green arrow in their tooltip or bag. Then `/basement provider auto`
+- [ ] 2.2.55.2 [beta] [P1] `/basement test` passes "Pawn: asked once it's ready, and its answer is used" `auto validated`
+- [ ] 2.2.55.3 [release] [P2] With ItemTree judging and Pawn installed, Scan: upgrades show a %, now mostly Pawn's, and the game runs about as smoothly as before during the checks
+- [ ] 2.2.55.4 [release] [P2] A LagLens snapshot after 2.2.55.1 or 2.2.55.3 shows the time spent asking Pawn: sent to Perf Tuning
 
 </details>
 

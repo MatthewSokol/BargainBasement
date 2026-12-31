@@ -255,6 +255,29 @@ Add("logic.pricecap", "Price cap: vendor x mult + plus", "Logic", function()
     return c.result("Caps come out as set")
 end)
 
+Add("logic.pawn", "Pawn: asked once it's ready, and its answer is used", "Logic", function()
+    local c, ready, info = Checker(), false, nil
+    -- A stand-in with only what Pawn shows other addons (never the real one, and no PawnIsInitialized).
+    local G = { PawnIsReady = function() return ready end, PawnGetItemData = function(link) return { Link = link } end,
+        PawnIsItemAnUpgrade = function() return info end }
+    local scales = ns.PawnSpecScales
+    ns.PawnSpecScales = function() return nil end
+    local ok, err = pcall(function()
+        c.eq("Starting: wait", ns.AskPawn("item:1", G).status, "pending")
+        ready = true
+        c.eq("Ready, no upgrade", ns.AskPawn("item:1", G).status, "no")
+        info = { { ScaleName = "a", LocalizedScaleName = "A", PercentUpgrade = 0.25 } }
+        local v = ns.AskPawn("item:1", G)
+        c.eq("Ready, an upgrade", v.status, "upgrade")
+        c.eq("Its size in %", v.pct, 25)
+        G.PawnIsReady = nil
+        c.eq("A Pawn without PawnIsReady is asked", ns.AskPawn("item:1", G).status, "upgrade")
+    end)
+    ns.PawnSpecScales = scales
+    c.ok("Ran", ok, tostring(err))
+    return c.result("Pawn's verdict and % come through")
+end)
+
 Add("logic.level", "Level requirement and levels ahead", "Logic", function()
     local c, L = Checker(), ns.LevelBlock
     c.eq("same level", L(20, 20, 0), nil)
@@ -435,7 +458,8 @@ Add("integration.provider", "Upgrade check addon (Pawn, LootOptimizer Forever, F
         c.ok("Pawn: PawnGetItemData", type(_G.PawnGetItemData) == "function")
         c.ok("Pawn: PawnIsItemAnUpgrade", type(_G.PawnIsItemAnUpgrade) == "function")
         -- Pawn finishes starting a few seconds after login, sometimes after the login self-test: not a failure.
-        if not _G.PawnIsInitialized then c.warn("Pawn initialized", "not yet (still starting; checks wait for it)") end
+        if type(_G.PawnIsReady) ~= "function" then c.warn("Pawn: PawnIsReady", "missing: Pawn is asked without knowing if it's ready")
+        elseif not PawnIsReady() then c.warn("Pawn ready", "not yet (still starting; checks wait for it)") end
     end
     if _G.LOF then
         local U = LOF.Resolver and LOF.Resolver.Upgrade

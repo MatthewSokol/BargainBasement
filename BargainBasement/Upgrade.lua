@@ -198,13 +198,16 @@ end
 -- Pawn: the same test as its green bag arrow (an upgrade for a visible scale, or an item level upgrade
 -- when Pawn shows those), plus how big it is. When Pawn shows a scale made for your spec (Spec.lua), only
 -- those scales' results count, so a tank scale left on doesn't list tank gear for a damage spec.
-local function AskPawn(link)
-    if not _G.PawnIsInitialized then return { status = "pending", why = "Pawn is starting" } end
-    local ok, item = pcall(PawnGetItemData, link)
+-- G: where Pawn's functions are (_G; the self-test hands in its own).
+local function AskPawn(link, G)
+    G = G or _G
+    -- Its PawnIsInitialized is a local of Pawn.lua: only PawnIsReady tells other addons.
+    if type(G.PawnIsReady) == "function" and not G.PawnIsReady() then return { status = "pending", why = "Pawn is starting" } end
+    local ok, item = pcall(G.PawnGetItemData, link)
     if not ok then return { status = "pending", why = "Pawn error" } end
     if not item then return { status = "no", why = "no stats" } end
     if not item.Link then return { status = "pending", why = "item stats loading" } end
-    local ok2, info, ilvl = pcall(PawnIsItemAnUpgrade, item)
+    local ok2, info, ilvl = pcall(G.PawnIsItemAnUpgrade, item)
     if not ok2 then return { status = "pending", why = "Pawn error" } end
     local only = ns.PawnSpecScales and ns.PawnSpecScales((ns.CurrentSpec()))
     if only and info then
@@ -229,6 +232,7 @@ local function AskPawn(link)
     if not info and ilvl then v.ilvl = ilvl end
     return v
 end
+ns.AskPawn = AskPawn -- for the self-test
 
 -- LOF: its Upgrade Advisor's tooltip verdict for this link (stat weights for your spec).
 local function AskLOF(link)
