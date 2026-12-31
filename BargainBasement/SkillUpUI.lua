@@ -239,6 +239,24 @@ local function CreateProfessions(p)
     return dd
 end
 
+-- While there's no list yet: how long SkillUp has been at it, and Re-check off, because reading a busy SkillUp stops the
+-- game for seconds. Only after PATIENCE seconds is that offered, under its own name.
+local PATIENCE = 30
+function su.ShowWait()
+    local p = su.page
+    if not (p and p.check and p:IsShown()) then return end
+    local ask, loading = ns.skillupAsk, su.why == "loading" and not ns.demo
+    ask.since = loading and (ask.since or GetTime()) or nil
+    local waited = loading and ns.SkillUpWaited()
+    p.check:SetText(waited and waited >= PATIENCE and "Read now" or "Re-check")
+    p.check:SetEnabled(not waited or waited >= PATIENCE)
+    if waited then
+        local last = ns.skillupAsk.lastWait
+        p.status:SetText(("SkillUp Forever is still planning your routes: %d s so far%s. The list comes by itself."):format(
+            waited, last and (", %d s last time"):format(last) or ""))
+    end
+end
+
 function su.Refresh()
     local p = su.page
     if not (p and p:IsShown()) then return end
@@ -249,7 +267,8 @@ function su.Refresh()
         if not hide then list[#list + 1] = r end
     end
     su.shown = list
-    if su.why == "loading" then p.status:SetText("SkillUp Forever is still planning. Re-check reads it now, but can stop the game for seconds.")
+    su.ShowWait()
+    if su.why == "loading" then -- (its text: ShowWait)
     elseif su.why then p.status:SetText("|cffff8040" .. su.why .. "|r")
     elseif #list == 0 and #(su.routes or {}) == 0 then
         p.status:SetText("Track a route in SkillUp Forever (Professions window, SkillUp tab, Track) to shop for it here.")
@@ -412,13 +431,22 @@ local function CreatePage()
     check:SetPoint("TOPRIGHT", -12, -22)
     check:SetText("Re-check")
     check:SetScript("OnClick", function()
-        -- You asked: read SkillUp again even if that was slow last time, and while there's no list even if it's busy.
+        -- You asked: read SkillUp again even if that was slow last time; a busy one only as "Read now".
         wipe(ns.skillupAsk.notBefore)
-        ns.skillupAsk.now = su.why == "loading"
+        ns.skillupAsk.now = su.why == "loading" and ns.SkillUpWaited() >= PATIENCE
         su.Reload(true)
     end)
+    if check.SetMotionScriptsWhileDisabled then check:SetMotionScriptsWhileDisabled(true) end -- it says why it's off
+    p.check = check
     check:SetScript("OnEnter", function(b)
         GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+        if su.why == "loading" then
+            local now = b:IsEnabled()
+            GameTooltip:SetText(now and "Read now" or "Re-check")
+            GameTooltip:AddLine(now and "Makes SkillUp Forever plan every tracked route at once: the game stops for a few seconds. If you wait, the list comes by itself."
+                or "Nothing to re-check yet: SkillUp Forever plans your routes in the background, so the game stays smooth. The list comes by itself, a few seconds after it's done.", 1, 1, 1, true)
+            return GameTooltip:Show()
+        end
         GameTooltip:SetText("Re-check")
         GameTooltip:AddLine("Looks up every reagent's price again (one search each). Opening the page does this too. The list follows your bags and SkillUp Forever's changes by itself, a few seconds after SkillUp is done planning.", 1, 1, 1, true)
         GameTooltip:Show()

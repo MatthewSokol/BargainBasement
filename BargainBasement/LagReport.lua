@@ -71,6 +71,8 @@ function ns.LagProvide()
     out.skillupRows = ns.lagSkillupRows
     local ask = ns.skillupAsk -- the longest SkillUp took to answer us since the login
     out.skillupAskMaxMs = ask.slowest and math.floor(ask.slowest + 0.5)
+    out.skillupForced, out.skillupForcedMs = ask.forced, ask.forcedMs and math.floor(ask.forcedMs + 0.5) -- "Read now"
+    out.skillupWaitS = ask.lastWait and math.floor(ask.lastWait + 0.5) -- the last wait for a visit's first list
     return out
 end
 
